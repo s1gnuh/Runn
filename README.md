@@ -132,6 +132,8 @@ Mọi giáo án đều chia giai đoạn: nền tảng → xây sức bền → 
 
 ### Thống kê
 
+Mỗi lần trang chỉ hiện một mục. Bạn chọn mục bằng menu thả xuống dính ở đầu trang. Menu chia 4 nhóm (Tổng quan, Tập luyện, Thành tích, Công cụ), mỗi mục có biểu tượng và một dòng mô tả. Cuối trang có nút sang mục trước hoặc mục sau. App nhớ mục bạn xem lần cuối. Link dạng `stats.html#shoes` mở thẳng mục tương ứng.
+
 | Mục | Nội dung |
 | --- | --- |
 | **Tuần này** | Vòng tiến độ theo mục tiêu km/tuần (hoặc trung bình 8 tuần), km từng ngày |
@@ -366,7 +368,7 @@ vercel.json       Header cache và lịch cron
 | `app-races`, `app-blocks`, `app-templates` | Giải, giáo án đã áp, giáo án sinh ra |
 | `app-goals`, `app-shoes`, `app-shoe-def` | Mục tiêu, giày, giày mặc định |
 | `app-wx` | Vị trí đã làm tròn, giờ chạy, cờ gửi thời tiết trong thông báo |
-| `app-theme`, `app-stats-vol`, `app-stats-pace`, `app-adapt-auto` | Tuỳ chọn giao diện |
+| `app-theme`, `app-stats-vol`, `app-stats-pace`, `app-stats-view`, `app-adapt-auto` | Tuỳ chọn giao diện |
 | `app-gemini-key`, `app-gemini-model` | Gemini (không sao lưu) |
 | `app-ai-report`, `app-ai-chat` | Báo cáo AI và lịch sử hỏi đáp |
 | `app-pending` | Hàng chờ việc cần mạng (đọc ảnh, thời tiết) |

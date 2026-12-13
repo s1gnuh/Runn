@@ -27,20 +27,18 @@
     <h1>Thống kê</h1>
   </header>
 
-  <nav class="jump" id="jump" aria-label="Mục trong trang">
-    <a href="#s-overview">Tổng quan</a>
-    <a href="#s-activity">Hoạt động</a>
-    <a href="#s-volume">Khối lượng</a>
-    <a href="#s-load">Tải</a>
-    <a href="#s-pace">Pace</a>
-    <a href="#s-fit">Thể lực</a>
-    <a href="#s-records">Thành tích</a>
-    <a href="#s-goals">Mục tiêu</a>
-    <a href="#shoes">Giày</a>
-    <a href="#ai">AI</a>
-  </nav>
+  <div class="sv-scrim" id="sv-scrim" hidden></div>
+  <div class="sv" id="sv">
+    <button type="button" class="sv-btn" id="sv-btn" aria-haspopup="listbox" aria-expanded="false" aria-controls="sv-menu">
+      <span class="sv-ico" id="sv-ico" aria-hidden="true"></span>
+      <span class="sv-txt"><small id="sv-group"></small><b id="sv-title">Tổng quan</b></span>
+      <span class="sv-count num" id="sv-count"></span>
+      <svg class="sv-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+    </button>
+    <div class="sv-menu" id="sv-menu" role="listbox" aria-label="Chọn mục thống kê" tabindex="-1" hidden></div>
+  </div>
 
-  <div class="jump-sec" id="s-overview">
+  <div id="s-overview" data-view="s-overview">
     <section class="panel week-hero" id="week-wrap">
       <div class="sec-head"><h2>Tuần này</h2><span class="hint num" id="week-range"></span></div>
       <div class="ring-row">
@@ -52,7 +50,7 @@
     <section class="tiles" id="stat-grid" aria-label="Số liệu tổng hợp"></section>
   </div>
 
-  <section class="panel jump-sec" id="s-activity">
+  <section class="panel" id="s-activity" data-view="s-activity">
     <div class="sec-head"><h2>Lịch hoạt động</h2><span class="hint" id="hm-range"></span></div>
     <div class="figs" id="hm-figs"></div>
     <div id="hm-box" class="hm-wrap"></div>
@@ -60,7 +58,7 @@
     <p class="hint">Mỗi ô là một ngày chạy (không tính đi bộ). Màu càng đậm càng nhiều km: dưới 5, 5–10, 10–15, từ 15 km. Chạm vào ô để xem số liệu.</p>
   </section>
 
-  <section class="panel jump-sec" id="s-volume">
+  <section class="panel" id="s-volume" data-view="s-volume">
     <div class="sec-head">
       <h2>Khối lượng</h2>
       <div class="seg seg-sm" id="vol-seg" role="group" aria-label="Xem theo">
@@ -75,7 +73,7 @@
     <ul class="insights" id="analysis-notes"></ul>
   </section>
 
-  <section class="panel jump-sec" id="s-load">
+  <section class="panel" id="s-load" data-view="s-load">
     <div class="sec-head"><h2>Tải tập luyện</h2><span class="chip" id="load-zone" hidden></span></div>
     <div class="figs" id="load-figs"></div>
     <div id="load-chart" class="ch-box"></div>
@@ -90,7 +88,7 @@
     <p class="hint">Mỗi buổi chạy quy ra km quy đổi = km × hệ số cường độ: nhẹ 1,0 · dài 1,2 · chất lượng 1,5 · thi đấu 1,6. Buổi gắn với giáo án lấy theo loại buổi; buổi chạy tự do được đoán theo pace (nhanh hơn pace thường ngày của bạn từ 6% là chất lượng) và quãng đường. Đi bộ không tính. Tỷ lệ là chỉ báo xu hướng để tránh tăng tải đột ngột, không phải chẩn đoán chấn thương.</p>
   </section>
 
-  <section class="panel jump-sec" id="s-pace">
+  <section class="panel" id="s-pace" data-view="s-pace">
     <div class="sec-head"><h2>Xu hướng pace</h2><span class="hint">120 ngày gần nhất</span></div>
     <div class="seg seg-sm" id="pace-seg" role="group" aria-label="Pace hiển thị" hidden>
       <button type="button" data-pm="raw" aria-pressed="true">Thực tế</button>
@@ -105,7 +103,7 @@
     <div id="pace-table"></div>
   </section>
 
-  <section class="panel jump-sec" id="s-fit">
+  <section class="panel" id="s-fit" data-view="s-fit">
     <div class="sec-head"><h2>Thể lực theo thời gian</h2><span class="hint">26 tuần gần nhất</span></div>
     <p class="hint" id="fit-sum"></p>
     <div class="ch-legend" id="fit-legend" hidden>
@@ -118,18 +116,18 @@
     <p class="hint">Mỗi điểm là thời gian 10K mà app dự đoán nếu chỉ biết các buổi chạy tính đến tuần đó, nên không bị nhiễu bởi một buổi tệ hay một hôm trời nóng như biểu đồ pace. Dự báo ngày đạt mục tiêu kéo dài xu hướng 8 tuần gần nhất, chỉ là ước lượng.</p>
   </section>
 
-  <section class="panel" id="dist">
+  <section id="s-records" data-view="s-records">
+    <div class="sec-head"><h2 class="sec-title">Thành tích tốt nhất</h2><span class="hint">PR theo cự ly, sai lệch tối đa 5%</span></div>
+    <div class="pr-grid" id="pr-grid"></div>
+  </section>
+
+  <section class="panel" id="dist" data-view="s-records">
     <div class="sec-head"><h2>Phân bố cự ly</h2><span class="hint" id="dist-n"></span></div>
     <div class="figs" id="dist-figs"></div>
     <div id="dist-bars"></div>
   </section>
 
-  <section class="jump-sec" id="s-records">
-    <div class="sec-head"><h2 class="sec-title">Thành tích tốt nhất</h2><span class="hint">PR theo cự ly, sai lệch tối đa 5%</span></div>
-    <div class="pr-grid" id="pr-grid"></div>
-  </section>
-
-  <section class="panel" id="pred">
+  <section class="panel" id="pred" data-view="s-records">
     <h2>Dự đoán thành tích</h2>
     <p class="hint" id="pred-note"></p>
     <div class="pred-grid" id="pred-grid"></div>
@@ -138,7 +136,7 @@
     <p class="hint">Ước tính từ buổi chạy tốt nhất bằng công thức Riegel. Buổi chạy nhẹ cho kết quả chậm hơn khả năng thật, nên đây là mức thận trọng. Chạy thử hết sức một lần sẽ cho dự đoán sát hơn.</p>
   </section>
 
-  <section class="panel jump-sec" id="s-goals">
+  <section class="panel" id="s-goals" data-view="s-goals">
     <div class="sec-head"><h2>Mục tiêu</h2><button type="button" class="btn-sm" id="goal-add-toggle">+ Thêm mục tiêu</button></div>
     <form id="goal-form" class="goal-form" hidden>
       <label class="fld"><span>Loại mục tiêu</span>
@@ -156,7 +154,7 @@
     <div id="goal-list" class="goal-list"></div>
   </section>
 
-  <section class="panel jump-sec" id="shoes">
+  <section class="panel" id="shoes" data-view="shoes">
     <div class="sec-head"><h2>Giày chạy</h2><button type="button" class="btn-sm" id="shoe-add">+ Thêm giày</button></div>
     <p class="hint" id="shoe-sum"></p>
     <form id="shoe-form" class="shoe-form" hidden>
@@ -173,7 +171,7 @@
     <p class="hint">Km của mỗi đôi = km đã chạy trước đó + các buổi bạn gắn với nó ở tab Nhập nhanh (chạy và đi bộ, không tính môn khác). Ngưỡng 700 km là mức thường được khuyên cho giày đường nhựa; giày nhẹ hoặc đế mòn nhanh nên thay sớm hơn.</p>
   </section>
 
-  <section class="panel jump-sec" id="ai">
+  <section class="panel" id="ai" data-view="ai">
     <div class="sec-head"><h2>Báo cáo AI</h2><span class="hint" id="ai-when"></span></div>
     <div class="ai-body" id="ai-body"></div>
     <div class="panel-actions">
@@ -195,6 +193,8 @@
     </form>
     <p class="hint">AI chỉ được xem số liệu app đã tính (không gồm ảnh) và không tự tính thêm số nào. Lịch sử hỏi đáp lưu trong trình duyệt này, nút Xoá ở cuối.</p>
   </section>
+
+  <nav class="sv-pager" id="sv-pager" aria-label="Mục trước và sau"></nav>
 
   <p class="foot">Số liệu được tính từ nhật ký chạy lưu trong trình duyệt này.</p>
 </div>

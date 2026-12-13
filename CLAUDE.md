@@ -65,7 +65,7 @@ Missing step 2 or 3 is the usual cause of "my change didn't show up".
 | Goal | Personal target (km/week, sessions/week, km/month, time goal) | `localStorage['app-goals']` |
 | Shoes | Pairs + retire threshold | `localStorage['app-shoes']`, `app-shoe-def` |
 
-Other keys: `app-theme`, `app-gemini-key`, `app-gemini-model`, `app-ai-report`, `app-adapt-auto`, `app-stats-vol`, `app-migrated-v2`. `bn27-*` keys are the **legacy** schema — read-only, consumed once by `js/migrate.js` and deliberately never deleted.
+Other keys: `app-theme`, `app-gemini-key`, `app-gemini-model`, `app-ai-report`, `app-adapt-auto`, `app-stats-vol`, `app-stats-pace`, `app-stats-view`, `app-migrated-v2`. `bn27-*` keys are the **legacy** schema — read-only, consumed once by `js/migrate.js` and deliberately never deleted.
 
 Rules that matter when touching this:
 

@@ -830,33 +830,180 @@
     renderShoes();
   }
 
-  /* ================= thanh mục lục dính ở đầu trang ================= */
-  function bindJump() {
-    var nav = el('jump');
-    if (!nav) return;
-    var links = [].slice.call(nav.querySelectorAll('a'));
-    function setActive(a) {
-      links.forEach(function (l) { if (l === a) l.setAttribute('aria-current', 'true'); else l.removeAttribute('aria-current'); });
-      // Cuộn ngang bằng scrollLeft: scrollIntoView ở đây sẽ cắt ngang lần cuộn mượt của trang.
-      nav.scrollLeft = a.offsetLeft - (nav.clientWidth - a.offsetWidth) / 2;
-    }
-    nav.addEventListener('click', function (e) {
-      var a = e.target.closest ? e.target.closest('a') : null, t = a && document.querySelector(a.getAttribute('href'));
-      if (!t) return;
-      e.preventDefault();
-      var still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      t.scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'start' });
-      setActive(a);
+  /* ================= chọn mục: dropdown dính ở đầu trang ================= */
+  // Mỗi lần chỉ hiện một mục. Phần tử thuộc mục nào khai báo bằng data-view trong
+  // stats.html; id của mục trùng id phần tử đầu tiên nên link cũ (stats.html#shoes) vẫn đúng.
+  var SV_ICON = {
+    overview: '<rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/>',
+    activity: '<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M8 3v4M16 3v4M8.5 14h.01M12 14h.01M15.5 14h.01M8.5 17h.01M12 17h.01"/>',
+    volume: '<path d="M5 20v-6M10 20V9M15 20v-9M20 20V5"/>',
+    load: '<path d="M4 18a8 8 0 1 1 16 0"/><path d="m12 18 4.5-5.5"/><path d="M12 18h.01"/>',
+    pace: '<path d="m3 17 5-5 4 3 8-8"/><path d="M15 7h5v5"/>',
+    fit: '<path d="M3 12h4l2-5 3 10 2-5h7"/>',
+    records: '<path d="M8 4h8v5a4 4 0 0 1-8 0V4Z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8 20h8"/>',
+    goals: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><path d="M12 12h.01"/>',
+    shoes: '<path d="M3 17v-5l4-1 2-4 3 1-1 3 4 2 5 1.2a2 2 0 0 1 2 2V17H3Z"/><path d="M3 20h18"/>',
+    ai: '<path d="M11 3.5 12.8 9l5.5 1.8-5.5 1.8L11 18l-1.8-5.4-5.5-1.8L9.2 9 11 3.5Z"/><path d="m18.5 15 .7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7.7-1.8Z"/>'
+  };
+  var SV_GROUPS = [
+    { label: 'Tổng quan', tone: 'easy' },
+    { label: 'Tập luyện', tone: 'quality' },
+    { label: 'Thành tích', tone: 'long' },
+    { label: 'Công cụ', tone: 'rest' }
+  ];
+  var VIEWS = [
+    { id: 's-overview', g: 0, icon: 'overview', label: 'Tổng quan', desc: 'Tuần này và số liệu tổng hợp' },
+    { id: 's-activity', g: 0, icon: 'activity', label: 'Lịch hoạt động', desc: 'Những ngày đã chạy, dạng lịch nhiệt' },
+    { id: 's-volume', g: 1, icon: 'volume', label: 'Khối lượng', desc: 'Km theo tuần hoặc tháng' },
+    { id: 's-load', g: 1, icon: 'load', label: 'Tải tập luyện', desc: 'Tải 7 ngày so với mức quen thuộc' },
+    { id: 's-pace', g: 1, icon: 'pace', label: 'Xu hướng pace', desc: 'Pace 120 ngày gần nhất' },
+    { id: 's-fit', g: 1, icon: 'fit', label: 'Thể lực', desc: 'Dự đoán 10K qua 26 tuần' },
+    { id: 's-records', g: 2, icon: 'records', label: 'Thành tích', desc: 'PR, dự đoán, phân bố cự ly' },
+    { id: 's-goals', g: 2, icon: 'goals', label: 'Mục tiêu', desc: 'Km, số buổi, thời gian mục tiêu' },
+    { id: 'shoes', g: 3, icon: 'shoes', label: 'Giày chạy', desc: 'Độ mòn của từng đôi' },
+    { id: 'ai', g: 3, icon: 'ai', label: 'Báo cáo AI', desc: 'Phân tích và hỏi đáp' }
+  ];
+  var VIEW_KEY = 'app-stats-view';
+  var view = '';
+
+  function svIcon(v) {
+    return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + SV_ICON[v.icon] + '</svg>';
+  }
+  function viewIndex(id) {
+    for (var i = 0; i < VIEWS.length; i++) if (VIEWS[i].id === id) return i;
+    return -1;
+  }
+  function tone(v) { return 'tone-' + SV_GROUPS[v.g].tone; }
+
+  function renderMenu() {
+    var html = '', last = -1;
+    VIEWS.forEach(function (v) {
+      if (v.g !== last) {
+        last = v.g;
+        html += '<div class="sv-group ' + tone(v) + '" role="presentation">' + C.esc(SV_GROUPS[v.g].label) + '</div>';
+      }
+      var on = v.id === view;
+      html += '<button type="button" class="sv-opt ' + tone(v) + '" role="option" data-v="' + C.esc(v.id) + '"'
+        + ' aria-selected="' + (on ? 'true' : 'false') + '" tabindex="-1">'
+        + '<span class="sv-ico" aria-hidden="true">' + svIcon(v) + '</span>'
+        + '<span class="sv-opt-txt"><b>' + C.esc(v.label) + '</b><small>' + C.esc(v.desc) + '</small></span>'
+        + '<svg class="sv-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>'
+        + '</button>';
     });
-    if (!('IntersectionObserver' in window)) return;
-    var io = new IntersectionObserver(function (ents) {
-      ents.forEach(function (en) {
-        if (!en.isIntersecting) return;
-        var a = nav.querySelector('a[href="#' + en.target.id + '"]');
-        if (a) setActive(a);
-      });
-    }, { rootMargin: '-35% 0px -60% 0px' });
-    links.forEach(function (a) { var t = document.querySelector(a.getAttribute('href')); if (t) io.observe(t); });
+    el('sv-menu').innerHTML = html;
+  }
+
+  function renderPager(i) {
+    var prev = VIEWS[i - 1], next = VIEWS[i + 1];
+    function btn(v, cls, dir) {
+      return '<button type="button" class="sv-pg ' + cls + ' ' + tone(v) + '" data-v="' + C.esc(v.id) + '">'
+        + '<small>' + dir + '</small><b>' + C.esc(v.label) + '</b></button>';
+    }
+    el('sv-pager').innerHTML = (prev ? btn(prev, 'prev', '← Trước') : '') + (next ? btn(next, 'next', 'Tiếp →') : '');
+  }
+
+  // Biểu đồ vẽ theo bề rộng thật; phần đang ẩn có bề rộng 0 nên khi hiện ra phải vẽ lại.
+  function refit() {
+    if (!runs.length && !paceWidth) return;
+    function due(id, w) { var n = el(id).clientWidth; return n > 0 && n !== w; }
+    if (due('pace-chart', paceWidth)) renderPace();
+    if (due('load-chart', loadWidth)) renderLoad();
+    if (due('fit-chart', fitWidth)) renderFitness();
+    if (el('hm-box').clientWidth > 0 && heatWeeks() !== hmWeeks) renderHeatmap();
+  }
+
+  function showView(id, opts) {
+    opts = opts || {};
+    var i = viewIndex(id);
+    if (i < 0) { id = VIEWS[0].id; i = 0; }
+    var v = VIEWS[i], changed = id !== view;
+    view = id;
+    [].forEach.call(document.querySelectorAll('[data-view]'), function (n) {
+      var on = n.getAttribute('data-view') === id;
+      n.hidden = !on;
+      n.classList.remove('sv-in');
+      if (on && changed && opts.animate) { void n.offsetWidth; n.classList.add('sv-in'); }
+    });
+    el('sv').className = 'sv ' + tone(v) + (el('sv').classList.contains('open') ? ' open' : '');
+    el('sv-ico').innerHTML = svIcon(v);
+    el('sv-group').textContent = SV_GROUPS[v.g].label;
+    el('sv-title').textContent = v.label;
+    el('sv-count').textContent = (i + 1) + '/' + VIEWS.length;
+    renderMenu();
+    renderPager(i);
+    if (!changed) return;
+    C.store.set(VIEW_KEY, id);
+    if (history.replaceState) history.replaceState(null, '', '#' + id);
+    refit();
+    if (opts.scroll) window.scrollTo(0, 0);
+  }
+
+  function menuOpen() { return !el('sv-menu').hidden; }
+  // kbd: mở bằng bàn phím thì đưa focus vào mục đang chọn; chạm/bấm chuột thì focus
+  // cả khung menu để không hiện viền focus nhưng phím mũi tên, Esc vẫn dùng được.
+  function openMenu(kbd) {
+    var menu = el('sv-menu');
+    menu.hidden = false;
+    el('sv-scrim').hidden = false;
+    el('sv').classList.add('open');
+    el('sv-btn').setAttribute('aria-expanded', 'true');
+    // Menu không được chui xuống dưới thanh menu đáy màn hình.
+    var nb = document.getElementById('navbar'), floor = nb ? nb.getBoundingClientRect().top : window.innerHeight;
+    menu.style.maxHeight = Math.max(220, Math.floor(floor - menu.getBoundingClientRect().top - 12)) + 'px';
+    var cur = menu.querySelector('[aria-selected="true"]');
+    if (cur && cur.scrollIntoView) cur.scrollIntoView({ block: 'nearest' });
+    if (kbd && cur) cur.focus(); else menu.focus();
+  }
+  function closeMenu(refocus) {
+    if (!menuOpen()) return;
+    el('sv-menu').hidden = true;
+    el('sv-scrim').hidden = true;
+    el('sv').classList.remove('open');
+    el('sv-btn').setAttribute('aria-expanded', 'false');
+    if (refocus) el('sv-btn').focus();
+  }
+
+  function bindViews() {
+    var hash = (location.hash || '').slice(1), start = '';
+    if (hash) {
+      // hash có thể là id của mục hoặc của một phần tử bên trong mục
+      var t = document.getElementById(hash), host = t && t.closest ? t.closest('[data-view]') : null;
+      if (host) start = host.getAttribute('data-view');
+    }
+    showView(start || C.store.get(VIEW_KEY));
+
+    // e.detail === 0: nút được kích hoạt bằng Enter/Space chứ không phải chạm hay chuột
+    on('sv-btn', 'click', function (e) { if (menuOpen()) closeMenu(false); else openMenu(e.detail === 0); });
+    on('sv-scrim', 'click', function () { closeMenu(false); });
+    on('sv-menu', 'click', function (e) {
+      var b = e.target.closest ? e.target.closest('[data-v]') : null;
+      if (!b) return;
+      closeMenu(e.detail === 0);
+      showView(b.getAttribute('data-v'), { animate: true, scroll: true });
+    });
+    on('sv-menu', 'keydown', function (e) {
+      var opts = [].slice.call(el('sv-menu').querySelectorAll('[data-v]'));
+      var i = opts.indexOf(document.activeElement), k = e.key;
+      if (k === 'Escape') { e.preventDefault(); closeMenu(true); return; }
+      if (k === 'Tab') { closeMenu(false); return; }
+      var n = k === 'ArrowDown' ? i + 1 : k === 'ArrowUp' ? i - 1 : k === 'Home' ? 0 : k === 'End' ? opts.length - 1 : null;
+      if (n === null) return;
+      if (i < 0 && k === 'ArrowUp') n = opts.length - 1;   // focus đang ở khung menu
+      e.preventDefault();
+      opts[(n + opts.length) % opts.length].focus();
+    });
+    on('sv-btn', 'keydown', function (e) {
+      if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && !menuOpen()) { e.preventDefault(); openMenu(true); }
+    });
+    on('sv-pager', 'click', function (e) {
+      var b = e.target.closest ? e.target.closest('[data-v]') : null;
+      if (b) showView(b.getAttribute('data-v'), { animate: true, scroll: true });
+    });
+    // link nội bộ dạng #id (vd. từ trang khác mở lại bằng nút Back) vẫn chuyển đúng mục
+    window.addEventListener('hashchange', function () {
+      var t = document.getElementById(location.hash.slice(1)), host = t && t.closest ? t.closest('[data-view]') : null;
+      if (host) showView(host.getAttribute('data-view'), { animate: true });
+    });
   }
 
   function renderAll() {
@@ -911,13 +1058,7 @@
     var rz = 0;
     window.addEventListener('resize', function () {
       clearTimeout(rz);
-      rz = setTimeout(function () {
-        if (!runs.length && !paceWidth) return;
-        if (el('pace-chart').clientWidth !== paceWidth) renderPace();
-        if (el('load-chart').clientWidth !== loadWidth) renderLoad();
-        if (el('fit-chart').clientWidth !== fitWidth) renderFitness();
-        if (heatWeeks() !== hmWeeks) renderHeatmap();
-      }, 150);
+      rz = setTimeout(refit, 150);
     });
   }
 
@@ -926,7 +1067,7 @@
     syncVolSeg();
     syncPaceSeg();
     bindEvents();
-    bindJump();
+    bindViews();
     window.Migrate.run().then(function () { return RL.loadRuns(); }).then(function (all) {
       runs = all;
       renderAll();
