@@ -446,6 +446,7 @@
         + '</details>';
     });
     box.innerHTML = html;
+    C.stagger(box, 6);
   }
 
   /* ================= gợi ý chỉnh giáo án ================= */

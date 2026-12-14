@@ -80,9 +80,10 @@
       '<stop class="ring-g1" offset="0%"/><stop class="ring-g2" offset="100%"/></linearGradient></defs>' +
       '<circle class="ring-track" cx="60" cy="60" r="' + R + '"/>' +
       '<circle class="ring-fill" cx="60" cy="60" r="' + R + '" stroke-dasharray="' + CIRC.toFixed(1) + '"' +
-      ' stroke-dashoffset="' + (CIRC * (1 - pct / 100)).toFixed(1) + '"/>' +
+      ' stroke-dashoffset="' + CIRC.toFixed(1) + '"/>' +
       '</svg>' +
       '<div class="ring-center"><div class="ring-v">' + C.fmtKm(km) + '</div><div class="ring-l">km</div></div>';
+    C.sweepRing(el('week-ring'), (CIRC * (1 - pct / 100)).toFixed(1));
 
     var basis = goal
       ? 'mục tiêu ' + C.fmtNum(goal.target) + ' km/tuần'
@@ -567,10 +568,11 @@
       + '<stop class="bike-g1" offset="0%"/><stop class="bike-g2" offset="100%"/></linearGradient></defs>'
       + '<circle class="ring-track" cx="60" cy="60" r="' + R + '"/>'
       + '<circle class="ring-fill bike-fill" cx="60" cy="60" r="' + R + '" stroke-dasharray="' + CIRC.toFixed(1) + '"'
-      + ' stroke-dashoffset="' + (CIRC * (1 - pct / 100)).toFixed(1) + '"/>'
+      + ' stroke-dashoffset="' + CIRC.toFixed(1) + '"/>'
       + '</svg>'
       + '<div class="ring-center"><div class="ring-v">' + C.fmtKm(km) + '</div>'
       + '<div class="ring-l">' + (target ? '/ ' + C.fmtNum(target) + ' km' : 'km') + '</div></div>';
+    C.sweepRing(el('bg-ring'), (CIRC * (1 - pct / 100)).toFixed(1));
 
     // Số ngày còn lại tính cả hôm nay: Thứ 2 còn 7, Chủ nhật còn 1.
     var daysLeft = 7 - Math.round((t0 - wk.start) / 864e5), left = Math.max(0, target - km), side = [];
@@ -732,7 +734,8 @@
   /* ================= PR ================= */
   function renderPR() {
     var prs = RL.computePRs(runs), t0 = C.today0(), P = window.Predict;
-    el('pr-grid').innerHTML = RL.PR_BUCKETS.map(function (b) {
+    var prBox = el('pr-grid');
+    prBox.innerHTML = RL.PR_BUCKETS.map(function (b) {
       var p = prs[b.key];
       if (!p) {
         return '<div class="pr-card empty"><div class="pr-top"><span class="pr-label">' + b.label + '</span></div>'
@@ -744,6 +747,7 @@
         + '<div class="pr-v num">' + RL.formatTime(p.timeSeconds) + '</div>'
         + '<div class="pr-d"><span class="num">' + P.paceText(Math.round(p.timeSeconds / p.km)) + '/km</span> · ' + fullDate(d) + '</div></div>';
     }).join('');
+    C.stagger(prBox, 6);
   }
 
   /* ================= mục tiêu ================= */

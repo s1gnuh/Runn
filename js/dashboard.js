@@ -144,6 +144,7 @@
     box.innerHTML = cards.map(function (c) {
       return '<div class="qstat"><div class="qv num">' + c.value + '</div><div class="ql">' + c.label + '</div></div>';
     }).join('');
+    C.stagger(box, 4);
 
     var trend = el('qstat-trend');
     if (!trend) return;
@@ -176,6 +177,7 @@
         + (st ? '<span class="bar race-card-bar" aria-hidden="true"><i style="width:' + st.pct + '%"></i></span>' : '')
         + '</a>';
     }).join('');
+    C.stagger(box);
   }
 
   /* ================= form tạo giải ================= */

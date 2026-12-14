@@ -249,11 +249,47 @@ window.Core = (function (I18n) {
     });
   }
 
+  /* ================= chuyển động dùng chung ================= */
+  // Một chỗ duy nhất đọc prefers-reduced-motion để mọi hiệu ứng cùng tôn trọng nó.
+  function reduced() {
+    try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; }
+  }
+  // Hai khung hình: khung đầu để trình duyệt ghi nhận trạng thái bắt đầu, khung sau
+  // mới đổi sang trạng thái cuối. Thiếu bước này thì transition không chạy, vì cả hai
+  // giá trị cùng được đặt trong một lần tính kiểu.
+  function nextFrame(fn) {
+    if (!window.requestAnimationFrame) { fn(); return; }
+    requestAnimationFrame(function () { requestAnimationFrame(fn); });
+  }
+  // Vòng tiến độ: vẽ rỗng rồi quét lên giá trị thật. Transition stroke-dashoffset
+  // nằm sẵn ở .ring-fill trong style.css nhưng trước đây không bao giờ chạy, vì
+  // innerHTML ghi thẳng giá trị cuối nên không có gì để chuyển từ đó.
+  function sweepRing(host, offset) {
+    var c = host && host.querySelector ? host.querySelector('.ring-fill') : null;
+    if (!c) return;
+    if (reduced()) { c.setAttribute('stroke-dashoffset', offset); return; }
+    nextFrame(function () { c.setAttribute('stroke-dashoffset', offset); });
+  }
+  // Thẻ vào trang so le: đặt --i cho từng con để CSS tính animation-delay. Chặn ở
+  // tham số cap để danh sách vài trăm buổi không phải chờ hàng chục giây mới hiện hết.
+  function stagger(host, cap) {
+    if (!host || !host.children || reduced()) return;
+    // Chỉ chạy ở lần vẽ đầu. Các trang vẽ lại cả danh sách sau mỗi thay đổi dữ liệu
+    // (đánh dấu xong một buổi chẳng hạn), mà cho cả trang nhấp nháy vào lại ở đúng
+    // lúc pháo hoa đang nổ thì rối mắt chứ không vui.
+    if (host.getAttribute('data-staggered')) return;
+    host.setAttribute('data-staggered', '1');
+    var kids = host.children, n = cap == null ? 8 : cap, i;
+    for (i = 0; i < kids.length; i++) kids[i].style.setProperty('--i', String(Math.min(i, n)));
+    host.classList.add('stagger');
+  }
+
   return {
     WD: WD, WDS: WDS, MONTHS: MONTHS, monthShort: monthShort, dec: dec, EN: EN, LOCALE: EN ? 'en-GB' : 'vi-VN',
     LABEL: LABEL, TRAINING_RULES: TRAINING_RULES,
     pad: pad, iso: iso, fromIso: fromIso, fmt: fmt, today0: today0, addDays: addDays,
     fmtKm: fmtKm, fmtNum: fmtNum, fmtDuration: fmtDuration, esc: esc, uid: uid, qs: qs,
-    store: store, toast: toast, FX: FX, registerSW: registerSW, lockOrientation: lockOrientation
+    store: store, toast: toast, FX: FX, registerSW: registerSW, lockOrientation: lockOrientation,
+    reduced: reduced, nextFrame: nextFrame, sweepRing: sweepRing, stagger: stagger
   };
 })(window.I18n);

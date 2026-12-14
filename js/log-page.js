@@ -644,6 +644,7 @@
         + (s ? '<span class="num">' + weekSum(sm) + '</span>' : '') + '</div>'
         + g.list.map(cardHtml).join('') + '</section>';
     }).join('');
+    C.stagger(el('qe-recent'), 5);
     el('qe-more').hidden = all.length <= shown;
   }
 

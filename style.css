@@ -569,6 +569,17 @@ a.btn-sm:hover { border-color: var(--fg); }
   .chart.in .cbar, .row.just, .row input:checked, .tabpane.in, .toast { animation: none; }
 }
 
+/* ===== Thẻ vào trang so le =====
+   Core.stagger() đặt --i cho từng con rồi gắn .stagger lên khung chứa; CSS lo
+   phần còn lại. Chỉ opacity + transform nên chạy thẳng trên GPU. Dùng fill-mode
+   backwards chứ không phải both: both giữ lại trạng thái cuối nên sẽ đè mất
+   transform của :hover và :active trên chính những thẻ này. Hàm JS tự bỏ
+   qua khi người dùng chọn giảm chuyển động, nên .stagger không bao giờ được gắn. */
+.stagger > * { animation: card-in var(--dur-3) var(--ease-out) backwards;
+  animation-delay: calc(var(--i, 0) * var(--stagger)); }
+@keyframes card-in { from { opacity: 0; transform: translateY(10px); } }
+@media (prefers-reduced-motion: reduce) { .stagger > * { animation: none; } }
+
 /* ===== Nhập nhanh (log.html) ===== */
 .qe-photo { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 14px; align-items: start; }
 .qe-photo img { width: 100%; max-height: 150px; object-fit: cover; object-position: top; border-radius: var(--r-sm); border: 1px solid var(--line); display: block; }
