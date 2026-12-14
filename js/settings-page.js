@@ -13,7 +13,7 @@
       var n = el(id); if (n) n.disabled = !!v;
     });
   }
-  function num1(v) { return (Math.round(v * 10) / 10).toString().replace('.', ','); }
+  function num1(v) { return C.dec(Math.round(v * 10) / 10); }
   function fmtSize(bytes) {
     if (bytes < 1024) return Math.round(bytes) + ' B';
     if (bytes < 1048576) return num1(bytes / 1024) + ' KB';
@@ -218,7 +218,7 @@
       var avg = (runs.length && photoBytes) ? photoBytes / runs.length : 250 * 1024;
       var more = Math.floor(free / avg);
       var avgText = runs.length ? ' (ảnh của bạn trung bình ' + fmtSize(avg) + ').' : ' (tính theo cỡ ảnh thường gặp, khoảng 250 KB).';
-      note.textContent = (more >= 10000 ? 'Còn rất nhiều chỗ cho ảnh' : 'Còn đủ chỗ cho khoảng ' + more.toLocaleString('vi-VN') + ' ảnh nữa') + avgText
+      note.textContent = (more >= 10000 ? 'Còn rất nhiều chỗ cho ảnh' : 'Còn đủ chỗ cho khoảng ' + more.toLocaleString(C.LOCALE) + ' ảnh nữa') + avgText
         + (persisted
             ? ' Dữ liệu đã được đánh dấu lưu bền.'
             : ' Dữ liệu chưa được đánh dấu lưu bền — trình duyệt có thể tự xoá khi máy đầy, nên thỉnh thoảng xuất file sao lưu ở dưới.');
@@ -262,7 +262,7 @@
       }
       var s = B.summary(pending);
       var when = '';
-      try { when = new Date(s.exportedAt).toLocaleDateString('vi-VN'); } catch (e) {}
+      try { when = new Date(s.exportedAt).toLocaleDateString(C.LOCALE); } catch (e) {}
       status('File' + (when ? ' ngày ' + when : '') + ': ' + s.races + ' giải · ' + s.blocks
         + ' giáo án · ' + s.done + ' buổi đã đánh dấu · ' + s.goals + ' mục tiêu · '
         + s.runs + ' buổi chạy (' + s.photos + ' có ảnh). Bấm "Xác nhận khôi phục" để gộp vào dữ liệu hiện có.');
@@ -324,6 +324,18 @@
       wxRuns = all;
       renderWxFill();
     }).catch(function () {});
+
+    // Ngôn ngữ: đổi xong tải lại trang để mọi chữ (kể cả số, ngày) theo ngôn ngữ mới.
+    var ls = el('lang-seg'), cur = window.I18n && window.I18n.isEn() ? 'en' : 'vi';
+    if (ls) {
+      [].forEach.call(ls.querySelectorAll('[data-lang-set]'), function (b) {
+        b.setAttribute('aria-pressed', b.getAttribute('data-lang-set') === cur ? 'true' : 'false');
+      });
+      ls.addEventListener('click', function (e) {
+        var b = e.target && e.target.closest ? e.target.closest('[data-lang-set]') : null;
+        if (b && window.I18n) window.I18n.choose(b.getAttribute('data-lang-set'));
+      });
+    }
 
     var seg = el('th-seg');
     if (seg) seg.addEventListener('click', function (e) {

@@ -20,6 +20,7 @@
 // sessionStorage trống nghĩa là app vừa được mở lại từ đầu (đã thoát hẳn khỏi
 // đa nhiệm) — chuyển qua lại giữa các tab thì không hiện nữa.
 try { var t = localStorage.getItem('app-theme'); if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t); } catch (e) {}
+try { if (localStorage.getItem('app-lang') === 'en') { var h = document.documentElement; h.lang = 'en'; h.classList.add('i18n-wait'); setTimeout(function () { h.classList.remove('i18n-wait'); }, 1500); } } catch (e) {}
 try { if (!sessionStorage.getItem('runn-splash')) { document.documentElement.classList.add('splash-on'); sessionStorage.setItem('runn-splash', '1'); } } catch (e) {}
 </script>
 <link rel="stylesheet" href="style.css">
@@ -98,6 +99,8 @@ try { if (!sessionStorage.getItem('runn-splash')) { document.documentElement.cla
 
 <div class="toast-wrap" id="toasts" aria-live="polite"></div>
 
+<script src="js/i18n.js"></script>
+<script src="js/lang-en.js"></script>
 <script src="js/core.js"></script>
 <script src="js/nav.js"></script>
 <script src="js/templates.js"></script>

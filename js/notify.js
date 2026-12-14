@@ -70,7 +70,8 @@ window.Notify = (function (Core, Blocks) {
   function show(title, body) {
     if (!granted()) return Promise.resolve();
     return navigator.serviceWorker.ready.then(function (reg) {
-      return reg.showNotification(title, { body: body, icon: 'icons/icon-192.png', badge: 'icons/icon-192.png', tag: 'bn27-remind', data: { url: 'index.html' } });
+      var T = window.I18n ? window.I18n.t : function (x) { return x; };
+      return reg.showNotification(T(title), { body: T(body), icon: 'icons/icon-192.png', badge: 'icons/icon-192.png', tag: 'bn27-remind', data: { url: 'index.html' } });
     }).catch(function () {});
   }
   function remindAt() {

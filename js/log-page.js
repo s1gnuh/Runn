@@ -170,7 +170,7 @@
       if (d.kind && el('qe-kind').value !== d.kind) { el('qe-kind').value = d.kind; kindChanged(); }
       var s = Math.round((Date.now() - t0) / 100) / 10;
       var kindNote = KIND_NOTE[d.kind] ? ' Nhận diện: ' + KIND_NOTE[d.kind] + '.' : '';
-      setAi(got ? 'Đã tự điền trong ' + String(s).replace('.', ',') + ' giây.' + kindNote + ' Kiểm tra lại số liệu trước khi lưu.'
+      setAi(got ? 'Đã tự điền trong ' + C.dec(s) + ' giây.' + kindNote + ' Kiểm tra lại số liệu trước khi lưu.'
                 : 'Không đọc được số liệu nào trong ảnh. Nhập tay bên dưới.', got ? 'ok' : 'err');
     }).catch(function (e) {
       if (mine !== seq) return;
@@ -576,7 +576,7 @@
 
   /* ================= danh sách ================= */
 
-  var SHORT = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'];
+  var SHORT = C.WDS;
   var KIND_CHIP = { run: 't-easy', walk: 't-long', bike: 't-quality', other: 't-rest' };
 
   function cardHtml(l) {
@@ -595,7 +595,7 @@
       + (l.cat === 'photo' ? ' · Ảnh chạy' : '') + '</span></div>'
       + '<div class="rc-stats">' + (stats.length ? stats.join('') : '<span>—</span>') + '</div>'
       + wxLine(l)
-      + (l.note ? '<p class="rc-note">' + C.esc(l.note) + '</p>' : '')
+      + (l.note ? '<p class="rc-note" translate="no">' + C.esc(l.note) + '</p>' : '')
       + '<div class="rc-acts">'
       + '<button type="button" class="btn-sm btn-xs" data-act="edit">Sửa</button>'
       + '<button type="button" class="btn-sm btn-xs"' + (armed === l.id ? ' data-armed="1"' : '') + ' data-act="del">'

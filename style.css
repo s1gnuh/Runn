@@ -1107,3 +1107,44 @@ details.week[open] .wk-head::after { transform: rotate(225deg); margin-top: 4px;
 
 /* ===== Giáo án riêng theo mục tiêu ===== */
 .race-gen { padding: 10px 12px; border-radius: 10px; background: var(--easy-bg); }
+
+/* ===== Ngôn ngữ: màn hình chào đón, ô chọn trong Cài đặt ===== */
+/* Đang dùng tiếng Anh: giấu trang tới khi js/i18n.js dịch xong (tối đa 1,5 giây). */
+.i18n-wait body { visibility: hidden; }
+.lw-on body { overflow: hidden; }
+.lw {
+  position: fixed; inset: 0; z-index: 10000; display: flex; align-items: center; justify-content: center;
+  padding: 24px max(20px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left));
+  background: radial-gradient(120% 70% at 0% 0%, var(--easy-bg), transparent 60%),
+              radial-gradient(120% 70% at 100% 100%, var(--quality-bg), transparent 60%), var(--bg);
+  animation: lw-in .35s ease both;
+}
+.lw.lw-out { animation: lw-out .25s ease both; }
+.lw-card { width: 100%; max-width: 380px; display: flex; flex-direction: column; align-items: center; text-align: center; }
+.lw-icon { width: 72px; height: 72px; border-radius: 18px; box-shadow: 0 10px 30px rgba(14, 37, 81, .18); animation: lw-pop .5s cubic-bezier(.2,.9,.3,1.2) .05s both; }
+.lw-title { margin: 22px 0 0; font-family: var(--font-display); font-size: 44px; line-height: 1; letter-spacing: .5px; color: var(--fg); }
+.lw-title span { display: block; margin-top: 4px; font-size: 26px; background: var(--brand-grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.lw-sub { margin: 16px 0 26px; font-size: 15px; color: var(--fg); }
+.lw-sub span, .lw-foot span { color: var(--muted); }
+.lw-opts { width: 100%; display: grid; gap: 12px; }
+.lw-opt {
+  display: flex; align-items: center; gap: 14px; width: 100%; padding: 16px 18px; text-align: left; cursor: pointer;
+  font: inherit; color: var(--fg); background: var(--surface); border: 1.5px solid var(--line); border-radius: 16px;
+  box-shadow: 0 2px 10px rgba(14, 37, 81, .06); transition: transform .15s, border-color .15s, box-shadow .15s;
+}
+.lw-opt:hover { transform: translateY(-1px); border-color: var(--easy); box-shadow: 0 8px 22px rgba(19, 102, 214, .14); }
+.lw-opt:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.lw-opt.sug { border-color: var(--easy); }
+.lw-flag { font-size: 30px; line-height: 1; }
+.lw-name { flex: 1; display: flex; flex-direction: column; font-size: 18px; font-weight: 700; }
+.lw-name small { margin-top: 2px; font-size: 13px; font-weight: 400; color: var(--muted); }
+.lw-go { font-size: 20px; color: var(--easy); transition: transform .15s; }
+.lw-opt:hover .lw-go { transform: translateX(3px); }
+.lw-foot { margin: 22px 0 0; font-size: 12.5px; color: var(--fg); }
+@keyframes lw-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes lw-out { to { opacity: 0; transform: scale(1.02); } }
+@keyframes lw-pop { from { opacity: 0; transform: scale(.6); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .lw, .lw.lw-out, .lw-icon { animation: none; } .lw-opt, .lw-go { transition: none; } }
+.lang-row { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--line); }
+.lang-h { margin: 0 0 10px; font-size: 15px; }
+.lang-h span { font-weight: 500; color: var(--muted); }

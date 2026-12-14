@@ -1,6 +1,6 @@
 // Service worker: app-shell cache cho cả trang chủ (index.html) lẫn trang
 // giải (race.html). Bump CACHE khi các file dưới đổi đáng kể.
-var CACHE = 'bn27-cache-v35';
+var CACHE = 'bn27-cache-v36';
 var STATE = 'bn27-state';
 var FONTS = 'bn27-fonts';
 var SHARE = 'bn27-share';   // ảnh vừa được chia sẻ từ app khác, chờ log.html nhận
@@ -16,6 +16,8 @@ var CORE = [
   './quotes.js',
   './rest-tips.json',
   './manifest.json',
+  './js/i18n.js',
+  './js/lang-en.js',
   './js/core.js',
   './js/nav.js',
   './js/templates.js',

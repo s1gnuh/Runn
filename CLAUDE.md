@@ -32,11 +32,11 @@ Every file in `js/` is an IIFE assigned to a global, taking its dependencies as 
 window.Blocks = (function (Core, Templates) { 'use strict'; … })(window.Core, window.Templates);
 ```
 
-Each HTML page lists only the modules it needs, in dependency order, via `<script src>`. **Order in the HTML is the dependency graph** — `core.js` and `nav.js` first, then data modules, then the page controller last.
+Each HTML page lists only the modules it needs, in dependency order, via `<script src>`. **Order in the HTML is the dependency graph** — `i18n.js` and `lang-en.js` first (core.js depends on `I18n`), then `core.js` and `nav.js`, then data modules, then the page controller last.
 
 Two kinds of module:
 
-- **Library modules** (`core`, `templates`, `blocks`, `races`, `race-form`, `runlog`, `goals`, `shoes`, `predict`, `adapt`, `load`, `weather`, `charts`, `vision`, `backup`, `notify`, `migrate`, `nav`) export an object and have no side effects beyond that.
+- **Library modules** (`i18n`, `lang-en`, `core`, `templates`, `blocks`, `races`, `race-form`, `runlog`, `goals`, `shoes`, `predict`, `adapt`, `load`, `weather`, `charts`, `vision`, `backup`, `notify`, `migrate`, `nav`) export an object and have no side effects beyond that.
 - `js/templates.js` also holds the goal-based plan **generator** (`Templates.generate`): it emits the same shape as the level templates (`days` with `role`, `weeks` with `e/l/q`), saved under `app-templates` with `gen: true`, so Blocks/Adapt/plan page need no special casing. `RaceForm.save` with `templateId === RaceForm.GEN` is the only entry point; it drops orphaned generated templates.
 - Push payload (`api/subscribe.js` → Redis → `api/cron.js`) may carry `wx: {lat, lon, hour}` (rounded, opt-in via `Weather.setPush`) and per-day `type`/`pace`; `lib/heat.js` duplicates the heat table of `js/weather.js` for Node — change both together.
 - `sw.js` handles `POST ./share` (Web Share Target) by stashing files in cache `bn27-share` and redirecting to `log.html?share=1`; `log-page.js` also drains an offline queue (`app-pending`) for Gemini reads / weather on `online`.
@@ -54,6 +54,15 @@ Page → controller map: `index.html`→`dashboard.js`, `plan.html`→`plan-page
 
 Missing step 2 or 3 is the usual cause of "my change didn't show up".
 
+## Language (vi / en)
+
+The code and every UI string stay **Vietnamese**; English is a DOM-level layer. `js/i18n.js` (choice in `localStorage['app-lang']`, a first-run picker `#lang-welcome` when unset, switching reloads the page) translates text nodes and `placeholder`/`title`/`aria-label`/`alt` on load and through a MutationObserver, using `js/lang-en.js`: exact pairs plus `{x}` patterns (`{n}`/`{k}`/`{p}` only match numbers; `{n|one|many}` plurals). Compound strings are split on ` · `, `; `, ` — `, `, ` and sentences; results with no Vietnamese left win.
+
+- **Any new or changed UI string needs an entry in `lang-en.js`**, otherwise it shows in Vietnamese in English mode. Logic must not depend on translated text (e.g. `log-page.js` matches Vietnamese error messages — that keeps working because translation is display-only).
+- Wrap user content (notes, AI answers) in `translate="no"` so it isn't "translated".
+- Things the dictionary can't disambiguate are handled in code via `Core.EN`: `Core.WDS` (T2/Mon), `Core.monthShort`, `Core.MONTHS`, `Core.dec` (decimal `.` in English), `Core.LOCALE`, `fmtDuration`. Gemini gets `langNote()` in `vision.js` to answer in English. Strings outside the DOM go through `I18n.t()` (`alert`/`confirm`/`prompt` are wrapped; `notify.js` uses it).
+- Not yet translated (phase 2): template session titles/descriptions beyond common patterns, `quotes.js`, `rest-tips.json`, server push text in `api/`.
+
 ## Data model
 
 | Concept | Meaning | Storage |
@@ -65,7 +74,7 @@ Missing step 2 or 3 is the usual cause of "my change didn't show up".
 | Goal | Personal target (km/week, sessions/week, km/month, bike km/week, time goal) | `localStorage['app-goals']` |
 | Shoes | Pairs + retire threshold | `localStorage['app-shoes']`, `app-shoe-def` |
 
-Other keys: `app-theme`, `app-gemini-key`, `app-gemini-model`, `app-ai-report`, `app-adapt-auto`, `app-stats-vol`, `app-stats-pace`, `app-stats-view`, `app-migrated-v2`. `bn27-*` keys are the **legacy** schema — read-only, consumed once by `js/migrate.js` and deliberately never deleted.
+Other keys: `app-lang`, `app-theme`, `app-gemini-key`, `app-gemini-model`, `app-ai-report`, `app-adapt-auto`, `app-stats-vol`, `app-stats-pace`, `app-stats-view`, `app-migrated-v2`. `bn27-*` keys are the **legacy** schema — read-only, consumed once by `js/migrate.js` and deliberately never deleted.
 
 Rules that matter when touching this:
 

@@ -13,7 +13,7 @@
 <link rel="icon" href="icons/favicon.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap">
-<script>try { var t = localStorage.getItem('app-theme'); if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t); } catch (e) {}</script>
+<script>try { var t = localStorage.getItem('app-theme'); if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t); } catch (e) {} try { if (localStorage.getItem('app-lang') === 'en') { var h = document.documentElement; h.lang = 'en'; h.classList.add('i18n-wait'); setTimeout(function () { h.classList.remove('i18n-wait'); }, 1500); } } catch (e) {}</script>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -234,6 +234,8 @@
 
 <div class="toast-wrap" id="toasts" aria-live="polite"></div>
 
+<script src="js/i18n.js"></script>
+<script src="js/lang-en.js"></script>
 <script src="js/core.js"></script>
 <script src="js/nav.js"></script>
 <script src="js/templates.js"></script>

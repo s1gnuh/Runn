@@ -8,7 +8,7 @@
   var el = function (id) { return document.getElementById(id); };
   var on = function (id, ev, fn) { var n = el(id); if (n) n.addEventListener(ev, fn); };
   var runs = [];
-  var SHORT = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'];
+  var SHORT = C.WDS;
 
   /* ================= tiện ích ================= */
   function wdName(d) { return C.WD[(d.getDay() + 6) % 7]; }
@@ -204,7 +204,7 @@
     } else {
       for (var i = 11; i >= 0; i--) {
         var s = new Date(t0.getFullYear(), t0.getMonth() - i, 1), e = new Date(s.getFullYear(), s.getMonth() + 1, 0);
-        push('T' + (s.getMonth() + 1), 'Tháng ' + (s.getMonth() + 1) + '/' + s.getFullYear(), s, e, RL.kmBetween(runs, s, e), i === 0);
+        push(C.monthShort(s.getMonth()), 'Tháng ' + (s.getMonth() + 1) + '/' + s.getFullYear(), s, e, RL.kmBetween(runs, s, e), i === 0);
       }
     }
     // Trung bình chỉ tính các kỳ đã xong, kể từ kỳ đầu tiên có chạy.
@@ -491,7 +491,7 @@
     var box = el('ai-chat');
     if (!box) return;
     box.innerHTML = chat.map(function (t) {
-      return '<div class="ai-q">' + C.esc(t.q) + '</div><div class="ai-a">' + mdHtml(t.a) + '</div>';
+      return '<div class="ai-q">' + C.esc(t.q) + '</div><div class="ai-a" translate="no">' + mdHtml(t.a) + '</div>';
     }).join('') + (asking ? '<div class="ai-q">' + C.esc(asking) + '</div><div class="ai-a hint busy">Đang trả lời...</div>' : '')
       + (chat.length ? '<button type="button" class="lnk ai-clear" id="ai-clear">Xoá lịch sử hỏi đáp</button>' : '');
     box.hidden = !chat.length && !asking;
@@ -897,7 +897,7 @@
     var body = el('ai-body'), when = el('ai-when'), btn = el('ai-run'), st = el('ai-status');
     var V = window.Vision;
     if (saved && saved.text) {
-      body.innerHTML = mdHtml(saved.text);
+      body.innerHTML = '<div translate="no">' + mdHtml(saved.text) + '</div>';
       var d = new Date(saved.at);
       when.textContent = 'Tạo lúc ' + C.fmt(d) + ' ' + C.pad(d.getHours()) + ':' + C.pad(d.getMinutes())
         + (saved.n !== runs.length ? ' · có dữ liệu mới từ lần phân tích này' : '');
@@ -920,7 +920,7 @@
     V.report(aiPayload()).then(function (text) {
       C.store.setJSON(AI_KEY, { at: Date.now(), text: text, n: runs.length });
       st.className = 'hint ok';
-      st.textContent = 'Xong trong ' + (Math.round((Date.now() - t0) / 100) / 10).toString().replace('.', ',') + ' giây.';
+      st.textContent = 'Xong trong ' + C.dec(Math.round((Date.now() - t0) / 100) / 10) + ' giây.';
       renderReport();
     }).catch(function (e) {
       st.className = 'hint err'; st.textContent = e.message || 'Không phân tích được.';
@@ -973,8 +973,8 @@
     shoeEdit = shoe ? shoe.id : '';
     el('shoe-form').hidden = false;
     el('shoe-name').value = shoe ? shoe.name : '';
-    el('shoe-start').value = shoe && shoe.startKm ? String(shoe.startKm).replace('.', ',') : '';
-    el('shoe-retire').value = shoe ? String(shoe.retireKm).replace('.', ',') : '';
+    el('shoe-start').value = shoe && shoe.startKm ? C.dec(shoe.startKm) : '';
+    el('shoe-retire').value = shoe ? C.dec(shoe.retireKm) : '';
     el('shoe-since').value = shoe ? shoe.since || '' : '';
     el('shoe-save').textContent = shoe ? 'Cập nhật giày' : 'Lưu giày';
     el('shoe-name').focus();

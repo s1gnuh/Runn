@@ -13,7 +13,7 @@
 <link rel="icon" href="icons/favicon.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap">
-<script>try { var t = localStorage.getItem('app-theme'); if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t); } catch (e) {}</script>
+<script>try { var t = localStorage.getItem('app-theme'); if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t); } catch (e) {} try { if (localStorage.getItem('app-lang') === 'en') { var h = document.documentElement; h.lang = 'en'; h.classList.add('i18n-wait'); setTimeout(function () { h.classList.remove('i18n-wait'); }, 1500); } } catch (e) {}</script>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -34,6 +34,14 @@
       <button type="button" data-theme-set="light" aria-pressed="false">Sáng</button>
       <button type="button" data-theme-set="dark" aria-pressed="false">Tối</button>
       <button type="button" data-theme-set="auto" aria-pressed="true">Theo máy</button>
+    </div>
+    <!-- Song ngữ, không dịch: chọn nhầm ngôn ngữ vẫn tìm ra chỗ đổi lại. -->
+    <div class="lang-row" translate="no">
+      <h3 class="lang-h">Ngôn ngữ <span>· Language</span></h3>
+      <div class="seg" id="lang-seg" role="group" aria-label="Ngôn ngữ / Language">
+        <button type="button" data-lang-set="vi" lang="vi" aria-pressed="true">🇻🇳 Tiếng Việt</button>
+        <button type="button" data-lang-set="en" lang="en" aria-pressed="false">🇬🇧 English</button>
+      </div>
     </div>
   </section>
 
@@ -114,6 +122,8 @@
 
 <div class="toast-wrap" id="toasts" aria-live="polite"></div>
 
+<script src="js/i18n.js"></script>
+<script src="js/lang-en.js"></script>
 <script src="js/core.js"></script>
 <script src="js/nav.js"></script>
 <script src="js/templates.js"></script>

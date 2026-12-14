@@ -195,6 +195,14 @@ window.Vision = (function (Core) {
       .then(function () { return Date.now() - t0; });
   }
 
+  // Người dùng chọn tiếng Anh (js/i18n.js): dặn thêm ở đầu lời nhắc, phần còn lại giữ nguyên.
+  function langNote(report) {
+    if (!Core.EN) return '';
+    return 'IMPORTANT: write the whole answer in English (the user reads the app in English), ignoring any instruction below to write in Vietnamese. '
+      + (report ? 'Use these exact section titles: "## Overview", "## Strengths", "## Watch out", "## Predictions and strategy", "## Next week". ' : '')
+      + 'Use a dot as the decimal separator.\n\n';
+  }
+
   // Hỏi đáp ngắn về chính số liệu của người dùng. history: [{q, a}] vài lượt gần
   // nhất để hỏi tiếp được ("còn tuần sau thì sao?"). Cùng nguyên tắc với báo cáo:
   // mọi con số lấy từ JSON, AI không tự tính.
@@ -204,14 +212,14 @@ window.Vision = (function (Core) {
     + 'Thiếu dữ liệu để trả lời thì nói rõ thiếu gì. Tối đa 120 từ, được dùng gạch đầu dòng "- ", không dùng bảng, không tiêu đề.\n\n';
   function ask(payload, question, history) {
     var convo = (history || []).slice(-4).map(function (t) { return 'Người hỏi: ' + t.q + '\nHLV: ' + t.a; }).join('\n\n');
-    var text = ASK_PROMPT + 'Số liệu:\n' + JSON.stringify(payload)
+    var text = langNote(false) + ASK_PROMPT + 'Số liệu:\n' + JSON.stringify(payload)
       + (convo ? '\n\nHội thoại trước:\n' + convo : '') + '\n\nNgười hỏi: ' + String(question || '').slice(0, 300) + '\nHLV:';
     return generate([{ text: text }], { temperature: 0.4, maxOutputTokens: 500 });
   }
 
   // Báo cáo văn bản từ số liệu đã tính sẵn (xem REPORT_PROMPT).
   function report(payload) {
-    return generate([{ text: REPORT_PROMPT + JSON.stringify(payload) }],
+    return generate([{ text: langNote(true) + REPORT_PROMPT + JSON.stringify(payload) }],
                     { temperature: 0.4, maxOutputTokens: 1200 });
   }
 

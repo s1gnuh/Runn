@@ -131,6 +131,8 @@ Chạy, đi bộ hay đạp xe đều ghi được. Không cần tài khoản: d
 | 🍎 iPhone / iPad (Safari) | Nút **Chia sẻ** → **Thêm vào MH chính** |
 | 💻 Máy tính (Chrome, Edge) | Biểu tượng cài đặt ở cuối thanh địa chỉ |
 
+**Lần đầu mở app**, chọn ngôn ngữ giao diện: 🇻🇳 Tiếng Việt hoặc 🇬🇧 English. Đổi lại bất cứ lúc nào trong **Cài đặt → Giao diện**.
+
 **2. Tạo giải bạn muốn chạy.** Trang chủ → **+ Tạo giải mới** → nhập tên, ngày thi, cự ly, rồi chọn giáo án (xem bảng dưới). Không theo giáo án cũng được: chọn "Không dùng giáo án" và cứ ghi nhật ký tự do.
 
 **3. Ghi buổi tập.** Bấm **Đánh dấu đã chạy** ở trang chủ, hoặc mở **Nhập nhanh** để ghi số liệu, ảnh, giày, chú thích. Đi bộ và đạp xe cũng ghi ở đây.
@@ -307,7 +309,7 @@ Km đạp xe **tính riêng**: không cộng vào km chạy, mục tiêu km/tu�
 
 | | |
 | --- | --- |
-| 🎨 **Giao diện** | Sáng, tối, hoặc theo máy |
+| 🎨 **Giao diện** | Sáng, tối, hoặc theo máy; ngôn ngữ Tiếng Việt / English |
 | 🤖 **Đọc ảnh Strava tự động** | Gemini API key (lấy miễn phí ở [Google AI Studio](https://aistudio.google.com/apikey)), tên model, nút thử kết nối |
 | 🌤️ **Thời tiết lúc chạy** | Tìm thành phố hoặc dùng vị trí hiện tại, chọn giờ bạn hay chạy, lấy thời tiết cho các buổi cũ, tuỳ chọn kèm thời tiết vào thông báo sáng |
 | 🔔 **Nhắc chạy trên điện thoại** | Bật/tắt, giờ nhắc khi app mở, gửi thử, kiểm tra máy chủ |
@@ -466,6 +468,7 @@ PR, chuỗi, km giày, dự đoán và tải đều được **tính lại từ 
 
 - Mỗi trang HTML tự nạp các module nó cần bằng `<script src>` **theo thứ tự phụ thuộc**: `core.js`, `nav.js` trước, module dữ liệu ở giữa, bộ điều khiển trang ở cuối.
 - **Module thư viện** chỉ export một object. **Bộ điều khiển trang** (`dashboard.js` và các `*-page.js`) không export gì, tự chạy `boot()` và lo toàn bộ DOM của trang đó.
+- **Song ngữ**: `i18n.js` và `lang-en.js` nạp trước tiên trên mọi trang. Code và giao diện viết bằng tiếng Việt; khi chọn English, `i18n.js` dịch ngay trên DOM (mỗi lần trang vẽ lại) theo từ điển trong `lang-en.js`, gồm cặp chính xác và mẫu có chỗ trống như `'Còn {n} ngày': '{n} {n|day|days} to go'`. Thêm chữ mới vào giao diện thì thêm bản dịch vào `lang-en.js`. Nội dung do người dùng nhập (ghi chú...) đặt trong vùng `translate="no"`.
 - Thư mục `api/` là serverless function trên Vercel (Node), `package.json` chỉ phục vụ phần này.
 
 ```mermaid
@@ -500,6 +503,8 @@ icons/            Logo và icon app
 docs/screenshots/ Ảnh minh hoạ cho README
 
 js/
+  i18n.js         Song ngữ: màn hình chọn ngôn ngữ, dịch giao diện ngay trên DOM
+  lang-en.js      Từ điển tiếng Anh cho i18n.js
   core.js         Tiện ích chung: ngày giờ, store an toàn, toast, pháo hoa, đăng ký service worker
   nav.js          Thanh menu dưới đáy, dùng chung mọi trang
   templates.js    Giáo án dựng sẵn (5 cấp độ + cổ điển) và bộ sinh giáo án theo mục tiêu
@@ -554,6 +559,7 @@ vercel.json       Header cache và lịch cron
 | `app-races`, `app-blocks`, `app-templates` | Giải, giáo án đã áp, giáo án sinh ra |
 | `app-goals`, `app-shoes`, `app-shoe-def` | Mục tiêu, giày, giày mặc định |
 | `app-wx` | Vị trí đã làm tròn, giờ chạy, cờ gửi thời tiết trong thông báo |
+| `app-lang` | Ngôn ngữ giao diện (`vi` / `en`); chưa có thì hiện màn hình chọn ngôn ngữ |
 | `app-theme`, `app-stats-vol`, `app-stats-pace`, `app-stats-view`, `app-adapt-auto` | Tuỳ chọn giao diện |
 | `app-gemini-key`, `app-gemini-model` | Gemini (không sao lưu) |
 | `app-ai-report`, `app-ai-chat` | Báo cáo AI và lịch sử hỏi đáp |

@@ -6,8 +6,7 @@
   var C = window.Core, B = window.Blocks, R = window.Races, RL = window.RunLog, CH = window.Charts;
   var el = function (id) { return document.getElementById(id); };
   var on = function (id, ev, fn) { var n = el(id); if (n) n.addEventListener(ev, fn); };
-  var MONTHS = ['Tháng 1', 'Tháng 2', 'Tháng 3', 'Tháng 4', 'Tháng 5', 'Tháng 6',
-                'Tháng 7', 'Tháng 8', 'Tháng 9', 'Tháng 10', 'Tháng 11', 'Tháng 12'];
+  var MONTHS = C.MONTHS;
   var SEP = '::';
   var KIND_CHIP = { run: 't-easy', walk: 't-long', bike: 't-quality', other: 't-rest' };
 
@@ -155,7 +154,7 @@
     if (!calMonth) {
       calMonth = b && t0 >= monthStart(b.first) && t0 <= b.last ? monthStart(t0) : monthStart(b ? b.first : t0);
     }
-    el('p-cal-title').textContent = MONTHS[calMonth.getMonth()] + '/' + calMonth.getFullYear();
+    el('p-cal-title').textContent = MONTHS[calMonth.getMonth()] + (C.EN ? ' ' : '/') + calMonth.getFullYear();
     if (b) {
       el('p-prev').disabled = calMonth <= monthStart(b.first);
       el('p-next').disabled = calMonth >= monthStart(b.last);
@@ -337,7 +336,7 @@
       + '<div class="rc-top"><span class="chip ' + (KIND_CHIP[kind] || 't-rest') + '">' + (RL.KIND[kind] || 'Chạy') + '</span>'
       + '<span class="hint">' + (l.cat === 'photo' ? 'Ảnh chạy' : 'Nhật ký chạy') + '</span></div>'
       + '<div class="rc-stats">' + (stats.length ? stats.join('') : '<span>—</span>') + '</div>'
-      + (l.note ? '<p class="rc-note">' + C.esc(l.note) + '</p>' : '')
+      + (l.note ? '<p class="rc-note" translate="no">' + C.esc(l.note) + '</p>' : '')
       + '<div class="rc-acts"><a class="btn-sm btn-xs" href="log.html?edit=' + l.id + '">Sửa</a>'
       + '<button type="button" class="btn-sm btn-xs"' + (armed ? ' data-armed="1"' : '') + ' data-act="run-del" data-k="' + l.id + '">'
       + (armed ? 'Chắc chắn?' : 'Xóa') + '</button></div></div>'
@@ -582,6 +581,9 @@
   function boot() {
     var d = new Date();
     el('p-eyebrow').textContent = wdName(d) + ', ' + fullDate(d);
+    // tiêu đề cột lịch tháng theo ngôn ngữ (T2..CN / Mon..Sun)
+    var dow = document.querySelector('.cal-dow');
+    if (dow) dow.innerHTML = C.WDS.map(function (x) { return '<span>' + x + '</span>'; }).join('');
     blocks = B.list();
     // mặc định: nếu đang có đúng một giáo án chạy thì mở sẵn nó
     var active = blocks.filter(B.isActive);

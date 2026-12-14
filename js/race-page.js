@@ -65,7 +65,7 @@
         '<span class="cval num">' + C.fmtKm(w.planned) + '</span>' +
         '<div class="cbar" style="--h:' + ph + '%" title="Tuần ' + (w.wi + 1) + ': ' + C.fmtKm(w.actual) + ' / ' + C.fmtKm(w.planned) + ' km đã chạy">' +
         (af > 0 ? '<div class="cfill" style="--f:' + af + '%"></div>' : '') +
-        '</div><span class="clabel num">T' + (w.wi + 1) + '</span></div>';
+        '</div><span class="clabel num">' + (C.EN ? 'W' : 'T') + (w.wi + 1) + '</span></div>';
     }).join('');
     if (!chartSeen) { chartSeen = true; box.classList.add('in'); }
   }

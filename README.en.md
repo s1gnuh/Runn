@@ -34,7 +34,7 @@ Running, walking and cycling all go in one log. No account needed: your data sta
 <br>
 
 > [!NOTE]
-> The app's interface is in **Vietnamese**. This README quotes the on-screen labels in Vietnamese with an English translation, for example **Nhập nhanh** (Quick log).
+> The app's interface is available in **Vietnamese and English**: you pick one the first time you open it, and can switch in **Settings → Appearance**. This README quotes the on-screen labels in Vietnamese with the English label in brackets, for example **Nhập nhanh** (Quick log). Training-plan session descriptions, motivational quotes and push notifications are still Vietnamese-only for now.
 
 <table>
   <tr>
@@ -133,6 +133,8 @@ Running, walking and cycling all go in one log. No account needed: your data sta
 | 🤖 Android (Chrome) | Menu ⋮ → **Install app** (or **Add to Home screen**) |
 | 🍎 iPhone / iPad (Safari) | **Share** button → **Add to Home Screen** |
 | 💻 Desktop (Chrome, Edge) | The install icon at the end of the address bar |
+
+**The first time you open the app**, choose the interface language: 🇻🇳 Tiếng Việt or 🇬🇧 English. You can change it anytime in **Settings → Appearance**.
 
 **2. Create the race you're training for.** Home → **+ Tạo giải mới** (New race) → enter a name, date and distance, then pick a plan (see the table below). You don't have to follow a plan: choose "Không dùng giáo án" (No plan) and just log freely.
 
@@ -310,7 +312,7 @@ A countdown to race day, a progress bar, the next session, a weekly km chart, de
 
 | | |
 | --- | --- |
-| 🎨 **Theme** | Light, dark, or follow the system |
+| 🎨 **Theme** | Light, dark, or follow the system; language Tiếng Việt / English |
 | 🤖 **Automatic Strava reading** | Gemini API key (free from [Google AI Studio](https://aistudio.google.com/apikey)), model name, a connection test |
 | 🌤️ **Weather on your runs** | Search a city or use your current location, choose the hour you usually run, backfill weather for older runs, optionally include weather in the morning notification |
 | 🔔 **Phone reminders** | On/off, reminder time while the app is open, send a test, check the server |
@@ -471,6 +473,7 @@ Rides store pace in min/km like every other entry and are converted to km/h only
 - **Library modules** export one object. **Page controllers** (`dashboard.js` and the `*-page.js` files) export nothing, run their own `boot()` and own all DOM on their page.
 - `api/` holds Vercel serverless functions (Node); `package.json` exists only for them.
 - UI text and code comments are in Vietnamese.
+- **Bilingual UI**: `i18n.js` and `lang-en.js` load first on every page. When English is chosen, `i18n.js` translates the page in the DOM (on every re-render) from the dictionary in `lang-en.js`: exact pairs plus patterns with placeholders such as `'Còn {n} ngày': '{n} {n|day|days} to go'`. New UI text needs an entry in `lang-en.js`. User-entered content (notes...) sits inside `translate="no"`.
 
 ```mermaid
 flowchart TB
@@ -504,6 +507,8 @@ icons/            Logo and app icons
 docs/screenshots/ README screenshots
 
 js/
+  i18n.js         Bilingual UI: language picker, in-DOM translation
+  lang-en.js      English dictionary for i18n.js
   core.js         Shared helpers: dates, safe storage, toast, fireworks, service worker registration
   nav.js          Bottom navigation bar shared by every page
   templates.js    Built-in plans (5 levels + classic) and the goal-based plan generator
@@ -558,6 +563,7 @@ vercel.json       Cache headers and cron schedule
 | `app-races`, `app-blocks`, `app-templates` | Races, applied plans, generated plans |
 | `app-goals`, `app-shoes`, `app-shoe-def` | Goals, shoes, default shoes |
 | `app-wx` | Rounded location, run hour, weather-in-notification flag |
+| `app-lang` | UI language (`vi` / `en`); when missing, the language picker is shown |
 | `app-theme`, `app-stats-vol`, `app-stats-pace`, `app-stats-view`, `app-adapt-auto` | UI preferences |
 | `app-gemini-key`, `app-gemini-model` | Gemini (not backed up) |
 | `app-ai-report`, `app-ai-chat` | AI report and Q&A history |

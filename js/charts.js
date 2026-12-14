@@ -122,7 +122,7 @@ window.Charts = (function (Core) {
     for (var w = 0; w < o.weeks; w++) {
       var wd = Core.addDays(start, w * 7);
       if (wd.getMonth() !== prevM) {
-        if (w < o.weeks - 1 || prevM < 0) months += '<span style="grid-column:' + (w + 1) + '">T' + (wd.getMonth() + 1) + '</span>';
+        if (w < o.weeks - 1 || prevM < 0) months += '<span style="grid-column:' + (w + 1) + '">' + Core.monthShort(wd.getMonth()) + '</span>';
         prevM = wd.getMonth();
       }
       for (var d = 0; d < 7; d++) {
@@ -134,7 +134,7 @@ window.Charts = (function (Core) {
     }
     return '<div class="hm" style="--w:' + o.weeks + '">'
       + '<div class="hm-months" aria-hidden="true">' + months + '</div>'
-      + '<div class="hm-body"><div class="hm-days" aria-hidden="true"><span>T2</span><span></span><span>T4</span><span></span><span>T6</span><span></span><span>CN</span></div>'
+      + '<div class="hm-body"><div class="hm-days" aria-hidden="true"><span>' + Core.WDS[0] + '</span><span></span><span>' + Core.WDS[2] + '</span><span></span><span>' + Core.WDS[4] + '</span><span></span><span>' + Core.WDS[6] + '</span></div>'
       + '<div class="hm-grid">' + cells + '</div></div></div>';
   }
 

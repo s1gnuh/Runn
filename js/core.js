@@ -1,27 +1,37 @@
 // Lõi dùng chung cho cả index.html (dashboard) và race.html (trang 1 giải):
 // tiện ích ngày/giờ, store an toàn, pháo hoa canvas, toast.
-window.Core = (function () {
+window.Core = (function (I18n) {
   'use strict';
 
   /* ================= tiện ích ================= */
-  var WD = ['Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7', 'Chủ nhật'];
+  // Ngôn ngữ chỉ đổi khi tải lại trang (js/i18n.js), nên chốt một lần ở đây.
+  var EN = !!(I18n && I18n.isEn());
+  var WD = EN ? ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']
+    : ['Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7', 'Chủ nhật'];
+  var WDS = EN ? ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'] : ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'];
+  var MONTHS = EN ? ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
+    : ['Tháng 1', 'Tháng 2', 'Tháng 3', 'Tháng 4', 'Tháng 5', 'Tháng 6', 'Tháng 7', 'Tháng 8', 'Tháng 9', 'Tháng 10', 'Tháng 11', 'Tháng 12'];
+  // Tên tháng ngắn cho trục biểu đồ: T1..T12 hoặc Jan..Dec.
+  function monthShort(i) { return EN ? MONTHS[i].slice(0, 3) : 'T' + (i + 1); }
+  // Dấu thập phân: phẩy cho tiếng Việt, chấm cho tiếng Anh.
+  function dec(s) { return EN ? String(s) : String(s).replace('.', ','); }
   function pad(n) { return (n < 10 ? '0' : '') + n; }
   function iso(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
   function fromIso(s) { var p = s.split('-'); return new Date(+p[0], +p[1] - 1, +p[2]); }
   function fmt(d) { return d.getDate() + '/' + (d.getMonth() + 1); }
   function today0() { var n = new Date(); return new Date(n.getFullYear(), n.getMonth(), n.getDate()); }
   function addDays(d, n) { var r = new Date(d); r.setDate(r.getDate() + n); return r; }
-  function fmtKm(x) { return (Math.round((Number(x) || 0) * 10) / 10).toString().replace('.', ','); }
+  function fmtKm(x) { return dec(Math.round((Number(x) || 0) * 10) / 10); }
   // Số với tối đa `d` chữ số thập phân (mặc định 2), cắt số 0 vô nghĩa ở cuối.
   function fmtNum(x, d) {
     var s = (Number(x) || 0).toFixed(d == null ? 2 : d);
     if (s.indexOf('.') >= 0) s = s.replace(/0+$/, '').replace(/\.$/, '');
-    return s.replace('.', ',');
+    return dec(s);
   }
   function fmtDuration(secs) {
     var h = Math.floor(secs / 3600), m = Math.floor((secs % 3600) / 60);
-    if (h === 0) return m + ' phút';
-    return h + 'h ' + (m ? m + 'p' : '');
+    if (h === 0) return m + (EN ? ' min' : ' phút');
+    return h + 'h ' + (m ? m + (EN ? 'm' : 'p') : '');
   }
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function uid(prefix) { return (prefix || 'id') + Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
@@ -240,9 +250,10 @@ window.Core = (function () {
   }
 
   return {
-    WD: WD, LABEL: LABEL, TRAINING_RULES: TRAINING_RULES,
+    WD: WD, WDS: WDS, MONTHS: MONTHS, monthShort: monthShort, dec: dec, EN: EN, LOCALE: EN ? 'en-GB' : 'vi-VN',
+    LABEL: LABEL, TRAINING_RULES: TRAINING_RULES,
     pad: pad, iso: iso, fromIso: fromIso, fmt: fmt, today0: today0, addDays: addDays,
     fmtKm: fmtKm, fmtNum: fmtNum, fmtDuration: fmtDuration, esc: esc, uid: uid, qs: qs,
     store: store, toast: toast, FX: FX, registerSW: registerSW, lockOrientation: lockOrientation
   };
-})();
+})(window.I18n);
