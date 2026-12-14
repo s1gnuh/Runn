@@ -137,14 +137,18 @@
     // làm đứt chuỗi tuần. Streak ngày vẫn còn ở trang Thống kê.
     var ws = window.Goals.weekStreak(runs);
     var cards = [
-      { label: 'Chuỗi tuần', value: ws.n + ' tuần' },
-      { label: 'Km tuần này', value: C.fmtKm(weekKm) },
-      { label: 'Tổng km', value: C.fmtKm(totalKm) }
+      { label: 'Chuỗi tuần', n: ws.n, fmt: null },
+      { label: 'Km tuần này', n: weekKm, fmt: C.fmtKm },
+      { label: 'Tổng km', n: totalKm, fmt: C.fmtKm }
     ];
     box.innerHTML = cards.map(function (c) {
-      return '<div class="qstat"><div class="qv num">' + c.value + '</div><div class="ql">' + c.label + '</div></div>';
+      return '<div class="qstat"><div class="qv num" translate="no">' + (c.fmt ? c.fmt(c.n) : c.n)
+        + '</div><div class="ql">' + c.label + '</div></div>';
     }).join('');
     C.stagger(box, 4);
+    // Đếm lên: lần đầu từ 0, các lần sau từ số cũ sang số mới (xem Core.countUp).
+    var qv = box.querySelectorAll('.qv'), qi;
+    for (qi = 0; qi < qv.length; qi++) C.countUp(qv[qi], cards[qi].n, cards[qi].fmt);
 
     var trend = el('qstat-trend');
     if (!trend) return;

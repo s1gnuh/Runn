@@ -52,7 +52,29 @@
     var good = diff > 0 === upIsGood;
     return '<span class="delta ' + (good ? 'good' : 'bad') + '"><b>' + (diff > 0 ? '▲ ' : '▼ ') + C.esc(text) + '</b> ' + C.esc(basis) + '</span>';
   }
-  function fig(v, l) { return '<div class="fig"><b>' + v + '</b><span>' + C.esc(l) + '</span></div>'; }
+  function pctText(v) { return Math.round(v) + '%'; }
+  // fig(v, l): cách dùng cũ, v là chuỗi đã định dạng, có thể kèm <small>đơn vị</small>.
+  // fig(v, l, n, fmt, u): con số đếm lên — v chỉ còn phần số, u là đơn vị tách riêng.
+  // Đơn vị PHẢI nằm ngoài vùng translate="no", nếu không những chữ như "ngày" sẽ
+  // không được dịch sang tiếng Anh. Còn translate="no" quanh con số là bắt buộc,
+  // nếu không MutationObserver của i18n.js chạy lại ở từng khung hình.
+  function fig(v, l, n, fmt, u) {
+    var body = n == null ? v
+      : '<span translate="no" data-n="' + n + '" data-fmt="' + (fmt || 'int') + '">' + v + '</span>'
+        + (u ? '<small>' + u + '</small>' : '');
+    return '<div class="fig"><b>' + body + '</b><span>' + C.esc(l) + '</span></div>';
+  }
+  var FIG_FMT = { km: C.fmtKm, pct: pctText, int: function (v) { return C.dec(String(Math.round(v))); } };
+  function countAll(host) {
+    if (!host || !host.querySelectorAll) return;
+    var ns = host.querySelectorAll('[data-n]'), i, v;
+    for (i = 0; i < ns.length; i++) {
+      v = Number(ns[i].getAttribute('data-n'));
+      // Số không hợp lệ thì giữ nguyên chuỗi nơi gọi đã dựng, đừng ghi đè bằng 0.
+      if (!isFinite(v)) continue;
+      C.countUp(ns[i], v, FIG_FMT[ns[i].getAttribute('data-fmt')] || FIG_FMT.int);
+    }
+  }
 
   function renderHeader() {
     var d = new Date();
@@ -82,16 +104,18 @@
       '<circle class="ring-fill" cx="60" cy="60" r="' + R + '" stroke-dasharray="' + CIRC.toFixed(1) + '"' +
       ' stroke-dashoffset="' + CIRC.toFixed(1) + '"/>' +
       '</svg>' +
-      '<div class="ring-center"><div class="ring-v">' + C.fmtKm(km) + '</div><div class="ring-l">km</div></div>';
+      '<div class="ring-center"><div class="ring-v" translate="no">' + C.fmtKm(km) + '</div><div class="ring-l">km</div></div>';
     C.sweepRing(el('week-ring'), (CIRC * (1 - pct / 100)).toFixed(1));
+    C.countUp(el('week-ring').querySelector('.ring-v'), km, C.fmtKm);
 
     var basis = goal
       ? 'mục tiêu ' + C.fmtNum(goal.target) + ' km/tuần'
       : (avg > 0 ? 'so với trung bình 8 tuần (' + C.fmtKm(avg) + ' km)' : 'chưa có mốc so sánh, đặt mục tiêu ở dưới');
     el('week-side').innerHTML =
-      '<div class="ring-stat lead"><b>' + (target > 0 ? pctRaw + '%' : '—') + '</b><span>' + C.esc(basis) + '</span></div>' +
+      '<div class="ring-stat lead"><b translate="no">' + (target > 0 ? pctRaw + '%' : '—') + '</b><span>' + C.esc(basis) + '</span></div>' +
       '<div class="ring-stat"><b>' + sessions + '</b><span>buổi chạy</span></div>' +
       '<div class="ring-stat"><b>' + C.fmtKm(lastKm) + '</b><span>km tuần trước</span></div>';
+    if (target > 0) C.countUp(el('week-side').querySelector('.ring-stat.lead b'), pctRaw, pctText);
 
     var days = dayKm(), vals = [], max = 0, i;
     for (i = 0; i < 7; i++) { vals[i] = days[C.iso(C.addDays(wk.start, i))] || 0; if (vals[i] > max) max = vals[i]; }
@@ -174,9 +198,12 @@
     var active = Object.keys(RL.activeDays(runs)).filter(inRange);
     var km = keys.reduce(function (a, k) { return a + days[k]; }, 0);
     el('hm-range').textContent = weeks + ' tuần gần nhất';
-    el('hm-figs').innerHTML = fig(keys.length, 'ngày có chạy') + fig(C.fmtKm(km) + '<small>km</small>', 'tổng quãng đường')
-      + fig(RL.computeStreak(runs) + '<small>ngày</small>', 'chuỗi ngày hiện tại')
-      + fig(longestStreak(active) + '<small>ngày</small>', 'chuỗi ngày dài nhất');
+    var curStreak = RL.computeStreak(runs), bestStreak = longestStreak(active);
+    el('hm-figs').innerHTML = fig(keys.length, 'ngày có chạy', keys.length)
+      + fig(C.fmtKm(km), 'tổng quãng đường', km, 'km', 'km')
+      + fig(curStreak, 'chuỗi ngày hiện tại', curStreak, 'int', 'ngày')
+      + fig(bestStreak, 'chuỗi ngày dài nhất', bestStreak, 'int', 'ngày');
+    countAll(el('hm-figs'));
     var grid = box.querySelector('.hm-grid');
     grid.setAttribute('role', 'img');
     grid.setAttribute('aria-label', keys.length + ' ngày có chạy trong ' + weeks + ' tuần gần nhất, tổng ' + C.fmtKm(km) + ' km');
@@ -570,9 +597,10 @@
       + '<circle class="ring-fill bike-fill" cx="60" cy="60" r="' + R + '" stroke-dasharray="' + CIRC.toFixed(1) + '"'
       + ' stroke-dashoffset="' + CIRC.toFixed(1) + '"/>'
       + '</svg>'
-      + '<div class="ring-center"><div class="ring-v">' + C.fmtKm(km) + '</div>'
+      + '<div class="ring-center"><div class="ring-v" translate="no">' + C.fmtKm(km) + '</div>'
       + '<div class="ring-l">' + (target ? '/ ' + C.fmtNum(target) + ' km' : 'km') + '</div></div>';
     C.sweepRing(el('bg-ring'), (CIRC * (1 - pct / 100)).toFixed(1));
+    C.countUp(el('bg-ring').querySelector('.ring-v'), km, C.fmtKm);
 
     // Số ngày còn lại tính cả hôm nay: Thứ 2 còn 7, Chủ nhật còn 1.
     var daysLeft = 7 - Math.round((t0 - wk.start) / 864e5), left = Math.max(0, target - km), side = [];
@@ -915,10 +943,11 @@
     el('wrap-sum').textContent = note.join(' ');
 
     // ---- số liệu chính ----
-    el('wrap-figs').innerHTML = fig(C.fmtKm(st.km) + '<small>km</small>', 'tổng quãng đường')
-      + fig(String(st.n), 'buổi chạy')
+    el('wrap-figs').innerHTML = fig(C.fmtKm(st.km), 'tổng quãng đường', st.km, 'km', 'km')
+      + fig(String(st.n), 'buổi chạy', st.n)
       + fig(st.sec ? C.fmtDuration(st.sec) : '—', 'tổng thời gian')
       + fig(st.pace ? P.paceText(st.pace) + '<small>/km</small>' : '—', 'pace trung bình');
+    countAll(el('wrap-figs'));
 
     // ---- km theo tháng ----
     var ran = st.months.filter(function (m) { return m.n > 0; });
@@ -940,14 +969,15 @@
 
     // ---- số liệu phụ + thành tích tốt nhất trong năm ----
     var side = fig(C.fmtKm(st.longest.km) + '<small>km</small>', 'buổi dài nhất, ' + fullDate(C.fromIso(st.longest.date)))
-      + fig(C.fmtKm(st.best.km) + '<small>km</small>', 'tháng nhiều nhất, ' + C.monthShort(st.best.i))
-      + fig(String(st.days), 'ngày có vận động')
-      + fig(String(st.streak), 'ngày liên tục dài nhất');
+      + fig(C.fmtKm(st.best.km), 'tháng nhiều nhất, ' + C.monthShort(st.best.i), st.best.km, 'km', 'km')
+      + fig(String(st.days), 'ngày có vận động', st.days)
+      + fig(String(st.streak), 'ngày liên tục dài nhất', st.streak);
     RL.PR_BUCKETS.forEach(function (b) {
       var p = st.prs[b.key];
       if (p) side += fig(RL.formatTime(p.timeSeconds), b.label + ' nhanh nhất, ' + fullDate(C.fromIso(p.date)));
     });
     el('wrap-side').innerHTML = side;
+    countAll(el('wrap-side'));
   }
 
   /* ---------- ảnh tổng kết ---------- */

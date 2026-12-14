@@ -284,12 +284,44 @@ window.Core = (function (I18n) {
     host.classList.add('stagger');
   }
 
+  // Số lớn đếm lên. `fmt` nhận một Number và trả về chuỗi, nên số đang chạy vẫn
+  // đúng dấu thập phân theo ngôn ngữ (truyền fmtKm / fmtNum / RunLog.formatTime).
+  // Giá trị trước được nhớ ở data-count: lần vẽ đầu đếm từ 0, các lần sau đếm từ
+  // số cũ sang số mới, và không chạy gì nếu số không đổi.
+  // Phần tử đích phải có translate="no" — không thì MutationObserver của i18n.js
+  // chạy lại ở từng khung hình. Số đã qua dec() nên vốn không cần dịch.
+  // Chỉ ghi vào nút văn bản đầu tiên, không dùng textContent: nhiều số lớn có kèm
+  // đơn vị nhỏ phía sau (<b>12,5<small>km</small></b>) mà textContent sẽ xoá mất.
+  function setNum(node, text) {
+    var t = node.firstChild;
+    if (t && t.nodeType === 3) t.nodeValue = text; else node.textContent = text;
+  }
+  function countUp(node, to, fmt, dur) {
+    if (!node) return;
+    var f = fmt || function (v) { return dec(String(Math.round(v))); };
+    to = Number(to) || 0;
+    var had = node.getAttribute('data-count');
+    var from = had == null ? 0 : (Number(had) || 0);
+    node.setAttribute('data-count', to);
+    if (from === to || reduced() || !window.requestAnimationFrame) { setNum(node, f(to)); return; }
+    var ms = dur == null ? 750 : dur, t0 = 0;
+    setNum(node, f(from));
+    requestAnimationFrame(function step(t) {
+      if (!t0) t0 = t;
+      var k = Math.min(1, (t - t0) / ms);
+      // Cùng dáng với --ease-out: vọt nhanh lúc đầu rồi chậm dần về đích.
+      var e = 1 - Math.pow(1 - k, 3);
+      setNum(node, f(from + (to - from) * e));
+      if (k < 1) requestAnimationFrame(step);
+    });
+  }
+
   return {
     WD: WD, WDS: WDS, MONTHS: MONTHS, monthShort: monthShort, dec: dec, EN: EN, LOCALE: EN ? 'en-GB' : 'vi-VN',
     LABEL: LABEL, TRAINING_RULES: TRAINING_RULES,
     pad: pad, iso: iso, fromIso: fromIso, fmt: fmt, today0: today0, addDays: addDays,
     fmtKm: fmtKm, fmtNum: fmtNum, fmtDuration: fmtDuration, esc: esc, uid: uid, qs: qs,
     store: store, toast: toast, FX: FX, registerSW: registerSW, lockOrientation: lockOrientation,
-    reduced: reduced, nextFrame: nextFrame, sweepRing: sweepRing, stagger: stagger
+    reduced: reduced, nextFrame: nextFrame, sweepRing: sweepRing, stagger: stagger, countUp: countUp
   };
 })(window.I18n);

@@ -841,7 +841,8 @@ a.btn-sm:hover { border-color: var(--fg); }
 .figs { display: flex; flex-wrap: wrap; gap: 8px 24px; }
 .fig { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
 .fig b { font-family: var(--font-display); font-size: var(--ds-lg); font-weight: 700; line-height: 1.1; }
-.fig span { font-size: var(--fs-sm); color: var(--muted); }
+/* Chỉ con trực tiếp: bên trong <b> còn một <span> bọc con số đang đếm (fig()). */
+.fig > span { font-size: var(--fs-sm); color: var(--muted); }
 .seg-sm button { padding: 6px 12px; font-size: var(--fs-sm); }
 
 /* ===== Lịch nhiệt ===== */
