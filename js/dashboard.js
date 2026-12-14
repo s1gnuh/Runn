@@ -7,6 +7,7 @@
   var C = window.Core, B = window.Blocks, R = window.Races, RL = window.RunLog, RF = window.RaceForm;
   var el = function (id) { return document.getElementById(id); };
   var runs = [];
+  var loaded = false;   // đã đọc xong nhật ký từ IndexedDB chưa
 
   /* ================= header + quote ================= */
   function renderDate() {
@@ -67,8 +68,12 @@
   }
 
   function renderNext() {
-    var box = el('next'), hit = nextAction(), done = doneToday();
-    var doneLine = done.length ? '<p class="next-done">✓ Đã xong hôm nay: ' + C.esc(done.join(', ')) + '</p>' : '';
+    var box = el('next-body'), hit = nextAction(), done = doneToday();
+    // Dòng này là vùng aria-live riêng trong index.html: ghi bằng textContent để
+    // màn hình đọc chỉ đọc lại đúng nó, không đọc lại cả thẻ sau mỗi lần vẽ.
+    var dn = el('next-done');
+    dn.textContent = done.length ? '✓ Đã xong hôm nay: ' + done.join(', ') : '';
+    dn.hidden = !done.length;
     if (hit) {
       var x = hit.x, diff = Math.round((x.date - C.today0()) / 864e5), today = diff === 0;
       var when = today ? 'Hôm nay' : diff === 1 ? 'Ngày mai' : 'Còn ' + diff + ' ngày nữa';
@@ -80,8 +85,7 @@
           ? '<a class="btn" href="log.html?date=' + iso + '">Nhập kết quả thi</a>'
           : '<a class="btn-sm" href="plan.html">Xem lịch tập</a>';
       var pct = wk.n ? Math.round(wk.nd / wk.n * 100) : 0;
-      box.innerHTML = doneLine
-        + '<div class="when"><span class="chip tag-now">' + when + '</span><span class="num">' + C.WD[(x.date.getDay() + 6) % 7] + ' ' + C.fmt(x.date) + '</span>'
+      box.innerHTML = '<div class="when"><span class="chip tag-now">' + when + '</span><span class="num">' + C.WD[(x.date.getDay() + 6) % 7] + ' ' + C.fmt(x.date) + '</span>'
         + '<span class="chip t-' + x.s.type + '">' + C.LABEL[x.s.type] + '</span></div>'
         + '<h2>' + C.esc(x.s.title) + '</h2>'
         + (x.s.d ? '<p class="detail">' + C.esc(x.s.d) + '</p>' : '')
@@ -95,13 +99,13 @@
     }
     var nextRace = R.upcoming()[0];
     if (nextRace) {
-      box.innerHTML = doneLine + '<div class="when"><span class="chip tag-now">Còn ' + R.daysUntil(nextRace) + ' ngày</span></div>'
+      box.innerHTML = '<div class="when"><span class="chip tag-now">Còn ' + R.daysUntil(nextRace) + ' ngày</span></div>'
         + '<h2>' + C.esc(nextRace.name) + '</h2><p class="detail">Chưa có buổi nào tới hạn. Mở trang giải để xem chi tiết hoặc ghi nhật ký chạy tự do.</p>'
         + '<div class="next-acts"><a class="btn" href="race.html?id=' + encodeURIComponent(nextRace.id) + '">Mở trang giải</a>'
         + '<a class="btn-sm" href="log.html">Nhập buổi chạy</a></div>';
       return;
     }
-    box.innerHTML = doneLine + '<div class="when"><span class="chip t-rest">Chưa có giải nào</span></div><h2>Chạy tự do</h2>'
+    box.innerHTML = '<div class="when"><span class="chip t-rest">Chưa có giải nào</span></div><h2>Chạy tự do</h2>'
       + '<p class="detail">Tạo một giải mới ở dưới, hoặc cứ ghi nhật ký chạy hằng ngày — PR và chuỗi tuần vẫn được tính bình thường.</p>'
       + '<div class="next-acts"><a class="btn" href="log.html">Nhập buổi chạy</a></div>';
   }
@@ -190,14 +194,55 @@
   /* ================= sự kiện ================= */
   function on(id, ev, fn) { var n = el(id); if (n) n.addEventListener(ev, fn); }
 
+  /* ================= thẻ bắt đầu cho người mới ================= */
+  // Sau màn chọn ngôn ngữ, người mới mở app lên chỉ thấy "Chưa có giải nào" mà
+  // không biết đi đâu. Thẻ này chỉ ra ba việc đầu tiên, tự tắt khi đã ghi được
+  // 3 buổi hoặc khi làm xong cả ba, và có nút ẩn hẳn.
+  var START_KEY = 'app-start-done';
+
+  function startSteps() {
+    var goal = window.Goals.all().some(function (g) {
+      return g.active !== false && g.target > 0 && (g.type === 'weekly_km' || g.type === 'weekly_sessions');
+    });
+    return [
+      { done: runs.length > 0, label: 'Ghi buổi chạy đầu tiên', cta: 'Mở Nhập nhanh', href: 'log.html' },
+      { done: goal, label: 'Đặt mục tiêu km hoặc số buổi mỗi tuần', cta: 'Đặt mục tiêu', href: 'stats.html#s-goals' },
+      { done: R.list().length > 0, label: 'Tạo giải và chọn giáo án', cta: 'Tạo giải mới', act: 'race' }
+    ];
+  }
+  function startHidden() { return C.store.get(START_KEY) === '1'; }
+
+  function renderStart() {
+    var box = el('start-card');
+    // Lần vẽ đầu chạy trước khi đọc xong nhật ký: chưa biết có bao nhiêu buổi nên
+    // chưa kết luận được, vẽ ra là người cũ thấy thẻ nhấp nháy rồi biến mất.
+    if (!box || !loaded) return false;
+    var steps = startSteps(), left = steps.filter(function (s) { return !s.done; });
+    // Đủ 3 buổi là đã quen tay rồi, không cần dắt nữa.
+    if (startHidden() || !left.length || runs.length >= 3) { box.hidden = true; box.innerHTML = ''; return false; }
+    var next = left[0];
+    box.hidden = false;
+    box.innerHTML = '<div class="start-head"><b>Bắt đầu với RUNN</b>'
+      + '<span class="num">' + (steps.length - left.length) + '/' + steps.length + '</span></div>'
+      + '<ol class="start-steps">' + steps.map(function (s) {
+        return '<li class="' + (s.done ? 'ok' : '') + '"><span class="start-tick" aria-hidden="true">' + (s.done ? '✓' : '') + '</span>'
+          + '<span>' + C.esc(s.label) + '</span></li>';
+      }).join('') + '</ol>'
+      + '<div class="bk-acts">'
+      + (next.href ? '<a class="btn-sm primary" href="' + next.href + '">' + C.esc(next.cta) + '</a>'
+                   : '<button type="button" class="btn-sm primary" data-start="' + C.esc(next.act) + '">' + C.esc(next.cta) + '</button>')
+      + '<button type="button" class="lnk" data-start="hide">Ẩn hướng dẫn</button></div>';
+    return true;
+  }
+
   /* ================= nhắc sao lưu ================= */
   // Dữ liệu chỉ nằm trong trình duyệt này, nên quá lâu không xuất file là rủi ro.
   // Chỉ nhắc khi đã có thứ đáng mất, và im một tuần nếu người dùng bấm "Để sau".
-  function renderBackup() {
+  function renderBackup(busy) {
     var box = el('bk-nudge'), BK = window.Backup;
-    if (!box) return;
+    if (!box || !loaded) return;
     var worth = runs.length >= 5 || R.list().length > 0;
-    if (!BK || !worth || BK.snoozed() || !BK.due()) { box.hidden = true; box.innerHTML = ''; return; }
+    if (busy || !BK || !worth || BK.snoozed() || !BK.due()) { box.hidden = true; box.innerHTML = ''; return; }
     var n = BK.daysSince();
     box.hidden = false;
     box.innerHTML = '<div class="bk-head"><b>' + (n < 0 ? 'Chưa sao lưu lần nào' : 'Đã ' + n + ' ngày chưa sao lưu') + '</b></div>'
@@ -226,11 +271,23 @@
   }
 
   function renderAll() {
-    renderNext(); renderQuickStats(); renderRaces(); renderBackup();
+    renderNext(); renderQuickStats(); renderRaces();
+    // Người mới đang được dắt từng bước thì chưa nhắc sao lưu, kẻo hai thẻ chồng nhau.
+    renderBackup(renderStart());
   }
 
   function bindEvents() {
     on('quote-next', 'click', renderQuote);
+    on('start-card', 'click', function (e) {
+      var b = e.target.closest ? e.target.closest('[data-start]') : null;
+      if (!b) return;
+      var what = b.getAttribute('data-start');
+      if (what === 'hide') { C.store.set(START_KEY, '1'); renderStart(); renderBackup(false); return; }
+      if (what === 'race') {
+        openCreate();
+        try { el('race-form').scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (x) { el('race-form').scrollIntoView(); }
+      }
+    });
     on('bk-nudge', 'click', function (e) {
       var b = e.target.closest ? e.target.closest('[data-bk]') : null;
       if (!b) return;
@@ -291,6 +348,7 @@
       return RL.loadRuns();
     }).then(function (all) {
       runs = all;
+      loaded = true;
       if (window.Adapt) window.Adapt.auto(all);   // chế độ tự điều chỉnh giáo án (nếu đã bật ở Lịch tập)
       renderAll();
       window.Notify.init();

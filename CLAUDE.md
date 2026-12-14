@@ -45,6 +45,8 @@ Two kinds of module:
 
 Races are created on the home page but edited / deleted on their own `race.html`; both go through `js/race-form.js` (`RaceForm.save` / `remove`), which also owns attaching, swapping or dropping a race's block — don't reimplement that per page.
 
+The stats page also switches section on a horizontal swipe (bound at the end of `bindViews`); it ignores anything inside `.tbl`, `.ai-chips`, the open menu and form controls, so horizontally scrolling areas keep working.
+
 Adding a section to `stats.html` means three places: the markup with `data-view="<id>"`, an entry in `VIEWS` (plus its glyph in `SV_ICON`) and a render call in `renderAll()` of `js/stats-page.js`. The dropdown, the prev/next pager and `stats.html#<id>` links all come from `VIEWS`.
 
 Page → controller map: `index.html`→`dashboard.js`, `plan.html`→`plan-page.js`, `log.html`→`log-page.js`, `stats.html`→`stats-page.js`, `settings.html`→`settings-page.js`, `race.html`→`race-page.js`.
@@ -62,7 +64,7 @@ Missing step 2 or 3 is the usual cause of "my change didn't show up".
 The code and every UI string stay **Vietnamese**; English is a DOM-level layer. `js/i18n.js` (choice in `localStorage['app-lang']`, a first-run picker `#lang-welcome` when unset, switching reloads the page) translates text nodes and `placeholder`/`title`/`aria-label`/`alt` on load and through a MutationObserver, using `js/lang-en.js`: exact pairs plus `{x}` patterns (`{n}`/`{k}`/`{p}` only match numbers; `{n|one|many}` plurals). Compound strings are split on ` · `, `; `, ` — `, `, ` and sentences; results with no Vietnamese left win.
 
 - **Any new or changed UI string needs an entry in `lang-en.js`**, otherwise it shows in Vietnamese in English mode. Logic must not depend on translated text (e.g. `log-page.js` matches Vietnamese error messages — that keeps working because translation is display-only).
-- Wrap user content (notes, AI answers) in `translate="no"` so it isn't "translated".
+- Wrap user content (notes, AI answers) in `translate="no"` so it isn't "translated". `SKIP` tags (`script`, `style`, `textarea`, `code`, `noscript`) drop their **contents** from translation but their own `placeholder`/`title` are still translated — that is what `e !== node` in `blocked()` is for.
 - Things the dictionary can't disambiguate are handled in code via `Core.EN`: `Core.WDS` (T2/Mon), `Core.monthShort`, `Core.MONTHS`, `Core.dec` (decimal `.` in English), `Core.LOCALE`, `fmtDuration`. Gemini gets `langNote()` in `vision.js` to answer in English. Strings outside the DOM go through `I18n.t()` (`alert`/`confirm`/`prompt` are wrapped; `notify.js` uses it).
 - Plan content (session titles, descriptions, week notes in `templates.js`, generated plans included) is translated **clause by clause**: descriptions are built from fixed clauses joined by `, ` / `. `, and each clause has an entry. Adding or rewording a clause in `templates.js` needs a matching entry; check all plans by running every template + `generate()` variant through `I18n.t` in Node.
 - Push notifications: the app sends `lang` with the subscription and session titles already translated (`notify.js`); `lib/text.js` holds the server's fixed strings and picks `rest-tips.json` / `rest-tips.en.json`; `lib/heat.js` `advice(wx, day, lang)`. The service worker's background reminder reads translated titles from the `msg` field of `state.json`. `quotes.js` is English in both languages.
@@ -78,7 +80,7 @@ The code and every UI string stay **Vietnamese**; English is a DOM-level layer. 
 | Goal | Personal target (km/week, sessions/week, km/month, bike km/week, time goal) | `localStorage['app-goals']` |
 | Shoes | Pairs + retire threshold | `localStorage['app-shoes']`, `app-shoe-def` |
 
-Other keys: `app-last-backup`, `app-backup-snooze` (home-page nudge), `app-backup-nudge` (next local push reminder), `app-lang`, `app-theme`, `app-gemini-key`, `app-gemini-model`, `app-ai-report`, `app-adapt-auto`, `app-stats-vol`, `app-stats-pace`, `app-stats-view`, `app-migrated-v2`. `bn27-*` keys are the **legacy** schema — read-only, consumed once by `js/migrate.js` and deliberately never deleted.
+Other keys: `app-last-backup`, `app-backup-snooze` (home-page nudge), `app-backup-nudge` (next local push reminder), `app-start-done` (first-run guide dismissed), `app-lang`, `app-theme`, `app-gemini-key`, `app-gemini-model`, `app-ai-report`, `app-adapt-auto`, `app-stats-vol`, `app-stats-pace`, `app-stats-view`, `app-migrated-v2`. `bn27-*` keys are the **legacy** schema — read-only, consumed once by `js/migrate.js` and deliberately never deleted.
 
 Rules that matter when touching this:
 

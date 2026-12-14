@@ -171,9 +171,14 @@ window.I18n = (function () {
   }
 
   /* ================= dịch trên DOM ================= */
+  // SKIP chặn NỘI DUNG của thẻ (chữ người dùng gõ trong <textarea>, mã trong
+  // <script>), nhưng thuộc tính của chính thẻ đó — placeholder, title — vẫn phải
+  // dịch, nên khi xét chính nó thì chỉ translate="no" mới chặn. Nút chữ bên
+  // trong luôn đi vào đây với e = thẻ cha nên vẫn bị chặn như cũ.
   function blocked(node) {
     for (var e = node.nodeType === 1 ? node : node.parentNode; e && e.nodeType === 1; e = e.parentNode) {
-      if (SKIP[e.tagName] || e.getAttribute('translate') === 'no' || e.isContentEditable) return true;
+      if (e.getAttribute('translate') === 'no' || e.isContentEditable) return true;
+      if (SKIP[e.tagName] && e !== node) return true;
     }
     return false;
   }
@@ -198,7 +203,9 @@ window.I18n = (function () {
     if (root.nodeType === 1) { if (blocked(root)) return; doAttrs(root); }
     var tw = document.createTreeWalker(root, 5 /* element + text */, {
       acceptNode: function (n) {
-        if (n.nodeType === 1) return SKIP[n.tagName] || n.getAttribute('translate') === 'no' ? 2 /* bỏ cả nhánh */ : 1;
+        if (n.nodeType !== 1) return 1;
+        if (n.getAttribute('translate') === 'no') return 2;                 // bỏ cả nhánh
+        if (SKIP[n.tagName]) { doAttrs(n); return 2; }                     // nội dung thì bỏ, thuộc tính vẫn dịch
         return 1;
       }
     });

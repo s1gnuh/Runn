@@ -185,6 +185,7 @@ Every plan is split into phases: **base → endurance build → race-specific �
 | **Next session** | Merged from every race that has a plan. Shows the session name, description, a pace suggested from your own results, and this week's progress, e.g. "2/4 buổi · 13/35,5 km" (2/4 sessions · 13/35.5 km). |
 | **Mark as done** | One tap right on Home, with fireworks. The card reads "✓ Đã xong hôm nay" (Done for today) and moves on to the next session. |
 | **Log numbers** | Opens Quick log on the session's date; saving ticks the session automatically. |
+| **First-run guide** | New users see a three-step card (log your first run → set a weekly goal → create a race), each step struck through as it is done. It disappears once you have logged 3 runs, or you can dismiss it with **Ẩn hướng dẫn** (Hide this guide). |
 | **Backup nudge** | More than 3 weeks since your last export (or no export yet) brings up a card with the km and sessions you would lose. **Sao lưu ngay** (Back up now) exports on the spot, **Để sau** (Later) silences it for a week. It only shows once you have 5 sessions or at least one race. |
 | **Quick summary** | Week streak, km this week, total km, km columns for the last 8 weeks. Tap to open Stats. |
 | **Motivational quote** | 200 quotes; tap for another. |
@@ -209,13 +210,14 @@ Every plan is split into phases: **base → endurance build → race-specific �
 - **Share straight from Strava** (Android, app installed): in Strava tap Share image → choose "Nhật ký chạy", the app opens with the image and reads it.
 - **Automatic weather**: every run and walk gets temperature and humidity, plus a line like "≈ 6:05/km khi trời mát" (≈ 6:05/km in cool weather).
 - **Works offline**: image reading and weather lookups are queued and finished automatically once you're back online.
+- **Multi-line notes**: the note field is a growing text box you can break lines in; the log shows up to two lines of it.
 - **Shoes**: choose shoes per run; the app warns when a pair reaches 80% and 100% of its replacement mileage.
 - **Bring the whole history across in one go**: instead of screenshotting run by run, download your Strava archive and import its `activities.csv` in [Settings → Import from Strava](#-settings).
 - **Searchable, filterable log**: search notes, shoes and dates without typing Vietnamese accents ("dau goi" finds "đau gối"); filter by type, date range, km, shoes, has photo; sort by newest, oldest, longest, fastest. Each week's total shows running km and cycling km separately. Every entry has **Sửa** (Edit) and **Xoá** (Delete).
 
 ### 📊 Stats
 
-The page shows one section at a time. Pick a section from the **dropdown** pinned to the top of the page; each entry has an icon and a one-line description. Previous / next buttons sit at the bottom. The app remembers the last section you viewed, and a link like `stats.html#shoes` opens that section directly.
+The page shows one section at a time. Pick a section from the **dropdown** pinned to the top of the page; each entry has an icon and a one-line description. Previous / next buttons sit at the bottom, and a **horizontal swipe** anywhere on the page moves between sections too. The app remembers the last section you viewed, and a link like `stats.html#shoes` opens that section directly.
 
 <table>
   <tr>
@@ -260,7 +262,7 @@ The page shows one section at a time. Pick a section from the **dropdown** pinne
   </tr>
   <tr>
     <td><b>Year in review</b></td>
-    <td>A whole year on one screen: total km, sessions, total time, average pace, km per month, longest run, best month, active days, longest day streak and the PRs set that year; step between years. <b>Tải ảnh tổng kết</b> (Download review image) builds a 1080×1350 portrait image to share</td>
+    <td>A whole year on one screen: total km, sessions, total time, average pace, km per month, longest run, best month, active days, longest day streak and the PRs set that year; step between years. <b>Xem trước ảnh tổng kết</b> (Preview review image) builds a 1080×1350 portrait image and shows it right there, so you can look before you <b>Tải ảnh về</b> (Save the image) or share it</td>
   </tr>
   <tr>
     <td><b>Goals</b></td>
@@ -582,6 +584,7 @@ vercel.json       Cache headers and cron schedule
 | `app-ai-report`, `app-ai-chat` | AI report and Q&A history |
 | `app-pending` | Queue of work that needs the network (image reading, weather) |
 | `app-last-backup`, `app-backup-snooze`, `app-backup-nudge` | Last backup date, when "Later" expires, the next backup-reminder date |
+| `app-start-done` | The first-run guide was dismissed |
 | `bn27-notify` | Reminder settings |
 | `app-migrated-v2`, remaining `bn27-*` | Data and flags from the very old version — read-only, deliberately never deleted |
 | Caches `bn27-cache-vNN`, `bn27-state`, `bn27-fonts`, `bn27-share` | App shell, background-reminder state, fonts, pending shared images |

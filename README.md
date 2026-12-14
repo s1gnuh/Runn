@@ -182,6 +182,7 @@ Mọi giáo án đều chia giai đoạn: **nền tảng → xây sức bền �
 | **Buổi tiếp theo** | Gộp từ mọi giải đang có giáo án. Hiện tên buổi, mô tả, pace gợi ý theo kết quả của bạn và tiến độ tuần này, ví dụ "2/4 buổi · 13/35,5 km". |
 | **Đánh dấu đã chạy** | Một chạm ngay trên trang chủ, có pháo hoa. Thẻ ghi "✓ Đã xong hôm nay" rồi chuyển sang buổi kế tiếp. |
 | **Nhập số liệu** | Mở Nhập nhanh đúng ngày của buổi; lưu xong là buổi tự được đánh dấu. |
+| **Bắt đầu với RUNN** | Người mới thấy một thẻ ba bước (ghi buổi đầu tiên → đặt mục tiêu tuần → tạo giải), từng bước gạch đi khi xong. Tự tắt khi đã ghi được 3 buổi, hoặc ẩn hẳn bằng **Ẩn hướng dẫn**. |
 | **Nhắc sao lưu** | Quá 3 tuần chưa xuất file (hoặc chưa xuất lần nào) thì hiện một thẻ nhắc kèm số km và số buổi đang có. Bấm **Sao lưu ngay** để xuất ngay tại chỗ, hoặc **Để sau** để im một tuần. Chỉ hiện khi đã có từ 5 buổi hoặc ít nhất một giải. |
 | **Tóm tắt nhanh** | Chuỗi tuần, km tuần này, tổng km, cột km 8 tuần gần nhất. Bấm vào để mở Thống kê. |
 | **Câu truyền động lực** | 200 câu, chạm để đổi câu. |
@@ -206,13 +207,14 @@ Mọi giáo án đều chia giai đoạn: **nền tảng → xây sức bền �
 - **Chia sẻ thẳng từ Strava** (Android, app đã cài): trong Strava bấm Chia sẻ ảnh → chọn "Nhật ký chạy", app mở sẵn ảnh và đọc luôn.
 - **Thời tiết tự gắn**: mỗi buổi chạy, đi bộ được gắn nhiệt độ, độ ẩm và hiện "≈ 6:05/km khi trời mát".
 - **Mất mạng vẫn lưu được**: việc đọc ảnh và lấy thời tiết được xếp hàng, có mạng lại thì app tự làm nốt.
+- **Chú thích nhiều dòng**: ô chú thích là khung gõ tự giãn, xuống dòng được; trong nhật ký hiện tối đa hai dòng.
 - **Giày**: chọn giày cho từng buổi; app báo khi đôi giày chạm 80% và 100% ngưỡng nên thay.
 - **Lấy cả lịch sử cũ trong một lần**: thay vì chụp từng ảnh, tải bản lưu trữ Strava rồi nhập file `activities.csv` ở [Cài đặt → Nhập từ Strava](#-cài-đặt).
 - **Nhật ký có tìm kiếm và bộ lọc**: tìm theo chú thích, giày, ngày, không cần gõ dấu ("dau goi" tìm ra "đau gối"); lọc theo loại, khoảng ngày, km, giày, có ảnh; sắp xếp mới nhất, cũ nhất, dài nhất, nhanh nhất. Tổng mỗi tuần tách riêng km chạy và km đạp xe. Mỗi buổi có **Sửa** và **Xoá**.
 
 ### 📊 Thống kê
 
-Mỗi lần trang chỉ hiện một mục. Bạn chọn mục bằng **menu thả xuống** dính ở đầu trang; mỗi mục có biểu tượng và một dòng mô tả. Cuối trang có nút sang mục trước hoặc mục sau. App nhớ mục bạn xem lần cuối, và link dạng `stats.html#shoes` mở thẳng mục tương ứng.
+Mỗi lần trang chỉ hiện một mục. Bạn chọn mục bằng **menu thả xuống** dính ở đầu trang; mỗi mục có biểu tượng và một dòng mô tả. Cuối trang có nút sang mục trước hoặc mục sau, và **vuốt ngang** ở bất cứ đâu trên trang cũng chuyển mục. App nhớ mục bạn xem lần cuối, và link dạng `stats.html#shoes` mở thẳng mục tương ứng.
 
 <table>
   <tr>
@@ -257,7 +259,7 @@ Mỗi lần trang chỉ hiện một mục. Bạn chọn mục bằng **menu th�
   </tr>
   <tr>
     <td><b>Tổng kết năm</b></td>
-    <td>Cả một năm trên một màn: tổng km, số buổi, tổng thời gian, pace trung bình, km từng tháng, buổi dài nhất, tháng nhiều nhất, số ngày có vận động, chuỗi ngày dài nhất và PR lập trong năm; chuyển qua lại giữa các năm. Nút <b>Tải ảnh tổng kết</b> dựng một ảnh dọc 1080×1350 để chia sẻ</td>
+    <td>Cả một năm trên một màn: tổng km, số buổi, tổng thời gian, pace trung bình, km từng tháng, buổi dài nhất, tháng nhiều nhất, số ngày có vận động, chuỗi ngày dài nhất và PR lập trong năm; chuyển qua lại giữa các năm. Nút <b>Xem trước ảnh tổng kết</b> dựng một ảnh dọc 1080×1350 và hiện ngay trong mục để xem trước, rồi mới <b>Tải ảnh về</b> hoặc chia sẻ</td>
   </tr>
   <tr>
     <td><b>Mục tiêu</b></td>
@@ -578,6 +580,7 @@ vercel.json       Header cache và lịch cron
 | `app-ai-report`, `app-ai-chat` | Báo cáo AI và lịch sử hỏi đáp |
 | `app-pending` | Hàng chờ việc cần mạng (đọc ảnh, thời tiết) |
 | `app-last-backup`, `app-backup-snooze`, `app-backup-nudge` | Ngày sao lưu gần nhất, ngày hết "Để sau", ngày nhắc sao lưu kế tiếp |
+| `app-start-done` | Đã ẩn thẻ hướng dẫn cho người mới |
 | `bn27-notify` | Cài đặt nhắc chạy |
 | `app-migrated-v2`, `bn27-*` còn lại | Dữ liệu và cờ của bản rất cũ — chỉ đọc, cố ý không xoá |
 | Cache `bn27-cache-vNN`, `bn27-state`, `bn27-fonts`, `bn27-share` | Vỏ app, trạng thái cho nhắc nền, font, ảnh chia sẻ đang chờ |

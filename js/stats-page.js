@@ -884,7 +884,11 @@
     el('wrap-next').disabled = wrapYear >= rg.hi;
 
     var st = wrapStats(wrapYear), P = window.Predict;
-    el('wrap-share').disabled = !st.n;
+    // Đổi năm thì ảnh đã vẽ không còn đúng nữa, dẹp đi cho khỏi nhầm.
+    if (wrapPic.year && wrapPic.year !== wrapYear) clearWrapPic();
+    var mk = el('wrap-make');
+    mk.disabled = !st.n;
+    mk.textContent = wrapPic.year === wrapYear && wrapPic.blob ? 'Vẽ lại ảnh' : 'Xem trước ảnh tổng kết';
     if (!st.n) {
       el('wrap-sum').textContent = 'Chưa có buổi chạy nào trong năm ' + String(wrapYear) + '.';
       el('wrap-figs').innerHTML = '';
@@ -1042,10 +1046,18 @@
     setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
     return 'downloaded';
   }
-  function shareWrap() {
-    var btn = el('wrap-share'), st = wrapStats(wrapYear);
-    if (!st.n) return;
-    btn.disabled = true;
+  // Ảnh đã dựng cho năm đang xem: giữ lại cả blob để nút "Tải ảnh về" không
+  // phải vẽ và mã hoá lại lần nữa.
+  var wrapPic = { year: 0, blob: null, url: '' };
+
+  function clearWrapPic() {
+    if (wrapPic.url) { try { URL.revokeObjectURL(wrapPic.url); } catch (e) {} }
+    wrapPic = { year: 0, blob: null, url: '' };
+    var box = el('wrap-pic');
+    if (box) { box.hidden = true; el('wrap-img').removeAttribute('src'); }
+  }
+
+  function wrapBlob(st) {
     // Trình duyệt chỉ tải phông khi có chỗ dùng, nên nạp sẵn đúng cỡ sắp vẽ;
     // thiếu bước này canvas dễ rơi về phông dự phòng.
     var fonts = Promise.resolve();
@@ -1057,20 +1069,46 @@
         document.fonts.load('500 24px "Be Vietnam Pro"')
       ]);
     }
-    fonts.catch(function () {}).then(function () {
+    return fonts.catch(function () {}).then(function () {
       var cv = wrapImage(st);
       return new Promise(function (res, rej) {
         if (!cv.toBlob) { rej(new Error('no_toBlob')); return; }
         cv.toBlob(function (b) { if (b) res(b); else rej(new Error('no_blob')); }, 'image/png');
       });
-    }).then(function (blob) {
-      return saveImage(blob, 'runn-' + st.year + '.png');
-    }).then(function (how) {
+    });
+  }
+
+  function previewWrap() {
+    var btn = el('wrap-make'), st = wrapStats(wrapYear);
+    if (!st.n) return;
+    btn.disabled = true;
+    btn.textContent = 'Đang vẽ ảnh...';
+    wrapBlob(st).then(function (blob) {
+      clearWrapPic();
+      wrapPic = { year: st.year, blob: blob, url: URL.createObjectURL(blob) };
+      var img = el('wrap-img');
+      img.src = wrapPic.url;
+      img.alt = 'Ảnh tổng kết năm ' + st.year;
+      el('wrap-pic').hidden = false;
       btn.disabled = false;
-      if (how !== 'cancelled') C.toast('Đã tạo ảnh tổng kết', how === 'shared' ? 'Chọn nơi muốn lưu hoặc chia sẻ' : 'runn-' + st.year + '.png');
+      btn.textContent = 'Vẽ lại ảnh';
     }).catch(function () {
       btn.disabled = false;
+      btn.textContent = 'Xem trước ảnh tổng kết';
       C.toast('Không tạo được ảnh', 'Thử lại sau');
+    });
+  }
+
+  function saveWrapPic() {
+    if (!wrapPic.blob) return;
+    var btn = el('wrap-save'), name = 'runn-' + wrapPic.year + '.png';
+    btn.disabled = true;
+    saveImage(wrapPic.blob, name).then(function (how) {
+      btn.disabled = false;
+      if (how !== 'cancelled') C.toast('Đã lưu ảnh tổng kết', how === 'shared' ? 'Chọn nơi muốn lưu hoặc chia sẻ' : name);
+    }).catch(function () {
+      btn.disabled = false;
+      C.toast('Không lưu được ảnh', 'Thử lại sau');
     });
   }
 
@@ -1462,6 +1500,47 @@
       var t = document.getElementById(location.hash.slice(1)), host = t && t.closest ? t.closest('[data-view]') : null;
       if (host) showView(host.getAttribute('data-view'), { animate: true });
     });
+
+    // Vuốt ngang để sang mục trước / sau — một tay vẫn đổi được mục mà không
+    // phải cuộn xuống đáy tìm nút Trước/Tiếp. Chỉ nhận cú vuốt dứt khoát theo
+    // chiều ngang (quá 60px và dài hơn hẳn chiều dọc) nên không cướp thao tác
+    // cuộn dọc, và bỏ qua những vùng tự cuộn ngang hoặc đang nhập liệu.
+    var sw = null;
+    function swipeOk(t) {
+      return !!t && !!t.closest && !t.closest('.tbl, .ai-chips, .sv-menu, input, textarea, select, button');
+    }
+    var swHost = document.querySelector('.wrap') || document;
+    swHost.addEventListener('touchstart', function (e) {
+      sw = null;
+      if (menuOpen() || e.touches.length !== 1 || !swipeOk(e.target)) return;
+      sw = { x: e.touches[0].clientX, y: e.touches[0].clientY, at: Date.now() };
+    }, { passive: true });
+    swHost.addEventListener('touchmove', function (e) {
+      // Thêm ngón thứ hai (phóng to ảnh, cuộn hai ngón) thì thôi, không tính là vuốt.
+      if (sw && e.touches.length > 1) sw = null;
+    }, { passive: true });
+    swHost.addEventListener('touchend', function (e) {
+      var s0 = sw;
+      sw = null;
+      if (!s0 || menuOpen()) return;
+      var t = e.changedTouches && e.changedTouches[0];
+      if (!t) return;
+      var dx = t.clientX - s0.x, dy = t.clientY - s0.y;
+      if (Date.now() - s0.at > 700 || Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 2) return;
+      var next = VIEWS[viewIndex(view) + (dx < 0 ? 1 : -1)];
+      if (!next) return;
+      CH.hideTip();   // vuốt ngang qua biểu đồ có thể đã bật tooltip
+      showView(next.id, { animate: true, scroll: true });
+    }, { passive: true });
+  }
+
+  // Dải "đang đọc nhật ký" ở đầu trang: đọc xong thì ẩn, lỗi thì giữ lại để báo
+  // chứ không quay mãi.
+  function endLoading(err) {
+    var n = el('st-load');
+    if (!n) return;
+    if (!err) { n.hidden = true; return; }
+    n.innerHTML = '<p>' + C.esc(err) + '</p>';
   }
 
   function renderAll() {
@@ -1496,7 +1575,9 @@
     });
     on('wrap-prev', 'click', function () { wrapYear = (wrapYear || wrapDefaultYear()) - 1; renderWrap(); });
     on('wrap-next', 'click', function () { wrapYear = (wrapYear || wrapDefaultYear()) + 1; renderWrap(); });
-    on('wrap-share', 'click', shareWrap);
+    on('wrap-make', 'click', previewWrap);
+    on('wrap-save', 'click', saveWrapPic);
+    on('wrap-hide', 'click', clearWrapPic);
     on('goal-add-toggle', 'click', function () { el('goal-form').hidden = !el('goal-form').hidden; });
     on('goal-type', 'change', function () {
       var isPr = el('goal-type').value === 'pr_target';
@@ -1549,6 +1630,9 @@
     window.Migrate.run().then(function () { return RL.loadRuns(); }).then(function (all) {
       runs = all;
       renderAll();
+      endLoading('');
+    }).catch(function () {
+      endLoading('Không đọc được nhật ký. Thử mở lại trang.');
     });
     C.registerSW();
     C.lockOrientation();

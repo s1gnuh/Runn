@@ -53,7 +53,12 @@ try { if (!sessionStorage.getItem('runn-splash')) { document.documentElement.cla
     </div>
   </header>
 
-  <section class="next" id="next" aria-live="polite"></section>
+  <section class="next" id="next">
+    <p class="next-done" id="next-done" aria-live="polite" hidden></p>
+    <div class="next-body" id="next-body"></div>
+  </section>
+
+  <section class="start-card" id="start-card" hidden></section>
 
   <section class="bk-card" id="bk-nudge" hidden></section>
 

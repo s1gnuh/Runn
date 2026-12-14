@@ -38,6 +38,11 @@
     <div class="sv-menu" id="sv-menu" role="listbox" aria-label="Chọn mục thống kê" tabindex="-1" hidden></div>
   </div>
 
+  <div class="st-load" id="st-load" role="status">
+    <p>Đang đọc nhật ký...</p>
+    <div class="st-load-bar" aria-hidden="true"><i></i></div>
+  </div>
+
   <div id="s-overview" data-view="s-overview">
     <section class="panel week-hero" id="week-wrap">
       <div class="sec-head"><h2>Tuần này</h2><span class="hint num" id="week-range"></span></div>
@@ -180,8 +185,15 @@
     <div class="ch-legend" id="wrap-legend"></div>
     <div class="figs" id="wrap-side"></div>
     <div class="panel-actions">
-      <button type="button" class="btn-sm primary" id="wrap-share">Tải ảnh tổng kết</button>
+      <button type="button" class="btn-sm primary" id="wrap-make">Xem trước ảnh tổng kết</button>
     </div>
+    <figure class="wrap-pic" id="wrap-pic" hidden>
+      <img id="wrap-img" alt="Ảnh tổng kết năm">
+      <div class="panel-actions">
+        <button type="button" class="btn-sm primary" id="wrap-save">Tải ảnh về</button>
+        <button type="button" class="lnk" id="wrap-hide">Đóng</button>
+      </div>
+    </figure>
     <p class="hint">Tính trên buổi chạy, không gồm đi bộ, đạp xe hay môn khác. Ảnh tổng kết chỉ tạo và lưu ngay trên máy bạn, không gửi đi đâu.</p>
   </section>
 

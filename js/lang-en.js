@@ -1104,6 +1104,10 @@ window.I18n.add({
   'Nhắc sao lưu': 'Backup reminder',
   'Xuất một file để khỏi mất dữ liệu khi đổi máy.': 'Export a file so you do not lose anything when you switch devices.',
 
+  /* ================= trang thống kê: nạp dữ liệu ================= */
+  'Đang đọc nhật ký...': 'Reading your log...',
+  'Không đọc được nhật ký. Thử mở lại trang.': 'Could not read your log. Try reloading the page.',
+
   /* ================= tổng kết năm (thống kê) ================= */
   'Tổng kết năm': 'Year in review',
   'Cả năm trong một màn, có ảnh để khoe': 'A whole year on one screen, with an image to share',
@@ -1134,6 +1138,25 @@ window.I18n.add({
   'Chọn nơi muốn lưu hoặc chia sẻ': 'Choose where to save or share it',
   'Không tạo được ảnh': 'Could not create the image',
   'Thử lại sau': 'Try again later',
+
+  /* ================= thẻ bắt đầu cho người mới (trang chủ) ================= */
+  'Bắt đầu với RUNN': 'Getting started with RUNN',
+  'Ghi buổi chạy đầu tiên': 'Log your first run',
+  'Đặt mục tiêu km hoặc số buổi mỗi tuần': 'Set a weekly km or session goal',
+  'Tạo giải và chọn giáo án': 'Create a race and pick a plan',
+  'Tạo giải mới': 'New race',
+  'Ẩn hướng dẫn': 'Hide this guide',
+
+  /* ảnh tổng kết năm */
+  'Xem trước ảnh tổng kết': 'Preview review image',
+  'Đang vẽ ảnh...': 'Drawing the image...',
+  'Vẽ lại ảnh': 'Redraw the image',
+  'Tải ảnh về': 'Save the image',
+  'Đóng': 'Close',
+  'Ảnh tổng kết năm': 'Year in review image',
+  'Ảnh tổng kết năm {n}': '{n} year in review image',
+  'Đã lưu ảnh tổng kết': 'Review image saved',
+  'Không lưu được ảnh': 'Could not save the image',
 
   /* ================= nhập từ Strava (cài đặt) ================= */
   'Nhập từ Strava': 'Import from Strava',
