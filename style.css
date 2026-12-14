@@ -8,68 +8,82 @@ img{max-width:100%}
 /* Bảng màu lấy thẳng từ logo RUNN: navy #0E2551, xanh #1366D6 (chữ N chuyển
    sắc) và cam #FF7C1D (dấu swoosh). */
 :root {
-  --bg: #F2F5FB;
-  --surface: #FFFFFF;
-  --fg: #0E2551;
-  --muted: #5A6B8C;
-  --line: #DBE3F0;
-  --easy: #1366D6;
-  --easy-bg: #E3EDFD;
-  --quality: #E8690F;
-  --quality-bg: #FFE9D6;
-  --long: #5B5BD6;
-  --long-bg: #E8E8FB;
-  --race: #FFFFFF;
-  --race-bg: #0E2551;
-  --rest: #5A6B8C;
-  --rest-bg: #E8EDF5;
-  --focus: #1366D6;
-  --brand-1: #1366D6;
-  --brand-2: #FF7C1D;
+  /* ===== Bảng màu — chỗ duy nhất chứa mã màu =====
+     Mỗi dòng là một cặp: giá trị chế độ sáng, rồi giá trị chế độ tối (--d-*).
+     Hai khối "chế độ tối" ở cuối chỉ trỏ --x sang --d-x và không chứa mã màu
+     nào. CSS không gộp được điều kiện @media với selector nên vẫn phải viết
+     hai lần, nhưng vì chúng không mang thông tin thiết kế, lệch nhau cũng
+     không làm đổi diện mạo — chỉ làm hỏng một token, và script kiểm tra bắt được. */
+  --bg: #F2F5FB;            --d-bg: #080F20;
+  --surface: #FFFFFF;       --d-surface: #111A30;
+  --fg: #0E2551;            --d-fg: #E9EEFA;
+  --muted: #5A6B8C;         --d-muted: #94A3C2;
+  --line: #DBE3F0;          --d-line: #223052;
+  --easy: #1366D6;          --d-easy: #5B9DFF;
+  --easy-bg: #E3EDFD;       --d-easy-bg: #13254A;
+  --quality: #E8690F;       --d-quality: #FF9A4D;
+  --quality-bg: #FFE9D6;    --d-quality-bg: #3A2412;
+  --long: #5B5BD6;          --d-long: #9B9BFF;
+  --long-bg: #E8E8FB;       --d-long-bg: #242454;
+  --race: #FFFFFF;          --d-race: #080F20;
+  --race-bg: #0E2551;       --d-race-bg: #E9EEFA;
+  --rest: #5A6B8C;          --d-rest: #94A3C2;
+  --rest-bg: #E8EDF5;       --d-rest-bg: #182440;
+  --bad: #C8372D;           --d-bad: #FF7A70;
+  --focus: #1366D6;         --d-focus: #5B9DFF;
+  --brand-1: #1366D6;       --d-brand-1: #5B9DFF;
+  --brand-2: #FF7C1D;       --d-brand-2: #FF9A4D;
+
+  /* Bóng đổ phải là token vì bóng của chế độ sáng (đen 5%) gần như vô hình
+     trên nền tối — chế độ tối cần bóng đậm hơn kèm một gờ sáng ở mép trên. */
+  --shadow-1: 0 2px 10px rgba(14,37,81,.05);
+  --d-shadow-1: inset 0 1px 0 rgba(255,255,255,.04), 0 2px 10px rgba(0,0,0,.45);
+  --shadow-2: 0 6px 20px rgba(14,37,81,.07);
+  --d-shadow-2: inset 0 1px 0 rgba(255,255,255,.05), 0 8px 22px rgba(0,0,0,.52);
+  --shadow-3: 0 10px 28px rgba(14,37,81,.10);
+  --d-shadow-3: inset 0 1px 0 rgba(255,255,255,.06), 0 14px 32px rgba(0,0,0,.6);
+  --shadow-4: 0 22px 56px rgba(8,15,32,.20);
+  --d-shadow-4: 0 24px 60px rgba(0,0,0,.7);
+  --shadow-nav: 0 -6px 24px rgba(14,37,81,.07);
+  --d-shadow-nav: 0 -8px 28px rgba(0,0,0,.55);
+  --bar-sheen: rgba(255,255,255,.28);
+  --d-bar-sheen: rgba(255,255,255,.14);
+
+  /* Không phụ thuộc chế độ màu */
   --brand-grad: linear-gradient(120deg, var(--brand-1), var(--brand-2));
   --font-display: "Barlow Condensed", "Arial Narrow", sans-serif;
   --font-body: "Be Vietnam Pro", system-ui, -apple-system, "Segoe UI", sans-serif;
-
-  /* Bo góc, cỡ chữ và bóng đổ đi qua token để cả app dùng chung một thang.
-     Bóng phải là token vì màu bóng của chế độ sáng (đen 5%) gần như vô hình
-     trên nền tối — chế độ tối cần bóng đậm hơn kèm một gờ sáng ở mép trên. */
   --r-xs: 6px;  --r-sm: 10px;  --r-md: 14px;  --r-lg: 18px;  --r-pill: 999px;
   --fs-xs: 11px;  --fs-sm: 12.5px;  --fs-md: 14px;  --fs-base: 15px;  --fs-lg: 16px;
   --ds-sm: 20px;  --ds-md: 23px;  --ds-lg: 26px;  --ds-xl: 30px;
-  --shadow-1: 0 2px 10px rgba(14,37,81,.05);
-  --shadow-2: 0 6px 20px rgba(14,37,81,.07);
-  --shadow-3: 0 10px 28px rgba(14,37,81,.10);
-  --shadow-4: 0 22px 56px rgba(8,15,32,.20);
-  --shadow-nav: 0 -6px 24px rgba(14,37,81,.07);
-  --bar-sheen: rgba(255,255,255,.28);
 }
+
+/* Ánh xạ chế độ tối: chỉ đổi tên token, mã màu nằm ở bảng trên. */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg: #080F20; --surface: #111A30; --fg: #E9EEFA; --muted: #94A3C2; --line: #223052;
-    --easy: #5B9DFF; --easy-bg: #13254A; --quality: #FF9A4D; --quality-bg: #3A2412;
-    --long: #9B9BFF; --long-bg: #242454; --race: #080F20; --race-bg: #E9EEFA;
-    --rest: #94A3C2; --rest-bg: #182440; --focus: #5B9DFF;
-    --brand-1: #5B9DFF; --brand-2: #FF9A4D; color-scheme: dark;
-    --shadow-1: inset 0 1px 0 rgba(255,255,255,.04), 0 2px 10px rgba(0,0,0,.45);
-    --shadow-2: inset 0 1px 0 rgba(255,255,255,.05), 0 8px 22px rgba(0,0,0,.52);
-    --shadow-3: inset 0 1px 0 rgba(255,255,255,.06), 0 14px 32px rgba(0,0,0,.6);
-    --shadow-4: 0 24px 60px rgba(0,0,0,.7);
-    --shadow-nav: 0 -8px 28px rgba(0,0,0,.55);
-    --bar-sheen: rgba(255,255,255,.14);
+    color-scheme: dark;
+    --bg: var(--d-bg); --surface: var(--d-surface); --fg: var(--d-fg);
+    --muted: var(--d-muted); --line: var(--d-line); --easy: var(--d-easy);
+    --easy-bg: var(--d-easy-bg); --quality: var(--d-quality); --quality-bg: var(--d-quality-bg);
+    --long: var(--d-long); --long-bg: var(--d-long-bg); --race: var(--d-race);
+    --race-bg: var(--d-race-bg); --rest: var(--d-rest); --rest-bg: var(--d-rest-bg);
+    --bad: var(--d-bad); --focus: var(--d-focus); --brand-1: var(--d-brand-1);
+    --brand-2: var(--d-brand-2); --shadow-1: var(--d-shadow-1); --shadow-2: var(--d-shadow-2);
+    --shadow-3: var(--d-shadow-3); --shadow-4: var(--d-shadow-4); --shadow-nav: var(--d-shadow-nav);
+    --bar-sheen: var(--d-bar-sheen);
   }
 }
 :root[data-theme="dark"] {
-  --bg: #080F20; --surface: #111A30; --fg: #E9EEFA; --muted: #94A3C2; --line: #223052;
-  --easy: #5B9DFF; --easy-bg: #13254A; --quality: #FF9A4D; --quality-bg: #3A2412;
-  --long: #9B9BFF; --long-bg: #242454; --race: #080F20; --race-bg: #E9EEFA;
-  --rest: #94A3C2; --rest-bg: #182440; --focus: #5B9DFF;
-  --brand-1: #5B9DFF; --brand-2: #FF9A4D; color-scheme: dark;
-  --shadow-1: inset 0 1px 0 rgba(255,255,255,.04), 0 2px 10px rgba(0,0,0,.45);
-  --shadow-2: inset 0 1px 0 rgba(255,255,255,.05), 0 8px 22px rgba(0,0,0,.52);
-  --shadow-3: inset 0 1px 0 rgba(255,255,255,.06), 0 14px 32px rgba(0,0,0,.6);
-  --shadow-4: 0 24px 60px rgba(0,0,0,.7);
-  --shadow-nav: 0 -8px 28px rgba(0,0,0,.55);
-  --bar-sheen: rgba(255,255,255,.14);
+  color-scheme: dark;
+  --bg: var(--d-bg); --surface: var(--d-surface); --fg: var(--d-fg);
+  --muted: var(--d-muted); --line: var(--d-line); --easy: var(--d-easy);
+  --easy-bg: var(--d-easy-bg); --quality: var(--d-quality); --quality-bg: var(--d-quality-bg);
+  --long: var(--d-long); --long-bg: var(--d-long-bg); --race: var(--d-race);
+  --race-bg: var(--d-race-bg); --rest: var(--d-rest); --rest-bg: var(--d-rest-bg);
+  --bad: var(--d-bad); --focus: var(--d-focus); --brand-1: var(--d-brand-1);
+  --brand-2: var(--d-brand-2); --shadow-1: var(--d-shadow-1); --shadow-2: var(--d-shadow-2);
+  --shadow-3: var(--d-shadow-3); --shadow-4: var(--d-shadow-4); --shadow-nav: var(--d-shadow-nav);
+  --bar-sheen: var(--d-bar-sheen);
 }
 
 /* chuyển trang mượt bằng View Transitions — trình duyệt chưa hỗ trợ thì bỏ qua, điều hướng vẫn bình thường */
@@ -624,9 +638,6 @@ a.btn-sm:hover { border-color: var(--fg); }
 .pace-hint { color: var(--easy); border-left-color: var(--easy); }
 
 /* ===== Giày chạy ===== */
-:root { --bad: #C8372D; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bad: #FF7A70; } }
-:root[data-theme="dark"] { --bad: #FF7A70; }
 .shoe-list { display: flex; flex-direction: column; gap: 10px; }
 .shoe { border: 1px solid var(--line); border-radius: var(--r-sm); padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; background: var(--bg); }
 .shoe.retired { opacity: .7; }
