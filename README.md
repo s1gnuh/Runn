@@ -20,6 +20,8 @@ Chạy, đi bộ hay đạp xe đều ghi được. Không cần tài khoản: d
 ![JavaScript](https://img.shields.io/badge/JavaScript-thu%E1%BA%A7n-5B5BD6?style=for-the-badge)
 ![Vercel](https://img.shields.io/badge/deploy-Vercel-111111?style=for-the-badge)
 
+<b>🇻🇳 Tiếng Việt</b> · <a href="README.en.md">🇬🇧 English</a>
+
 <b><a href="#-điểm-nổi-bật">Điểm nổi bật</a></b> ·
 <b><a href="#-bắt-đầu-sử-dụng">Bắt đầu</a></b> ·
 <b><a href="#-tính-năng">Tính năng</a></b> ·

@@ -98,6 +98,6 @@ Rules that matter when touching this:
 
 Called directly from the browser to `generativelanguage.googleapis.com` (no proxy), default model `gemini-3.5-flash-lite`, `temperature: 0` with a forced 3-field JSON schema; images are downscaled to ~960px before upload. Used for Strava-screenshot OCR and for the AI report on the stats page. **The report prompt is fed numbers the app already computed** (`Predict`) so the model only narrates — keep it that way rather than letting it do arithmetic.
 
-## README drift
+## README
 
-`README.md` is long and mostly accurate on behavior, but has fallen behind in places: it describes a two-page app (there are now six HTML pages plus a bottom nav), says the service worker is network-first (it is stale-while-revalidate since v28), and mentions a `window.claude.use('sample')` button that no longer exists in the code. Trust the source over the README, and update the README when you change the behavior it documents.
+`README.md` (Vietnamese, the main one) and `README.en.md` (English translation, UI labels quoted in Vietnamese with a translation) cover the same content section for section, with a language switcher at the top of each. When you change behavior they document, update **both**. Screenshots live in `docs/screenshots/` (780×1688, i.e. 390×844 at 2×). Trust the source over the README.
