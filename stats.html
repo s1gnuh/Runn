@@ -166,6 +166,25 @@
     <p class="hint">Ước tính từ buổi chạy tốt nhất bằng công thức Riegel. Buổi chạy nhẹ cho kết quả chậm hơn khả năng thật, nên đây là mức thận trọng. Chạy thử hết sức một lần sẽ cho dự đoán sát hơn.</p>
   </section>
 
+  <section class="panel" id="s-wrap" data-view="s-wrap">
+    <div class="sec-head"><h2>Tổng kết năm</h2>
+      <div class="panel-actions">
+        <button type="button" class="btn-sm" id="wrap-prev" aria-label="Năm trước">←</button>
+        <b class="num" id="wrap-year"></b>
+        <button type="button" class="btn-sm" id="wrap-next" aria-label="Năm sau">→</button>
+      </div>
+    </div>
+    <p class="hint" id="wrap-sum"></p>
+    <div class="figs" id="wrap-figs"></div>
+    <div id="wrap-chart" class="ch-box"></div>
+    <div class="ch-legend" id="wrap-legend"></div>
+    <div class="figs" id="wrap-side"></div>
+    <div class="panel-actions">
+      <button type="button" class="btn-sm primary" id="wrap-share">Tải ảnh tổng kết</button>
+    </div>
+    <p class="hint">Tính trên buổi chạy, không gồm đi bộ, đạp xe hay môn khác. Ảnh tổng kết chỉ tạo và lưu ngay trên máy bạn, không gửi đi đâu.</p>
+  </section>
+
   <section class="panel" id="s-goals" data-view="s-goals">
     <div class="sec-head"><h2>Mục tiêu</h2><button type="button" class="btn-sm" id="goal-add-toggle">+ Thêm mục tiêu</button></div>
     <form id="goal-form" class="goal-form" hidden>

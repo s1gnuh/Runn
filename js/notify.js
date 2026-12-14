@@ -71,12 +71,29 @@ window.Notify = (function (Core, Blocks) {
   }
 
   /* ---------- thông báo cục bộ ---------- */
-  function show(title, body) {
+  function show(title, body, opt) {
     if (!granted()) return Promise.resolve();
+    opt = opt || {};
     return navigator.serviceWorker.ready.then(function (reg) {
-      var T = window.I18n ? window.I18n.t : function (x) { return x; };
-      return reg.showNotification(T(title), { body: T(body), icon: 'icons/icon-192.png', badge: 'icons/icon-192.png', tag: 'bn27-remind', data: { url: 'index.html' } });
+      return reg.showNotification(T(title), { body: T(body), icon: 'icons/icon-192.png', badge: 'icons/icon-192.png',
+        tag: opt.tag || 'bn27-remind', data: { url: opt.url || 'index.html' } });
     }).catch(function () {});
+  }
+
+  /* ---------- nhắc sao lưu, trung bình 3 tuần một lần ----------
+     Ngày nhắc lấy ngẫu nhiên trong 18–24 ngày nên không rơi mãi vào cùng một
+     thứ. Máy nào đang nhận push thì để máy chủ nhắc (api/cron.js), ở đây chỉ
+     lo những máy không có push — nếu không sẽ báo hai lần. */
+  var BK_KEY = 'app-backup-nudge';
+  function bkNext() { return Core.iso(Core.addDays(Core.today0(), 18 + Math.floor(Math.random() * 7))); }
+  function backupNudge() {
+    var B = window.Backup;
+    if (!cfg.on || !granted() || hasPush || !B) return;
+    var today = Core.iso(Core.today0()), next = Core.store.get(BK_KEY);
+    if (!next || next < today) {
+      Core.store.set(BK_KEY, bkNext());
+      if (next && B.due()) show('Nhắc sao lưu', 'Xuất một file để khỏi mất dữ liệu khi đổi máy.', { tag: 'bn27-backup', url: 'settings.html#backup' });
+    }
   }
   function remindAt() {
     var hm = cfg.time.split(':'), at = new Date();
@@ -142,7 +159,8 @@ window.Notify = (function (Core, Blocks) {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ subscription: sub, on: cfg.on, time: cfg.time,
         tz: (Intl.DateTimeFormat().resolvedOptions() || {}).timeZone || 'Asia/Ho_Chi_Minh', days: buildDays(),
-        wx: window.Weather ? window.Weather.forPush() : null, lang: isEn() ? 'en' : 'vi' })
+        wx: window.Weather ? window.Weather.forPush() : null, lang: isEn() ? 'en' : 'vi',
+        bk: window.Backup ? window.Backup.stamp() : '' })
     }).catch(function () {});
   }
   function pushState() {
@@ -231,7 +249,7 @@ window.Notify = (function (Core, Blocks) {
     init: function () {
       loadTips().then(function () {
         render();
-        if (cfg.on && granted()) { registerPeriodic(); schedule(); enablePush().then(function (ok) { hasPush = ok; render(); }); }
+        if (cfg.on && granted()) { registerPeriodic(); schedule(); enablePush().then(function (ok) { hasPush = ok; render(); backupNudge(); }); }
       });
     },
     sync: function () { syncState(); schedule(); },

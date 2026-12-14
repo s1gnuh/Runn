@@ -1,6 +1,6 @@
 // Điều khiển stats.html — tổng quan tuần, số liệu so với kỳ trước, lịch hoạt
 // động, khối lượng, tải tập luyện, xu hướng pace, phân bố cự ly, PR, dự đoán,
-// mục tiêu, giày và báo cáo AI. Biểu đồ dựng bằng js/charts.js.
+// mục tiêu, tổng kết năm, giày và báo cáo AI. Biểu đồ dựng bằng js/charts.js.
 (function () {
   'use strict';
   var C = window.Core, B = window.Blocks, RL = window.RunLog, G = window.Goals, S = window.Shoes, CH = window.Charts;
@@ -11,6 +11,8 @@
   var SHORT = C.WDS;
 
   /* ================= tiện ích ================= */
+  // Chữ nằm ngoài DOM (nhãn vẽ trên canvas) phải tự dịch, i18n không với tới.
+  function T(x) { return window.I18n ? window.I18n.t(x) : x; }
   function wdName(d) { return C.WD[(d.getDay() + 6) % 7]; }
   function fullDate(d) { return C.fmt(d) + '/' + d.getFullYear(); }
   // Buổi tính vào km chạy (không gồm đi bộ, đạp xe); đạp xe có mục riêng.
@@ -819,6 +821,259 @@
     }).join('') + '<div class="zone-axis" aria-hidden="true"><span>← Chậm hơn</span><span>Nhanh hơn →</span></div>';
   }
 
+  /* ================= tổng kết năm ================= */
+  // Gom cả một năm vào một màn: tổng km, số buổi, thời gian, pace, km từng
+  // tháng và thành tích tốt nhất, kèm nút tạo ảnh để khoe. Ảnh vẽ bằng canvas
+  // ngay trên máy nên không có gì rời khỏi trình duyệt.
+  // Chỉ tính kind === 'run': đi bộ, đạp xe và môn khác nằm ở mục riêng.
+  var wrapYear = 0;
+
+  function wrapRun(r) { return r.kind === 'run' && !!r.date && Number(r.km) > 0; }
+  function runYears() {
+    var ys = {};
+    runs.forEach(function (r) { if (wrapRun(r)) ys[r.date.slice(0, 4)] = 1; });
+    return Object.keys(ys).sort();
+  }
+  function wrapStats(y) {
+    var tag = String(y), months = [], i;
+    for (i = 0; i < 12; i++) months.push({ km: 0, n: 0 });
+    var list = [], km = 0, sec = 0, timed = 0, timedSec = 0, longest = null, days = {};
+    runs.forEach(function (r) {
+      if (!r.date || r.date.slice(0, 4) !== tag) return;
+      if (RL.countsDay(r) && Number(r.km) > 0) days[r.date] = 1;
+      if (!wrapRun(r)) return;
+      var k = Number(r.km), s = RL.parseTime(r.time), m = C.fromIso(r.date).getMonth();
+      list.push(r);
+      km += k; sec += s;
+      if (s > 0) { timed += k; timedSec += s; }
+      months[m].km += k; months[m].n++;
+      if (!longest || k > Number(longest.km)) longest = r;
+    });
+    var best = { km: 0, i: -1 };
+    months.forEach(function (m, idx) { if (m.km > best.km) { best = { km: m.km, i: idx }; } });
+    var dayKeys = Object.keys(days);
+    return {
+      year: Number(y), runs: list, n: list.length, km: km, sec: sec,
+      pace: timed > 0 ? Math.round(timedSec / timed) : 0,
+      months: months, best: best, longest: longest,
+      days: dayKeys.length, streak: longestStreak(dayKeys),
+      prs: RL.computePRs(list)
+    };
+  }
+  // Năm đang xem: mặc định năm hiện tại, nhưng nếu năm nay chưa chạy buổi nào
+  // thì mở năm gần nhất có dữ liệu để không hiện màn trống.
+  function wrapDefaultYear() {
+    var now = new Date().getFullYear(), ys = runYears();
+    if (!ys.length) return now;
+    return ys.indexOf(String(now)) >= 0 ? now : Number(ys[ys.length - 1]);
+  }
+  function wrapRange() {
+    var ys = runYears(), now = new Date().getFullYear();
+    var lo = ys.length ? Math.min(Number(ys[0]), now) : now;
+    return { lo: lo, hi: now };
+  }
+
+  function renderWrap() {
+    if (!el('wrap-year')) return;
+    if (!wrapYear) wrapYear = wrapDefaultYear();
+    var rg = wrapRange();
+    if (wrapYear < rg.lo) wrapYear = rg.lo;
+    if (wrapYear > rg.hi) wrapYear = rg.hi;
+    el('wrap-year').textContent = String(wrapYear);
+    el('wrap-prev').disabled = wrapYear <= rg.lo;
+    el('wrap-next').disabled = wrapYear >= rg.hi;
+
+    var st = wrapStats(wrapYear), P = window.Predict;
+    el('wrap-share').disabled = !st.n;
+    if (!st.n) {
+      el('wrap-sum').textContent = 'Chưa có buổi chạy nào trong năm ' + String(wrapYear) + '.';
+      el('wrap-figs').innerHTML = '';
+      el('wrap-chart').innerHTML = '';
+      el('wrap-legend').innerHTML = '';
+      el('wrap-side').innerHTML = '';
+      return;
+    }
+
+    // ---- câu tóm tắt, có so với năm trước nếu năm đó cũng có chạy ----
+    var prev = wrapStats(wrapYear - 1), note = [];
+    note.push('Năm ' + String(wrapYear) + ': ' + C.fmtKm(st.km) + ' km qua ' + st.n + ' buổi chạy.');
+    note.push('Trung bình ' + C.fmtKm(st.km / st.n) + ' km mỗi buổi.');
+    if (prev.n) {
+      var diff = st.km - prev.km;
+      note.push(diff === 0 ? 'Bằng đúng năm trước.'
+        : (diff > 0 ? 'Nhiều hơn ' : 'Ít hơn ') + C.fmtKm(Math.abs(diff)) + ' km so với năm '
+          + String(wrapYear - 1) + ' (' + C.fmtKm(prev.km) + ' km).');
+    }
+    el('wrap-sum').textContent = note.join(' ');
+
+    // ---- số liệu chính ----
+    el('wrap-figs').innerHTML = fig(C.fmtKm(st.km) + '<small>km</small>', 'tổng quãng đường')
+      + fig(String(st.n), 'buổi chạy')
+      + fig(st.sec ? C.fmtDuration(st.sec) : '—', 'tổng thời gian')
+      + fig(st.pace ? P.paceText(st.pace) + '<small>/km</small>' : '—', 'pace trung bình');
+
+    // ---- km theo tháng ----
+    var ran = st.months.filter(function (m) { return m.n > 0; });
+    var avg = ran.length ? st.km / ran.length : 0;
+    var thisYear = wrapYear === new Date().getFullYear(), curM = new Date().getMonth();
+    el('wrap-chart').innerHTML = CH.columns({
+      items: st.months.map(function (m, i) {
+        var name = 'Tháng ' + (i + 1) + '/' + wrapYear;
+        return { label: C.monthShort(i), value: m.km, now: thisYear && i === curM, head: name,
+                 rows: C.fmtKm(m.km) + ' km|quãng đường~' + m.n + '|buổi chạy',
+                 aria: name + ': ' + C.fmtKm(m.km) + ' km, ' + m.n + ' buổi' };
+      }),
+      avg: avg, fmt: function (v) { return C.fmtNum(v, 1); }
+    });
+    CH.bindTips(el('wrap-chart'));
+    el('wrap-legend').innerHTML = '<span><i class="lk-bar"></i>Km mỗi tháng</span>'
+      + (thisYear ? '<span><i class="lk-bar now"></i>Tháng này, đang chạy</span>' : '')
+      + (avg ? '<span><i class="lk-ref"></i>Trung bình ' + ran.length + ' tháng có chạy</span>' : '');
+
+    // ---- số liệu phụ + thành tích tốt nhất trong năm ----
+    var side = fig(C.fmtKm(st.longest.km) + '<small>km</small>', 'buổi dài nhất, ' + fullDate(C.fromIso(st.longest.date)))
+      + fig(C.fmtKm(st.best.km) + '<small>km</small>', 'tháng nhiều nhất, ' + C.monthShort(st.best.i))
+      + fig(String(st.days), 'ngày có vận động')
+      + fig(String(st.streak), 'ngày liên tục dài nhất');
+    RL.PR_BUCKETS.forEach(function (b) {
+      var p = st.prs[b.key];
+      if (p) side += fig(RL.formatTime(p.timeSeconds), b.label + ' nhanh nhất, ' + fullDate(C.fromIso(p.date)));
+    });
+    el('wrap-side').innerHTML = side;
+  }
+
+  /* ---------- ảnh tổng kết ---------- */
+  // Vẽ 1080×1350 (khổ dọc 4:5, vừa khung chia sẻ của mạng xã hội). Chữ dùng
+  // đúng hai phông của app; đợi phông tải xong rồi mới vẽ kẻo ra phông dự phòng.
+  function wrapImage(st) {
+    var W = 1080, H = 1350, cv = document.createElement('canvas');
+    cv.width = W; cv.height = H;
+    var g = cv.getContext('2d'), P = window.Predict;
+    var INK = '#FFFFFF', DIM = 'rgba(255,255,255,.62)', HOT = '#FF7C1D';
+    function disp(size, weight) { return (weight || 700) + ' ' + size + 'px "Barlow Condensed", "Arial Narrow", sans-serif'; }
+    function body(size, weight) { return (weight || 500) + ' ' + size + 'px "Be Vietnam Pro", system-ui, sans-serif'; }
+
+    var bg = g.createLinearGradient(0, 0, W, H);
+    bg.addColorStop(0, '#0E2551');
+    bg.addColorStop(1, '#14346F');
+    g.fillStyle = bg;
+    g.fillRect(0, 0, W, H);
+    g.fillStyle = HOT;
+    g.fillRect(0, 0, W, 10);
+
+    g.textBaseline = 'alphabetic';
+    g.fillStyle = HOT;
+    g.font = body(26, 600);
+    g.fillText(T('Nhật ký chạy').toUpperCase(), 72, 112);
+    g.fillStyle = INK;
+    g.font = disp(104, 800);
+    g.fillText(T('Tổng kết năm'), 72, 206);
+    g.font = disp(150, 700);
+    g.fillText(String(st.year), 72, 350);
+
+    // ---- bốn số liệu chính ----
+    function stat(x, yv, value, unit, label) {
+      g.fillStyle = INK;
+      g.font = disp(86, 700);
+      g.fillText(value, x, yv);
+      var w = g.measureText(value).width;
+      if (unit) { g.fillStyle = HOT; g.font = disp(38, 600); g.fillText(unit, x + w + 10, yv); }
+      g.fillStyle = DIM;
+      g.font = body(23, 500);
+      g.fillText(label, x, yv + 40);
+    }
+    stat(72, 470, C.fmtKm(st.km), 'km', T('tổng quãng đường'));
+    stat(600, 470, String(st.n), '', T('buổi chạy'));
+    stat(72, 610, st.sec ? C.fmtDuration(st.sec) : '—', '', T('tổng thời gian'));
+    stat(600, 610, st.pace ? P.paceText(st.pace) : '—', st.pace ? '/km' : '', T('pace trung bình'));
+
+    // ---- cột km theo tháng ----
+    var top = 0;
+    st.months.forEach(function (m) { if (m.km > top) top = m.km; });
+    var bx = 72, by = 1010, bw = W - 144, bh = 250, gap = 14;
+    var cw = (bw - gap * 11) / 12;
+    g.fillStyle = 'rgba(255,255,255,.14)';
+    g.fillRect(bx, by, bw, 2);
+    st.months.forEach(function (m, i) {
+      var x = bx + i * (cw + gap);
+      var h = top > 0 && m.km > 0 ? Math.max(4, m.km / top * bh) : 0;
+      g.fillStyle = i === st.best.i ? HOT : 'rgba(255,255,255,.55)';
+      if (h) g.fillRect(x, by - h, cw, h);
+      g.fillStyle = DIM;
+      g.font = body(18, 500);
+      g.textAlign = 'center';
+      g.fillText(C.monthShort(i), x + cw / 2, by + 32);
+      g.textAlign = 'left';
+    });
+
+    // ---- hai dòng điểm nhấn ----
+    g.fillStyle = DIM;
+    g.font = body(24, 500);
+    var l1 = T('Buổi dài nhất') + ' ' + C.fmtKm(st.longest.km) + ' km · ' + st.days + ' ' + T('ngày có vận động');
+    g.fillText(l1, 72, 1130);
+    var pr = '';
+    RL.PR_BUCKETS.forEach(function (b) {
+      var p = st.prs[b.key];
+      if (p && !pr) pr = b.label + ' ' + RL.formatTime(p.timeSeconds);
+    });
+    if (pr) g.fillText(T('Nhanh nhất trong năm') + ': ' + pr, 72, 1172);
+
+    g.fillStyle = 'rgba(255,255,255,.35)';
+    g.font = body(22, 600);
+    g.fillText('RUNN', 72, 1270);
+    return cv;
+  }
+  function saveImage(blob, name) {
+    var file = null;
+    try { file = new File([blob], name, { type: 'image/png' }); } catch (e) {}
+    if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
+      return navigator.share({ files: [file], title: name })
+        .then(function () { return 'shared'; })
+        .catch(function (err) { return err && err.name === 'AbortError' ? 'cancelled' : download(blob, name); });
+    }
+    return Promise.resolve(download(blob, name));
+  }
+  function download(blob, name) {
+    var url = URL.createObjectURL(blob), a = document.createElement('a');
+    a.href = url; a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+    return 'downloaded';
+  }
+  function shareWrap() {
+    var btn = el('wrap-share'), st = wrapStats(wrapYear);
+    if (!st.n) return;
+    btn.disabled = true;
+    // Trình duyệt chỉ tải phông khi có chỗ dùng, nên nạp sẵn đúng cỡ sắp vẽ;
+    // thiếu bước này canvas dễ rơi về phông dự phòng.
+    var fonts = Promise.resolve();
+    if (document.fonts && document.fonts.load) {
+      fonts = Promise.all([
+        document.fonts.load('700 86px "Barlow Condensed"'),
+        document.fonts.load('800 104px "Barlow Condensed"'),
+        document.fonts.load('600 26px "Be Vietnam Pro"'),
+        document.fonts.load('500 24px "Be Vietnam Pro"')
+      ]);
+    }
+    fonts.catch(function () {}).then(function () {
+      var cv = wrapImage(st);
+      return new Promise(function (res, rej) {
+        if (!cv.toBlob) { rej(new Error('no_toBlob')); return; }
+        cv.toBlob(function (b) { if (b) res(b); else rej(new Error('no_blob')); }, 'image/png');
+      });
+    }).then(function (blob) {
+      return saveImage(blob, 'runn-' + st.year + '.png');
+    }).then(function (how) {
+      btn.disabled = false;
+      if (how !== 'cancelled') C.toast('Đã tạo ảnh tổng kết', how === 'shared' ? 'Chọn nơi muốn lưu hoặc chia sẻ' : 'runn-' + st.year + '.png');
+    }).catch(function () {
+      btn.disabled = false;
+      C.toast('Không tạo được ảnh', 'Thử lại sau');
+    });
+  }
+
   /* ================= báo cáo AI ================= */
   var AI_KEY = 'app-ai-report';
 
@@ -1041,6 +1296,7 @@
     fit: '<path d="M3 12h4l2-5 3 10 2-5h7"/>',
     bike: '<circle cx="6" cy="16" r="3.5"/><circle cx="18" cy="16" r="3.5"/><path d="M6 16 9.5 9h6L18 16M9.5 9 12 16h-6M14 6h2.5l-1 3"/>',
     records: '<path d="M8 4h8v5a4 4 0 0 1-8 0V4Z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8 20h8"/>',
+    wrap: '<path d="M5 21V8h14v13z"/><path d="M3 8h18V4H3z"/><path d="M12 4v17"/><path d="M12 4C10.5 1.8 7 2 7 4.3 7 6.4 9.6 8 12 8"/><path d="M12 4c1.5-2.2 5-2 5 .3C17 6.4 14.4 8 12 8"/>',
     goals: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><path d="M12 12h.01"/>',
     shoes: '<path d="M3 17v-5l4-1 2-4 3 1-1 3 4 2 5 1.2a2 2 0 0 1 2 2V17H3Z"/><path d="M3 20h18"/>',
     ai: '<path d="M11 3.5 12.8 9l5.5 1.8-5.5 1.8L11 18l-1.8-5.4-5.5-1.8L9.2 9 11 3.5Z"/><path d="m18.5 15 .7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7.7-1.8Z"/>'
@@ -1060,6 +1316,7 @@
     { id: 's-fit', g: 1, icon: 'fit', label: 'Thể lực', desc: 'Dự đoán 10K qua 26 tuần' },
     { id: 's-bike', g: 1, icon: 'bike', label: 'Đạp xe', desc: 'Km, tốc độ, tính riêng với chạy' },
     { id: 's-records', g: 2, icon: 'records', label: 'Thành tích', desc: 'PR, dự đoán, phân bố cự ly' },
+    { id: 's-wrap', g: 2, icon: 'wrap', label: 'Tổng kết năm', desc: 'Cả năm trong một màn, có ảnh để khoe' },
     { id: 's-goals', g: 2, icon: 'goals', label: 'Mục tiêu', desc: 'Km, số buổi, thời gian mục tiêu' },
     { id: 'shoes', g: 3, icon: 'shoes', label: 'Giày chạy', desc: 'Độ mòn của từng đôi' },
     { id: 'ai', g: 3, icon: 'ai', label: 'Báo cáo AI', desc: 'Phân tích và hỏi đáp' }
@@ -1209,7 +1466,7 @@
 
   function renderAll() {
     renderWeek(); renderTiles(); renderHeatmap(); renderVolume(); renderInsights(); renderLoad(); renderPace(); renderFitness(); renderBikeGoal(); renderBike(); renderDist();
-    renderPR(); renderPredict(); renderGoals(); renderShoes(); renderReport(); renderChat();
+    renderPR(); renderPredict(); renderWrap(); renderGoals(); renderShoes(); renderReport(); renderChat();
   }
 
   function bindEvents() {
@@ -1237,6 +1494,9 @@
       var b = e.target.closest ? e.target.closest('[data-q]') : null;
       if (b) askAi(b.getAttribute('data-q'));
     });
+    on('wrap-prev', 'click', function () { wrapYear = (wrapYear || wrapDefaultYear()) - 1; renderWrap(); });
+    on('wrap-next', 'click', function () { wrapYear = (wrapYear || wrapDefaultYear()) + 1; renderWrap(); });
+    on('wrap-share', 'click', shareWrap);
     on('goal-add-toggle', 'click', function () { el('goal-form').hidden = !el('goal-form').hidden; });
     on('goal-type', 'change', function () {
       var isPr = el('goal-type').value === 'pr_target';

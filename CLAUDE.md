@@ -36,13 +36,16 @@ Each HTML page lists only the modules it needs, in dependency order, via `<scrip
 
 Two kinds of module:
 
-- **Library modules** (`i18n`, `lang-en`, `core`, `templates`, `blocks`, `races`, `race-form`, `runlog`, `goals`, `shoes`, `predict`, `adapt`, `load`, `weather`, `charts`, `vision`, `backup`, `notify`, `migrate`, `nav`) export an object and have no side effects beyond that.
+- **Library modules** (`i18n`, `lang-en`, `core`, `templates`, `blocks`, `races`, `race-form`, `runlog`, `goals`, `shoes`, `predict`, `adapt`, `load`, `weather`, `charts`, `vision`, `backup`, `strava`, `notify`, `migrate`, `nav`) export an object and have no side effects beyond that.
 - `js/templates.js` also holds the goal-based plan **generator** (`Templates.generate`): it emits the same shape as the level templates (`days` with `role`, `weeks` with `e/l/q`), saved under `app-templates` with `gen: true`, so Blocks/Adapt/plan page need no special casing. `RaceForm.save` with `templateId === RaceForm.GEN` is the only entry point; it drops orphaned generated templates.
-- Push payload (`api/subscribe.js` → Redis → `api/cron.js`) may carry `wx: {lat, lon, hour}` (rounded, opt-in via `Weather.setPush`) and per-day `type`/`pace`; `lib/heat.js` duplicates the heat table of `js/weather.js` for Node — change both together.
+- `js/strava.js` parses a Strava archive's `activities.csv` into run records (`Strava.parse` → `plan` against the existing log → `save`). It is only loaded by `settings.html`; the duplicate rule (same date, under 150 m apart) and the metre-vs-display distance column sniffing live there, not in the page controller.
+- Push payload (`api/subscribe.js` → Redis → `api/cron.js`) may carry `wx: {lat, lon, hour}` (rounded, opt-in via `Weather.setPush`), `bk` (last backup date) and per-day `type`/`pace`; `cron.js` can send two notifications in one run (session reminder + backup reminder, the latter paced by `bkNext` stored on the subscription record); `lib/heat.js` duplicates the heat table of `js/weather.js` for Node — change both together.
 - `sw.js` handles `POST ./share` (Web Share Target) by stashing files in cache `bn27-share` and redirecting to `log.html?share=1`; `log-page.js` also drains an offline queue (`app-pending`) for Gemini reads / weather on `online`.
 - **Page controllers** (`dashboard.js` for index, and `*-page.js`) export nothing, end in a self-calling `boot()`, and own all DOM for their page. Each `boot()` calls `C.registerSW()` and `C.lockOrientation()`.
 
 Races are created on the home page but edited / deleted on their own `race.html`; both go through `js/race-form.js` (`RaceForm.save` / `remove`), which also owns attaching, swapping or dropping a race's block — don't reimplement that per page.
+
+Adding a section to `stats.html` means three places: the markup with `data-view="<id>"`, an entry in `VIEWS` (plus its glyph in `SV_ICON`) and a render call in `renderAll()` of `js/stats-page.js`. The dropdown, the prev/next pager and `stats.html#<id>` links all come from `VIEWS`.
 
 Page → controller map: `index.html`→`dashboard.js`, `plan.html`→`plan-page.js`, `log.html`→`log-page.js`, `stats.html`→`stats-page.js`, `settings.html`→`settings-page.js`, `race.html`→`race-page.js`.
 
@@ -75,13 +78,13 @@ The code and every UI string stay **Vietnamese**; English is a DOM-level layer. 
 | Goal | Personal target (km/week, sessions/week, km/month, bike km/week, time goal) | `localStorage['app-goals']` |
 | Shoes | Pairs + retire threshold | `localStorage['app-shoes']`, `app-shoe-def` |
 
-Other keys: `app-lang`, `app-theme`, `app-gemini-key`, `app-gemini-model`, `app-ai-report`, `app-adapt-auto`, `app-stats-vol`, `app-stats-pace`, `app-stats-view`, `app-migrated-v2`. `bn27-*` keys are the **legacy** schema — read-only, consumed once by `js/migrate.js` and deliberately never deleted.
+Other keys: `app-last-backup`, `app-backup-snooze` (home-page nudge), `app-backup-nudge` (next local push reminder), `app-lang`, `app-theme`, `app-gemini-key`, `app-gemini-model`, `app-ai-report`, `app-adapt-auto`, `app-stats-vol`, `app-stats-pace`, `app-stats-view`, `app-migrated-v2`. `bn27-*` keys are the **legacy** schema — read-only, consumed once by `js/migrate.js` and deliberately never deleted.
 
 Rules that matter when touching this:
 
 - **Templates are immutable from the UI.** Per-block changes go in `block.edits[sid]` (overrides `type`/`title`/`d`/`km`), `block.removed[sid]`, and `block.adj[sid]` (why an auto-adjustment happened). `Blocks.sessionsOf()` is what merges template + edits + removals; always read sessions through it rather than reconstructing them.
 - **Session identity** is `Blocks.sessionId(wi, k)` → `'w' + wi + k` (week index + day key). It is the key for `done`, `notes`, `edits`, `removed`, `adj` and for linking a run to a session. Changing a template's day keys orphans saved data — the level-based templates use different keys from the legacy `periodized-12w` (`mon`/`wed`/`fri`/`sun`) precisely for that reason.
-- **Derived values are never stored**: PRs, streak, shoe mileage, weekly km series and race predictions are all recomputed from `bn-runs` on each render (`RunLog.computePRs`, `computeStreak`, `Shoes.usage`, `Predict.compute`). So editing or deleting a run self-corrects everything. Don't add caches for these.
+- **Derived values are never stored**: PRs, streak, shoe mileage, weekly km series, the year wrap-up and race predictions are all recomputed from `bn-runs` on each render (`RunLog.computePRs`, `computeStreak`, `Shoes.usage`, `Predict.compute`). So editing or deleting a run self-corrects everything. Don't add caches for these.
 - **Run `kind`** is `run` / `walk` / `bike` / `other`. Decide what counts where through the `RunLog` predicates, not ad-hoc `kind` checks: `countsKm(r)` (km/week, goals, total km, week streak: excludes walk and bike), `countsDay(r)` / `activeDays()` (day streak: excludes walk only, so bike keeps the streak), `usesShoes(kind)` (run and walk only). Predict, PRs, pace trend, fitness and load filter on `kind === 'run'`. Bike still stores `pace` as min/km; the UI converts to km/h (`RunLog.speedOf` / `speedText`, and `secFrom`/`textFrom` in `log-page.js`), so the record and backup format are unchanged. The bike weekly goal (`bike_weekly_km`, at most one: `Goals.setBikeGoal` / `bikeGoal` / `bikeWeekStreak`) measures with `RunLog.isBike` through the optional `keep` filter of `weekTotals` / `kmBetween` / `computeWeekStreak`; it is deliberately not part of `Goals.weekRule`, so it never affects the running week streak.
 - `migrate.js` runs once, guarded by `app-migrated-v2`, and only from pages that load it (`index.html`, `stats.html`). Opening `race.html` alone will not migrate legacy data.
 - `Core.store` swallows all localStorage errors and returns fallbacks — never assume a write succeeded.

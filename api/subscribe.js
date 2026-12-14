@@ -1,5 +1,5 @@
 'use strict';
-const { getRedis, subId, putSub, dropSub } = require('../lib/store');
+const { getRedis, subId, getSub, putSub, dropSub } = require('../lib/store');
 const { lang } = require('../lib/text');
 
 const TIME_RE = /^(\d{2}):(\d{2})$/;
@@ -53,6 +53,12 @@ function cleanWx(w) {
   return { lat: Math.round(lat * 10) / 10, lon: Math.round(lon * 10) / 10, hour: hour >= 0 && hour <= 23 ? Math.round(hour) : 6 };
 }
 
+// Ngày sao lưu gần nhất (chỉ ngày, không giờ) — cron dùng để biết có nên nhắc.
+function cleanDate(s) { return typeof s === 'string' && DATE_RE.test(s) ? s : ''; }
+// Ngày sao lưu chỉ tiến chứ không lùi: trang nào không nạp js/backup.js sẽ gửi
+// chuỗi rỗng, giữ lại ngày cũ thì lịch nhắc không bị đặt về "chưa sao lưu bao giờ".
+function laterDate(a, b) { return (a > b ? a : b) || ''; }
+
 function cleanTz(tz) {
   if (typeof tz !== 'string' || tz.length > 64) return 'Asia/Ho_Chi_Minh';
   try {
@@ -84,6 +90,11 @@ module.exports = async (req, res) => {
     return res.status(405).json({ error: 'method_not_allowed' });
   }
 
+  // App gửi lên bản đăng ký mới mỗi lần mở, nên trường do cron tự đặt (bkNext:
+  // ngày nhắc sao lưu kế tiếp) phải chép lại; không thì mỗi lần mở app là lịch
+  // nhắc bị đặt lại từ đầu và không bao giờ tới hạn.
+  const old = await getSub(redis, id);
+
   const record = {
     sub,
     on: body.on !== false,
@@ -92,6 +103,8 @@ module.exports = async (req, res) => {
     days: cleanDays(body.days),
     wx: cleanWx(body.wx),
     lang: lang(body.lang),
+    bk: laterDate(cleanDate(body.bk), old ? cleanDate(old.bk) : ''),
+    bkNext: (old && cleanDate(old.bkNext)) || '',
     at: Date.now()
   };
 

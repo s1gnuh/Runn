@@ -182,6 +182,7 @@ Mọi giáo án đều chia giai đoạn: **nền tảng → xây sức bền �
 | **Buổi tiếp theo** | Gộp từ mọi giải đang có giáo án. Hiện tên buổi, mô tả, pace gợi ý theo kết quả của bạn và tiến độ tuần này, ví dụ "2/4 buổi · 13/35,5 km". |
 | **Đánh dấu đã chạy** | Một chạm ngay trên trang chủ, có pháo hoa. Thẻ ghi "✓ Đã xong hôm nay" rồi chuyển sang buổi kế tiếp. |
 | **Nhập số liệu** | Mở Nhập nhanh đúng ngày của buổi; lưu xong là buổi tự được đánh dấu. |
+| **Nhắc sao lưu** | Quá 3 tuần chưa xuất file (hoặc chưa xuất lần nào) thì hiện một thẻ nhắc kèm số km và số buổi đang có. Bấm **Sao lưu ngay** để xuất ngay tại chỗ, hoặc **Để sau** để im một tuần. Chỉ hiện khi đã có từ 5 buổi hoặc ít nhất một giải. |
 | **Tóm tắt nhanh** | Chuỗi tuần, km tuần này, tổng km, cột km 8 tuần gần nhất. Bấm vào để mở Thống kê. |
 | **Câu truyền động lực** | 200 câu, chạm để đổi câu. |
 | **Các giải đấu** | Thẻ có đếm ngược, giáo án và thanh tiến độ; bấm vào để mở trang giải. Tạo giải mới ngay tại đây. |
@@ -206,6 +207,7 @@ Mọi giáo án đều chia giai đoạn: **nền tảng → xây sức bền �
 - **Thời tiết tự gắn**: mỗi buổi chạy, đi bộ được gắn nhiệt độ, độ ẩm và hiện "≈ 6:05/km khi trời mát".
 - **Mất mạng vẫn lưu được**: việc đọc ảnh và lấy thời tiết được xếp hàng, có mạng lại thì app tự làm nốt.
 - **Giày**: chọn giày cho từng buổi; app báo khi đôi giày chạm 80% và 100% ngưỡng nên thay.
+- **Lấy cả lịch sử cũ trong một lần**: thay vì chụp từng ảnh, tải bản lưu trữ Strava rồi nhập file `activities.csv` ở [Cài đặt → Nhập từ Strava](#-cài-đặt).
 - **Nhật ký có tìm kiếm và bộ lọc**: tìm theo chú thích, giày, ngày, không cần gõ dấu ("dau goi" tìm ra "đau gối"); lọc theo loại, khoảng ngày, km, giày, có ảnh; sắp xếp mới nhất, cũ nhất, dài nhất, nhanh nhất. Tổng mỗi tuần tách riêng km chạy và km đạp xe. Mỗi buổi có **Sửa** và **Xoá**.
 
 ### 📊 Thống kê
@@ -249,9 +251,13 @@ Mỗi lần trang chỉ hiện một mục. Bạn chọn mục bằng **menu th�
     <td>Mục tiêu km đạp xe tuần này, tổng km, tốc độ, biểu đồ 12 tuần. Xem <a href="#-đạp-xe">chi tiết bên dưới</a></td>
   </tr>
   <tr>
-    <td rowspan="2">🟣 <b>Thành tích</b></td>
+    <td rowspan="3">🟣 <b>Thành tích</b></td>
     <td><b>Thành tích</b></td>
     <td>PR 5K, 10K, Half, Full tự nhận ra từ nhật ký; phân bố cự ly, buổi dài nhất; dự đoán thời gian, pace, khoảng sai số, độ tin cậy cho 4 cự ly và vùng pace gợi ý (nhẹ, tempo, interval, pace Full)</td>
+  </tr>
+  <tr>
+    <td><b>Tổng kết năm</b></td>
+    <td>Cả một năm trên một màn: tổng km, số buổi, tổng thời gian, pace trung bình, km từng tháng, buổi dài nhất, tháng nhiều nhất, số ngày có vận động, chuỗi ngày dài nhất và PR lập trong năm; chuyển qua lại giữa các năm. Nút <b>Tải ảnh tổng kết</b> dựng một ảnh dọc 1080×1350 để chia sẻ</td>
   </tr>
   <tr>
     <td><b>Mục tiêu</b></td>
@@ -315,6 +321,7 @@ Km đạp xe **tính riêng**: không cộng vào km chạy, mục tiêu km/tu�
 | 🔔 **Nhắc chạy trên điện thoại** | Bật/tắt, giờ nhắc khi app mở, gửi thử, kiểm tra máy chủ |
 | 💾 **Dung lượng** | Ảnh chiếm bao nhiêu, còn chỗ cho khoảng bao nhiêu ảnh, dữ liệu đã được lưu bền chưa |
 | 📦 **Sao lưu và khôi phục** | Một file JSON chứa toàn bộ giải, giáo án, nhật ký kèm ảnh, giày, mục tiêu. Khôi phục là **gộp** vào dữ liệu hiện có, không xoá gì |
+| 📥 **Nhập từ Strava** | Chọn file `activities.csv` trong bản lưu trữ Strava để lấy lại cả lịch sử chạy, đi bộ, đạp xe. App xem trước số buổi sẽ thêm rồi mới lưu; buổi đã có (cùng ngày, lệch dưới 150 m) tự bỏ qua |
 
 ### 🔔 Nhắc chạy
 
@@ -326,6 +333,8 @@ Thông báo đẩy lúc **6:30 sáng** (giờ Việt Nam) kể cả khi đã đ�
 | Buổi hôm nay đã xong | Không làm phiền |
 | Ngày nghỉ trong giáo án | "Hôm nay không có buổi chạy" kèm một bài tập bổ trợ (15 gợi ý: chống đẩy, squat, plank…) |
 | Không có giáo án nào đang chạy | Không làm phiền |
+
+Ngoài nhắc chạy, khoảng **3 tuần một lần** app nhắc sao lưu nếu lần xuất file gần nhất đã quá 21 ngày (ngày nhắc lấy ngẫu nhiên trong 18–24 ngày nên không rơi mãi vào cùng một thứ trong tuần). Máy đang nhận push thì máy chủ nhắc, máy không có push thì app tự nhắc, nên không bao giờ nhắc hai lần.
 
 > [!NOTE]
 > Trên iPhone, thông báo chỉ hoạt động khi app đã được thêm ra màn hình chính và mở từ icon đó (iOS 16.4 trở lên).
@@ -434,7 +443,9 @@ PR, chuỗi, km giày, dự đoán và tải đều được **tính lại từ 
 | Ảnh gửi đi để AI đọc | Google Gemini | 🟡 Có, khi bạn chọn ảnh và đã có API key. Gửi thẳng từ trình duyệt tới Google, không qua máy chủ của app |
 | Số liệu cho báo cáo và hỏi AI | Google Gemini | 🟡 Có, khi bạn bấm phân tích hoặc hỏi. Chỉ số liệu đã tổng hợp, không có ảnh |
 | Thời tiết | Open-Meteo | 🟡 Toạ độ đã làm tròn khoảng 10 km và ngày chạy |
-| Nhắc chạy bằng thông báo đẩy | Upstash Redis của app | 🟡 Danh sách ngày tập kèm tên buổi, loại buổi, pace, cờ đã chạy, múi giờ, địa chỉ nhận thông báo. Thêm toạ độ đã làm tròn nếu bật thời tiết trong thông báo. Tắt nhắc nhở là bản ghi bị xoá |
+| File `activities.csv` của Strava | Chỉ đọc trong trình duyệt | 🟢 Không |
+| Ảnh tổng kết năm | Vẽ bằng canvas trong trình duyệt | 🟢 Không |
+| Nhắc chạy bằng thông báo đẩy | Upstash Redis của app | 🟡 Danh sách ngày tập kèm tên buổi, loại buổi, pace, cờ đã chạy, múi giờ, ngày sao lưu gần nhất (chỉ ngày) và địa chỉ nhận thông báo. Thêm toạ độ đã làm tròn nếu bật thời tiết trong thông báo. Tắt nhắc nhở là bản ghi bị xoá |
 
 - Gemini API key chỉ nằm trong trình duyệt và **không** có trong file sao lưu. Nên giới hạn key theo tên miền của app trong Google AI Studio.
 - App xin quyền **lưu bền** để trình duyệt không tự dọn dữ liệu khi máy đầy, nhưng không phải trình duyệt nào cũng cho. Hãy thỉnh thoảng xuất file sao lưu.
@@ -521,7 +532,8 @@ js/
   charts.js       Biểu đồ HTML/SVG tự viết (cột, vạch mục tiêu, đường, lịch nhiệt, thanh ngang, tooltip)
   vision.js       Gemini: đọc ảnh Strava, báo cáo AI, hỏi đáp
   notify.js       Nhắc cục bộ và đăng ký Web Push
-  backup.js       Sao lưu / khôi phục file JSON
+  backup.js       Sao lưu / khôi phục file JSON, theo dõi lần sao lưu gần nhất
+  strava.js       Đọc activities.csv của Strava thành bản ghi nhật ký
   migrate.js      Chuyển dữ liệu từ bản rất cũ (khoá bn27-*), chạy một lần
 
 api/              Serverless function trên Vercel
@@ -565,6 +577,7 @@ vercel.json       Header cache và lịch cron
 | `app-gemini-key`, `app-gemini-model` | Gemini (không sao lưu) |
 | `app-ai-report`, `app-ai-chat` | Báo cáo AI và lịch sử hỏi đáp |
 | `app-pending` | Hàng chờ việc cần mạng (đọc ảnh, thời tiết) |
+| `app-last-backup`, `app-backup-snooze`, `app-backup-nudge` | Ngày sao lưu gần nhất, ngày hết "Để sau", ngày nhắc sao lưu kế tiếp |
 | `bn27-notify` | Cài đặt nhắc chạy |
 | `app-migrated-v2`, `bn27-*` còn lại | Dữ liệu và cờ của bản rất cũ — chỉ đọc, cố ý không xoá |
 | Cache `bn27-cache-vNN`, `bn27-state`, `bn27-fonts`, `bn27-share` | Vỏ app, trạng thái cho nhắc nền, font, ảnh chia sẻ đang chờ |

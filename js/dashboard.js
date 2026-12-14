@@ -190,12 +190,53 @@
   /* ================= sự kiện ================= */
   function on(id, ev, fn) { var n = el(id); if (n) n.addEventListener(ev, fn); }
 
+  /* ================= nhắc sao lưu ================= */
+  // Dữ liệu chỉ nằm trong trình duyệt này, nên quá lâu không xuất file là rủi ro.
+  // Chỉ nhắc khi đã có thứ đáng mất, và im một tuần nếu người dùng bấm "Để sau".
+  function renderBackup() {
+    var box = el('bk-nudge'), BK = window.Backup;
+    if (!box) return;
+    var worth = runs.length >= 5 || R.list().length > 0;
+    if (!BK || !worth || BK.snoozed() || !BK.due()) { box.hidden = true; box.innerHTML = ''; return; }
+    var n = BK.daysSince();
+    box.hidden = false;
+    box.innerHTML = '<div class="bk-head"><b>' + (n < 0 ? 'Chưa sao lưu lần nào' : 'Đã ' + n + ' ngày chưa sao lưu') + '</b></div>'
+      + '<p>Dữ liệu chỉ nằm trong trình duyệt này. Xuất một file để giữ lại ' + C.esc(C.fmtKm(totalKm())) + ' km và ' + runs.length + ' buổi đã ghi.</p>'
+      + '<div class="bk-acts"><button type="button" class="btn-sm primary" data-bk="go">Sao lưu ngay</button>'
+      + '<button type="button" class="lnk" data-bk="later">Để sau</button></div>';
+  }
+  function totalKm() {
+    return runs.reduce(function (a, r) { return a + (RL.countsKm(r) ? (Number(r.km) || 0) : 0); }, 0);
+  }
+  function doBackup(btn) {
+    var box = el('bk-nudge');
+    btn.disabled = true;
+    btn.textContent = 'Đang gói dữ liệu...';
+    window.Backup.exportAll().then(function (r) {
+      if (r.how === 'cancelled') { renderBackup(); return; }
+      C.toast('Đã xuất dữ liệu', r.name);
+      if (window.Notify && window.Notify.resync) window.Notify.resync();
+      renderBackup();
+    }).catch(function () {
+      btn.disabled = false;
+      btn.textContent = 'Sao lưu ngay';
+      C.toast('Không xuất được dữ liệu', 'Thử lại trong Cài đặt');
+      if (box) box.hidden = false;
+    });
+  }
+
   function renderAll() {
-    renderNext(); renderQuickStats(); renderRaces();
+    renderNext(); renderQuickStats(); renderRaces(); renderBackup();
   }
 
   function bindEvents() {
     on('quote-next', 'click', renderQuote);
+    on('bk-nudge', 'click', function (e) {
+      var b = e.target.closest ? e.target.closest('[data-bk]') : null;
+      if (!b) return;
+      if (b.getAttribute('data-bk') === 'later') { window.Backup.snooze(7); renderBackup(); }
+      else doBackup(b);
+    });
     on('next', 'click', function (e) {
       var b = e.target.closest ? e.target.closest('[data-done]') : null;
       if (b) markDone(b);

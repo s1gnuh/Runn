@@ -185,6 +185,7 @@ Every plan is split into phases: **base → endurance build → race-specific �
 | **Next session** | Merged from every race that has a plan. Shows the session name, description, a pace suggested from your own results, and this week's progress, e.g. "2/4 buổi · 13/35,5 km" (2/4 sessions · 13/35.5 km). |
 | **Mark as done** | One tap right on Home, with fireworks. The card reads "✓ Đã xong hôm nay" (Done for today) and moves on to the next session. |
 | **Log numbers** | Opens Quick log on the session's date; saving ticks the session automatically. |
+| **Backup nudge** | More than 3 weeks since your last export (or no export yet) brings up a card with the km and sessions you would lose. **Sao lưu ngay** (Back up now) exports on the spot, **Để sau** (Later) silences it for a week. It only shows once you have 5 sessions or at least one race. |
 | **Quick summary** | Week streak, km this week, total km, km columns for the last 8 weeks. Tap to open Stats. |
 | **Motivational quote** | 200 quotes; tap for another. |
 | **Races** | Cards with a countdown, the plan and a progress bar; tap to open the race page. Create a new race right here. |
@@ -209,6 +210,7 @@ Every plan is split into phases: **base → endurance build → race-specific �
 - **Automatic weather**: every run and walk gets temperature and humidity, plus a line like "≈ 6:05/km khi trời mát" (≈ 6:05/km in cool weather).
 - **Works offline**: image reading and weather lookups are queued and finished automatically once you're back online.
 - **Shoes**: choose shoes per run; the app warns when a pair reaches 80% and 100% of its replacement mileage.
+- **Bring the whole history across in one go**: instead of screenshotting run by run, download your Strava archive and import its `activities.csv` in [Settings → Import from Strava](#-settings).
 - **Searchable, filterable log**: search notes, shoes and dates without typing Vietnamese accents ("dau goi" finds "đau gối"); filter by type, date range, km, shoes, has photo; sort by newest, oldest, longest, fastest. Each week's total shows running km and cycling km separately. Every entry has **Sửa** (Edit) and **Xoá** (Delete).
 
 ### 📊 Stats
@@ -252,9 +254,13 @@ The page shows one section at a time. Pick a section from the **dropdown** pinne
     <td>This week's cycling km goal, total km, speed, a 12-week chart. See <a href="#-cycling">details below</a></td>
   </tr>
   <tr>
-    <td rowspan="2">🟣 <b>Achievements</b></td>
+    <td rowspan="3">🟣 <b>Achievements</b></td>
     <td><b>Records</b></td>
     <td>5K, 10K, Half and Full PRs detected from your log; distance distribution and longest run; predicted time, pace, error range and confidence for 4 distances, plus suggested pace zones (easy, tempo, interval, marathon pace)</td>
+  </tr>
+  <tr>
+    <td><b>Year in review</b></td>
+    <td>A whole year on one screen: total km, sessions, total time, average pace, km per month, longest run, best month, active days, longest day streak and the PRs set that year; step between years. <b>Tải ảnh tổng kết</b> (Download review image) builds a 1080×1350 portrait image to share</td>
   </tr>
   <tr>
     <td><b>Goals</b></td>
@@ -318,6 +324,7 @@ A countdown to race day, a progress bar, the next session, a weekly km chart, de
 | 🔔 **Phone reminders** | On/off, reminder time while the app is open, send a test, check the server |
 | 💾 **Storage** | How much space photos take, roughly how many more fit, whether storage is persistent |
 | 📦 **Backup and restore** | One JSON file with all races, plans, log entries with photos, shoes and goals. Restoring **merges** into what you have, deleting nothing |
+| 📥 **Import from Strava** | Pick the `activities.csv` file from your Strava archive to bring back your whole run, walk and ride history. The app previews how many sessions it will add before saving anything; sessions you already have (same day, less than 150 m apart) are skipped |
 
 ### 🔔 Run reminders
 
@@ -329,6 +336,8 @@ A push notification at **6:30 a.m.** (Vietnam time), even with the app closed, f
 | Today's session is already done | Nothing |
 | Rest day in the plan | "Hôm nay không có buổi chạy" (No run today) with a strength exercise (15 ideas: push-ups, squats, planks…) |
 | No active plan | Nothing |
+
+Besides run reminders, roughly **every 3 weeks** the app sends a backup reminder when the last export is more than 21 days old (the day is picked at random between 18 and 24 days, so it does not always land on the same weekday). Devices receiving push are reminded by the server, devices without push remind themselves, so you never get it twice.
 
 > [!NOTE]
 > On iPhone, notifications only work once the app has been added to the home screen and opened from that icon (iOS 16.4 or later).
@@ -437,7 +446,9 @@ Rides store pace in min/km like every other entry and are converted to km/h only
 | Images sent for AI reading | Google Gemini | 🟡 Yes, when you pick an image and have an API key. Sent straight from the browser to Google, never through the app's server |
 | Numbers for the AI report and Ask AI | Google Gemini | 🟡 Yes, when you ask for an analysis or a question. Aggregated numbers only, no photos |
 | Weather | Open-Meteo | 🟡 Coordinates rounded to about 10 km, and run dates |
-| Push reminders | The app's Upstash Redis | 🟡 Training dates with session names, types, paces, done flags, timezone, and the push endpoint. Plus rounded coordinates if weather in notifications is on. Turning reminders off deletes the record |
+| The Strava `activities.csv` file | Read in the browser only | 🟢 No |
+| The year-in-review image | Drawn on a canvas in the browser | 🟢 No |
+| Push reminders | The app's Upstash Redis | 🟡 Training dates with session names, types, paces, done flags, timezone, the date of your last backup (date only), and the push endpoint. Plus rounded coordinates if weather in notifications is on. Turning reminders off deletes the record |
 
 - The Gemini API key stays in the browser and is **not** included in backup files. It's a good idea to restrict the key to the app's domain in Google AI Studio.
 - The app asks for **persistent storage** so the browser doesn't clear data when space runs low, but not every browser grants it. Export a backup now and then.
@@ -525,7 +536,8 @@ js/
   charts.js       Hand-rolled HTML/SVG charts (columns, goal line, lines, heatmap, bars, tooltip)
   vision.js       Gemini: Strava screenshot reading, AI report, Q&A
   notify.js       Local reminders and Web Push subscription
-  backup.js       JSON backup / restore
+  backup.js       JSON backup / restore, tracks when you last backed up
+  strava.js       Turns a Strava activities.csv into log entries
   migrate.js      One-time migration from the very old schema (bn27-* keys)
 
 api/              Vercel serverless functions
@@ -569,6 +581,7 @@ vercel.json       Cache headers and cron schedule
 | `app-gemini-key`, `app-gemini-model` | Gemini (not backed up) |
 | `app-ai-report`, `app-ai-chat` | AI report and Q&A history |
 | `app-pending` | Queue of work that needs the network (image reading, weather) |
+| `app-last-backup`, `app-backup-snooze`, `app-backup-nudge` | Last backup date, when "Later" expires, the next backup-reminder date |
 | `bn27-notify` | Reminder settings |
 | `app-migrated-v2`, remaining `bn27-*` | Data and flags from the very old version — read-only, deliberately never deleted |
 | Caches `bn27-cache-vNN`, `bn27-state`, `bn27-fonts`, `bn27-share` | App shell, background-reminder state, fonts, pending shared images |

@@ -1148,3 +1148,22 @@ details.week[open] .wk-head::after { transform: rotate(225deg); margin-top: 4px;
 .lang-row { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--line); }
 .lang-h { margin: 0 0 10px; font-size: 15px; }
 .lang-h span { font-weight: 500; color: var(--muted); }
+
+/* ===== Nhắc sao lưu trên trang chủ, nhập từ Strava, tổng kết năm ===== */
+.bk-card { background: var(--quality-bg); border: 1px solid var(--quality); border-radius: 14px;
+  padding: 14px 16px; display: flex; flex-direction: column; gap: 8px; }
+.bk-head b { font-size: 16px; color: var(--quality); }
+.bk-card p { font-size: 13.5px; color: var(--muted); }
+.bk-acts { display: flex; align-items: center; gap: 6px 16px; flex-wrap: wrap; }
+.imp-rows { display: flex; flex-direction: column; gap: 2px; font-size: 13px; }
+.imp-rows .r { display: flex; gap: 10px; justify-content: space-between; padding: 5px 0;
+  border-bottom: 1px solid var(--line); color: var(--muted); }
+.imp-rows .r:last-child { border-bottom: 0; }
+.imp-rows .r b { color: var(--fg); font-weight: 700; }
+.imp-rows .r .k { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.imp-rows .more { color: var(--muted); padding: 5px 0; }
+
+/* Năm đang xem, nằm giữa hai nút ← → trong đầu mục Tổng kết năm. */
+#wrap-year { font-family: var(--font-display); font-size: 22px; font-weight: 700; min-width: 58px; text-align: center; }
+#wrap-side { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); }
+#wrap-side .fig b { font-size: 20px; }

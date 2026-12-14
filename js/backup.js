@@ -6,6 +6,9 @@ window.Backup = (function (Core, RunLog) {
   'use strict';
   var APP_ID = 'runn-nhat-ky-chay';
   var VERSION = 1;
+  var STAMP = 'app-last-backup';   // ngày sao lưu gần nhất, YYYY-MM-DD
+  var SNOOZE = 'app-backup-snooze'; // bấm "Để sau" thì im tới ngày này
+  var DUE_DAYS = 21;               // quá ngần này ngày thì nhắc
 
   // Chỉ xuất/nhận đúng những khoá của app, không đụng tới thứ khác trong
   // localStorage của cùng tên miền.
@@ -14,6 +17,27 @@ window.Backup = (function (Core, RunLog) {
     'bn27-notify', 'app-theme', 'app-migrated-v2', 'app-wx',
     'bn27-done', 'bn27-notes', 'bn27-sched', 'bn27-mode'
   ];
+
+  /* ---------- theo dõi lần sao lưu gần nhất ---------- */
+  // Xuất hoặc khôi phục đều tính là "đã có file trong tay" nên cùng đóng dấu.
+  function stamp() { return Core.store.get(STAMP) || ''; }
+  function mark() { Core.store.set(STAMP, Core.iso(Core.today0())); }
+  // Số ngày kể từ lần sao lưu gần nhất; -1 nghĩa là chưa sao lưu bao giờ.
+  function daysSince() {
+    var s = stamp();
+    if (!s) return -1;
+    var d = Core.fromIso(s);
+    if (!d || isNaN(d.getTime())) return -1;
+    return Math.max(0, Math.round((Core.today0() - d) / 86400000));
+  }
+  function snooze(days) {
+    Core.store.set(SNOOZE, Core.iso(Core.addDays(Core.today0(), days || 7)));
+  }
+  function snoozed() {
+    var s = Core.store.get(SNOOZE);
+    return !!s && Core.iso(Core.today0()) < s;
+  }
+  function due() { var d = daysSince(); return d < 0 || d >= DUE_DAYS; }
 
   function blobToDataUrl(blob) {
     return new Promise(function (res) {
@@ -104,6 +128,7 @@ window.Backup = (function (Core, RunLog) {
       var blob = new Blob([JSON.stringify(data)], { type: 'application/json' });
       var name = fileName();
       return save(blob, name).then(function (how) {
+        if (how !== 'cancelled') { mark(); Core.store.set(SNOOZE, ''); }
         return { how: how, name: name, bytes: blob.size, runs: data.runs.length };
       });
     });
@@ -165,8 +190,13 @@ window.Backup = (function (Core, RunLog) {
           });
         });
       });
-    }, Promise.resolve());
+    }, Promise.resolve()).then(function () {
+      // Vừa khôi phục nghĩa là file đang nằm trong tay, chưa cần nhắc sao lưu ngay.
+      mark(); Core.store.set(SNOOZE, '');
+    });
   }
 
-  return { exportAll: exportAll, parse: parse, summary: summary, apply: apply };
+  return { exportAll: exportAll, parse: parse, summary: summary, apply: apply,
+           DUE_DAYS: DUE_DAYS, stamp: stamp, mark: mark, daysSince: daysSince,
+           due: due, snooze: snooze, snoozed: snoozed };
 })(window.Core, window.RunLog);

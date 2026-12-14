@@ -1,4 +1,5 @@
-// Điều khiển settings.html — nhắc chạy/push và sao lưu/khôi phục dữ liệu.
+// Điều khiển settings.html — nhắc chạy/push, sao lưu/khôi phục dữ liệu và nhập
+// lịch sử từ file activities.csv của Strava (js/strava.js).
 (function () {
   'use strict';
   var C = window.Core, B = window.Backup;
@@ -287,6 +288,99 @@
     });
   }
 
+  /* ---------- nhập từ Strava ---------- */
+  // Đọc activities.csv, bỏ những buổi đã có rồi mới lưu. Đọc và lọc xong mới
+  // hiện nút xác nhận, để không bao giờ ghi vào nhật ký mà chưa ai nhìn thấy
+  // trước là sẽ thêm bao nhiêu buổi.
+  var imReady = null;   // { add, dup, parsed } đang chờ bấm xác nhận
+  var IM_SHOW = 8;      // số dòng xem trước
+
+  function imStatus(msg) { var n = el('im-status'); if (n) n.textContent = msg || ''; }
+  function imBusy(v) {
+    ['im-pick', 'im-confirm'].forEach(function (id) { var n = el(id); if (n) n.disabled = !!v; });
+  }
+  function imClear() {
+    imReady = null;
+    var n = el('im-confirm'); if (n) n.hidden = true;
+    var r = el('im-rows'); if (r) r.innerHTML = '';
+    var f = el('im-file'); if (f) f.value = '';
+  }
+  function imDate(iso) { var d = C.fromIso(iso); return C.fmt(d) + '/' + d.getFullYear(); }
+  function imKind(k) { return k === 'bike' ? 'Đạp xe' : k === 'walk' ? 'Đi bộ' : 'Chạy'; }
+  function imPreview(rows, more) {
+    var RL = window.RunLog;
+    return rows.map(function (r) {
+      return '<div class="r"><span class="k">' + imDate(r.date) + ' · ' + imKind(r.kind) + '</span>'
+        + '<b class="num">' + (r.km > 0 ? C.fmtKm(r.km) + ' km' : '—') + '</b>'
+        + '<span class="num">' + (r.sec > 0 ? RL.formatTime(r.sec) : '—') + '</span></div>';
+    }).join('') + (more > 0 ? '<div class="more">… và ' + more + ' buổi nữa</div>' : '');
+  }
+
+  function imRead(file) {
+    if (!file) return;
+    imBusy(true);
+    imStatus('Đang đọc file...');
+    var fr = new FileReader();
+    fr.onload = function () {
+      var res;
+      try { res = window.Strava.parse(String(fr.result)); } catch (e) { res = { error: 'bad' }; }
+      if (res.error === 'no_columns') {
+        imBusy(false); imClear();
+        imStatus('Không thấy cột ngày và quãng đường. Hãy chọn đúng file activities.csv trong bản lưu trữ Strava.');
+        return;
+      }
+      if (res.error || !res.rows.length) {
+        imBusy(false); imClear();
+        imStatus(res.error ? 'File không đọc được. Hãy chọn đúng file activities.csv.'
+          : 'Không có buổi chạy, đi bộ hay đạp xe nào trong file.');
+        return;
+      }
+      // So với nhật ký hiện có ngay lúc này, không dùng bản đã nạp từ trước.
+      window.RunLog.loadRuns().then(function (all) {
+        all.forEach(function (r) { if (r.url) { try { URL.revokeObjectURL(r.url); } catch (e) {} } });
+        var plan = window.Strava.plan(res.rows, all);
+        imBusy(false);
+        imReady = plan;
+        if (!plan.add.length) {
+          imClear();
+          imStatus('Đã đọc ' + res.rows.length + ' buổi, tất cả đều đã có trong nhật ký. Không cần nhập thêm.');
+          return;
+        }
+        var first = plan.add[0].date, last = plan.add[plan.add.length - 1].date;
+        imStatus('Sẽ thêm ' + plan.add.length + ' buổi, từ ' + imDate(first) + ' đến ' + imDate(last) + '.'
+          + (plan.dup ? ' Bỏ qua ' + plan.dup + ' buổi đã có.' : '')
+          + (res.other ? ' Bỏ qua ' + res.other + ' hoạt động không phải chạy, đi bộ hay đạp xe.' : '')
+          + (res.noDate ? ' Bỏ qua ' + res.noDate + ' dòng không đọc được ngày.' : '')
+          + ' Bấm "Xác nhận nhập" để lưu vào nhật ký.');
+        el('im-rows').innerHTML = imPreview(plan.add.slice(0, IM_SHOW), plan.add.length - IM_SHOW);
+        el('im-confirm').hidden = false;
+      }).catch(function () {
+        imBusy(false); imClear();
+        imStatus('Không đọc được nhật ký hiện có. Thử lại sau.');
+      });
+    };
+    fr.onerror = function () { imBusy(false); imClear(); imStatus('Không đọc được file.'); };
+    fr.readAsText(file);
+  }
+
+  function imSave() {
+    if (!imReady || !imReady.add.length) return;
+    var total = imReady.add.length;
+    imBusy(true);
+    imStatus('Đang lưu 0/' + total + '...');
+    window.Strava.save(imReady.add, function (done) {
+      imStatus('Đang lưu ' + done + '/' + total + '...');
+    }).then(function (done) {
+      imStatus('Đã thêm ' + done + ' buổi vào nhật ký. Đang tải lại app...');
+      C.toast('Đã nhập từ Strava', done + ' buổi');
+      setTimeout(function () { window.location.reload(); }, 1200);
+    }).catch(function () {
+      imBusy(false);
+      imClear();
+      imStatus('Nhập thất bại. Những buổi đã lưu vẫn còn, chọn lại file để nhập tiếp phần còn thiếu.');
+    });
+  }
+
   function boot() {
     var d = new Date();
     el('se-eyebrow').textContent = C.WD[(d.getDay() + 6) % 7] + ', ' + C.fmt(d) + '/' + d.getFullYear();
@@ -347,6 +441,10 @@
     on('bk-import', 'click', function () { clearPending(); status(''); el('bk-file').click(); });
     on('bk-file', 'change', function (e) { readFile(e.target.files && e.target.files[0]); });
     on('bk-confirm', 'click', doImport);
+
+    on('im-pick', 'click', function () { imClear(); imStatus(''); el('im-file').click(); });
+    on('im-file', 'change', function (e) { imRead(e.target.files && e.target.files[0]); });
+    on('im-confirm', 'click', imSave);
 
     window.Notify.init();
     C.registerSW();

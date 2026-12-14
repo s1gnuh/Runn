@@ -115,6 +115,19 @@
     <p class="hint" id="bk-status"></p>
   </section>
 
+  <section class="panel" id="import">
+    <h2>Nhập từ Strava</h2>
+    <p class="hint">Strava cho tải về toàn bộ dữ liệu tài khoản: vào Cài đặt → Tài khoản của tôi → Tải xuống hoặc xoá tài khoản → Yêu cầu dữ liệu lưu trữ, vài giờ sau Strava gửi một file nén qua email. Trong đó có file <b>activities.csv</b> — chọn đúng file này để lấy lại cả lịch sử chạy, đi bộ và đạp xe trong một lần thay vì chụp từng ảnh màn hình.</p>
+    <div class="panel-actions">
+      <button type="button" class="btn-sm" id="im-pick">Chọn file activities.csv</button>
+      <button type="button" class="btn-sm primary" id="im-confirm" hidden>Xác nhận nhập</button>
+    </div>
+    <input type="file" class="sr" id="im-file" accept=".csv,text/csv,text/plain">
+    <p class="hint" id="im-status"></p>
+    <div class="imp-rows" id="im-rows"></div>
+    <p class="hint">Buổi đã có trong nhật ký (cùng ngày, lệch dưới 150 m) được bỏ qua, nên nhập lại cùng một file không sinh bản ghi thừa. File chỉ được đọc ngay trên máy, không gửi đi đâu. Bơi, tập gym và các môn khác không được nhập.</p>
+  </section>
+
   <p class="foot">Dữ liệu được lưu trong trình duyệt này. Bật nhắc nhở thì danh sách buổi tập hôm nay (không gồm ảnh) được gửi lên máy chủ để đẩy thông báo.</p>
 </div>
 
@@ -133,6 +146,7 @@
 <script src="js/notify.js"></script>
 <script src="js/vision.js"></script>
 <script src="js/backup.js"></script>
+<script src="js/strava.js"></script>
 <script src="js/settings-page.js"></script>
 </body>
 </html>
