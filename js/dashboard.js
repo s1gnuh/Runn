@@ -69,6 +69,8 @@
 
   function renderNext() {
     var box = el('next-body'), hit = nextAction(), done = doneToday();
+    // Gờ màu ở mép thẻ lấy theo loại buổi — xem .next.k-* trong style.css.
+    function accent(k) { el('next').className = 'next k-' + k; }
     // Dòng này là vùng aria-live riêng trong index.html: ghi bằng textContent để
     // màn hình đọc chỉ đọc lại đúng nó, không đọc lại cả thẻ sau mỗi lần vẽ.
     var dn = el('next-done');
@@ -78,6 +80,7 @@
       var x = hit.x, diff = Math.round((x.date - C.today0()) / 864e5), today = diff === 0;
       var when = today ? 'Hôm nay' : diff === 1 ? 'Ngày mai' : 'Còn ' + diff + ' ngày nữa';
       var hint = paceHint(x.s.type), wk = weekPlan(hit.block), iso = C.iso(x.date);
+      accent(x.s.type);
       var acts = today && x.s.type !== 'race'
         ? '<button type="button" class="btn" data-done="' + C.esc(hit.block.id + '|' + x.id) + '">Đánh dấu đã chạy</button>'
           + '<a class="btn-sm" href="log.html?date=' + iso + '">Nhập số liệu</a>'
@@ -99,12 +102,14 @@
     }
     var nextRace = R.upcoming()[0];
     if (nextRace) {
+      accent('race');
       box.innerHTML = '<div class="when"><span class="chip tag-now">Còn ' + R.daysUntil(nextRace) + ' ngày</span></div>'
         + '<h2>' + C.esc(nextRace.name) + '</h2><p class="detail">Chưa có buổi nào tới hạn. Mở trang giải để xem chi tiết hoặc ghi nhật ký chạy tự do.</p>'
         + '<div class="next-acts"><a class="btn" href="race.html?id=' + encodeURIComponent(nextRace.id) + '">Mở trang giải</a>'
         + '<a class="btn-sm" href="log.html">Nhập buổi chạy</a></div>';
       return;
     }
+    accent('rest');
     box.innerHTML = '<div class="when"><span class="chip t-rest">Chưa có giải nào</span></div><h2>Chạy tự do</h2>'
       + '<p class="detail">Tạo một giải mới ở dưới, hoặc cứ ghi nhật ký chạy hằng ngày — PR và chuỗi tuần vẫn được tính bình thường.</p>'
       + '<div class="next-acts"><a class="btn" href="log.html">Nhập buổi chạy</a></div>';
