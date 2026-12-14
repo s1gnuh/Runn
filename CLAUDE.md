@@ -109,7 +109,7 @@ Rules that matter when touching this:
 - Charts are hand-rolled HTML/SVG in `js/charts.js` (columns, heatmap, hbars, spark, table, paceLine) — no chart library. They share one tooltip driven by `data-tip-h` / `data-tip` attributes.
 - Portrait-only: `manifest.json` orientation, `Core.lockOrientation()` (fails silently outside installed PWAs — expected), plus a `.orient-lock` CSS overlay as the real backstop.
 - Text selection/copy is deliberately blocked app-wide in `core.js`, with inputs/textareas exempted.
-- Bottom nav is rendered by `js/nav.js` from one `ITEMS` array; pages only need an empty `<nav id="navbar">`. `race.html` counts as the "home" branch.
+- Bottom nav is rendered by `js/nav.js` from one `ITEMS` array; pages only need an empty `<nav id="navbar">`. `race.html` counts as the "home" branch. It also emits `.nav-ind`, the active-tab bar: `nav.js` only passes the tab index and the item count as `--n` / `--c`, CSS computes the position, and `view-transition-name: nav-ind` makes the browser interpolate it across the page load so it slides instead of jumping. Charts do the same trick for lines — `Charts.drawLine()` measures `getTotalLength()` after insertion and adds `.ch-draw`, so the pace line draws itself.
 
 ## Serverless side (`api/`, `lib/`)
 

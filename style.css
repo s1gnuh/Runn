@@ -115,6 +115,7 @@ img{max-width:100%}
 @keyframes vt-in { from { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) {
   ::view-transition-old(root), ::view-transition-new(root) { animation: none; }
+  ::view-transition-group(nav-ind) { animation: none; }
 }
 /* menu bar giữ nguyên vị trí, không crossfade cùng nội dung trang khi chuyển tab */
 .navbar { view-transition-name: app-navbar; contain: layout; }
@@ -170,6 +171,15 @@ p { margin: 0; }
 .navbar-item:hover { color: var(--fg); }
 .navbar-item:active { transform: scale(.97); }
 .navbar-item.on { color: var(--easy); background: var(--easy-bg); }
+/* Thanh chỉ báo tab đang mở. Menu dùng tải lại trang nên không trượt bằng JS
+   được; nhưng view-transition-name khiến trình duyệt nội suy vị trí giữa trang cũ
+   và trang mới, nên nó TRƯỢT sang tab mới thay vì nhảy cóc. Trình duyệt không hỗ
+   trợ View Transitions thì thanh vẫn hiện đúng chỗ, chỉ là không trượt.
+   100% ở đây là hộp padding của .navbar, nên phải trừ đi 12px padding ngang. */
+.nav-ind { position: absolute; top: 0; height: 3px; pointer-events: none;
+  left: calc(6px + var(--n) * (100% - 12px) / var(--c)); width: calc((100% - 12px) / var(--c));
+  border-radius: 0 0 var(--r-pill) var(--r-pill); background: var(--easy);
+  view-transition-name: nav-ind; }
 .navbar-item .nav-icon { width: 23px; height: 23px; flex: 0 0 auto; }
 .navbar-item .nav-label { font-size: var(--fs-xs); font-weight: 600; letter-spacing: .01em; line-height: 1; white-space: nowrap; }
 
@@ -935,6 +945,11 @@ a.btn-sm:hover { border-color: var(--fg); }
 .ch-tk { fill: var(--muted); font-family: var(--font-body); font-size: var(--fs-xs); font-variant-numeric: tabular-nums; }
 .ch-dot { fill: var(--easy); fill-opacity: .42; stroke: var(--surface); stroke-width: 2; }
 .ch-line { fill: none; stroke: var(--easy); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+/* Nét tự chạy từ trái sang. Charts.drawLine() đo độ dài đường rồi gắn .ch-draw;
+   chấm cuối và nhãn của nó hiện ra ngay sau khi nét chạy tới nơi. */
+.ch-draw .ch-line { transition: stroke-dashoffset .7s var(--ease-out); }
+.ch-draw .ch-end, .ch-draw .ch-endl { animation: ch-end-in var(--dur-2) var(--ease-out) .5s backwards; }
+@keyframes ch-end-in { from { opacity: 0; } }
 .ch-end, .ch-hot { fill: var(--easy); stroke: var(--surface); stroke-width: 2; }
 .ch-endl { fill: var(--fg); font-family: var(--font-body); font-size: var(--fs-sm); font-weight: 600; paint-order: stroke; stroke: var(--surface); stroke-width: 3px; }
 .ch-cross { stroke: var(--muted); stroke-width: 1; }

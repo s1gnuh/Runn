@@ -31,14 +31,18 @@ window.Nav = (function () {
   function render() {
     var host = document.getElementById('navbar');
     if (!host) return;
-    var cur = current();
+    var cur = current(), at = 0;
+    ITEMS.forEach(function (it, i) { if (it.page === cur) at = i; });
     host.innerHTML = ITEMS.map(function (it) {
       var on = it.page === cur;
       return '<a class="navbar-item' + (on ? ' on' : '') + '" href="' + it.href + '"'
         + (on ? ' aria-current="page"' : '') + '>'
         + '<svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + it.icon + '</svg>'
         + '<span class="nav-label">' + it.label + '</span></a>';
-    }).join('');
+    }).join('')
+      // Thanh chỉ báo: chỉ cần biết thứ tự, vị trí do CSS tính. Nhờ
+      // view-transition-name mà trình duyệt tự trượt nó sang tab mới.
+      + '<i class="nav-ind" style="--n:' + at + ';--c:' + ITEMS.length + '" aria-hidden="true"></i>';
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', render);
