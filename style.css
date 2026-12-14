@@ -728,6 +728,38 @@ a.btn-sm:hover { border-color: var(--fg); }
 .wd.today b { color: var(--fg); }
 .wd span { font-size: 11px; line-height: 14px; min-height: 14px; color: var(--fg); }
 
+/* ===== Thống kê: mục tiêu đạp xe tuần này ===== */
+.bike-goal { gap: 14px; }
+@supports (color: color-mix(in srgb, red, transparent)) {
+  .bike-goal { background-image: radial-gradient(120% 90% at 100% 0%, color-mix(in srgb, var(--quality) 12%, transparent), transparent 62%); }
+}
+.bike-goal .sec-head { margin-bottom: 0; }
+.bike-goal .sec-head .chip { margin-right: auto; align-self: center; }
+.bike-g1 { stop-color: var(--brand-2); }
+.bike-g2 { stop-color: var(--quality); }
+.ring-fill.bike-fill { stroke: url(#bikeGrad); }
+.bike-wd .wd-track i { background: var(--quality); }
+.bg-form { display: flex; flex-direction: column; gap: 12px; padding: 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--bg); }
+.bg-form-l { font-size: 13px; font-weight: 600; }
+.bg-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.bg-chip {
+  display: inline-flex; align-items: baseline; gap: 6px; padding: 7px 13px; cursor: pointer;
+  font: inherit; font-size: 13px; font-weight: 600; color: var(--fg);
+  background: var(--surface); border: 1px solid var(--line); border-radius: 99px; transition: background .15s, border-color .15s;
+}
+.bg-chip small { font-size: 10.5px; font-weight: 600; color: var(--quality); }
+.bg-chip:hover { border-color: var(--quality); }
+.bg-chip[aria-pressed="true"] { background: var(--quality); border-color: var(--quality); color: #fff; }
+.bg-chip[aria-pressed="true"] small { color: inherit; opacity: .85; }
+.bg-in { display: flex; align-items: baseline; gap: 10px; }
+.bg-in input {
+  width: 130px; padding: 6px 12px; text-align: center;
+  font-family: var(--font-display); font-size: 30px; font-weight: 700; color: var(--fg);
+  background: var(--surface); border: 1px solid var(--line); border-radius: 10px;
+}
+.bg-in input:focus { outline: 2px solid var(--quality); outline-offset: 1px; border-color: var(--quality); }
+.bg-in span { font-size: 13px; color: var(--muted); }
+
 /* ===== Thống kê: ô số liệu ===== */
 .tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 @media (min-width: 620px) { .tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
@@ -771,7 +803,11 @@ a.btn-sm:hover { border-color: var(--fg); }
 .hm-legend { display: flex; align-items: center; gap: 4px; font-size: 11.5px; color: var(--muted); }
 .hm-legend .hm-c { width: 12px; }
 .hm-legend span:first-child { margin-right: 2px; }
-.hm-legend span:last-child { margin-left: 2px; }
+.hm-legend .hm-c + span { margin-left: 2px; }
+/* Ngày chỉ đạp xe: không có km chạy nhưng vẫn giữ chuỗi ngày, nên có viền cam riêng. */
+.hm-c.bike { background: var(--quality-bg); box-shadow: inset 0 0 0 1.5px var(--quality); }
+.hm-c.bike.today { box-shadow: inset 0 0 0 1.5px var(--quality), 0 0 0 1.5px var(--fg); }
+.hm-legend span.hm-legend-bike { display: inline-flex; align-items: center; gap: 5px; margin-left: auto; }
 
 /* ===== Biểu đồ cột ===== */
 .ch-box { position: relative; min-width: 0; }
@@ -799,6 +835,20 @@ a.btn-sm:hover { border-color: var(--fg); }
 .lk-bar { width: 10px; height: 10px; border-radius: 3px; background: var(--easy); }
 .lk-bar.now { background: var(--quality); }
 .lk-ref { width: 16px; border-top: 1.5px solid var(--muted); }
+/* Mục Đạp xe: cột màu cam (giống chip "Đạp xe"), tuần này đậm hơn. */
+.bike-cols .ch-bar, .bike-cols .lk-bar { background: var(--quality-bg); background: color-mix(in srgb, var(--quality) 50%, var(--surface)); }
+.bike-cols .ch-col.now .ch-bar, .bike-cols .lk-bar.now { background: var(--quality); }
+/* Có mục tiêu: đạt = cam đậm có dấu ✓, chưa đạt = cam nhạt, tuần này chưa đạt = sọc (đang diễn ra). */
+.bike-cols .ch-col.miss .ch-bar, .bike-cols .lk-bar.miss { background: var(--quality-bg); background: color-mix(in srgb, var(--quality) 30%, var(--surface)); }
+.bike-cols .ch-col.hit .ch-bar, .bike-cols .lk-bar.hit { background: var(--quality); }
+.bike-cols .ch-col.now.miss .ch-bar, .bike-cols .lk-bar.prog {
+  background: var(--quality-bg);
+  background: repeating-linear-gradient(135deg, var(--quality) 0 4px, color-mix(in srgb, var(--quality) 40%, var(--surface)) 4px 8px);
+}
+.ch-col.hit .ch-bar::after { content: "✓"; position: absolute; top: 4px; left: 50%; transform: translateX(-50%); font-size: 11px; font-weight: 800; line-height: 1; color: var(--surface); }
+.ch-goal { border-top: 2px dashed var(--quality); z-index: 3; }
+.ch-goal span { left: 0; right: auto; color: var(--quality); }
+.lk-goal { width: 18px; border-top: 2px dashed var(--quality); }
 .lk-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--easy); opacity: .45; }
 .lk-line { width: 18px; border-top: 2px solid var(--easy); border-radius: 1px; }
 

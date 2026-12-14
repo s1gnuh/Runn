@@ -23,7 +23,7 @@ window.Goals = (function (Core, RunLog) {
 
   function weekSessions(runs, start, end) {
     return runs.filter(function (r) {
-      if (r.kind === 'walk' || !r.date) return false;
+      if (!RunLog.countsKm(r) || !r.date) return false;
       var d = Core.fromIso(r.date);
       return d >= start && d <= end;
     }).length;
@@ -36,6 +36,10 @@ window.Goals = (function (Core, RunLog) {
       var wk = RunLog.thisWeekRange(t0);
       var current = goal.type === 'weekly_km' ? RunLog.kmBetween(runs, wk.start, wk.end) : weekSessions(runs, wk.start, wk.end);
       return clip(current, goal.target);
+    }
+    if (goal.type === 'bike_weekly_km') {
+      var bw = RunLog.thisWeekRange(t0);
+      return clip(RunLog.kmBetween(runs, bw.start, bw.end, RunLog.isBike), goal.target);
     }
     if (goal.type === 'monthly_km') {
       var mStart = new Date(t0.getFullYear(), t0.getMonth(), 1);
@@ -59,7 +63,25 @@ window.Goals = (function (Core, RunLog) {
   }
 
   var TYPE_LABEL = { weekly_km: 'Km mỗi tuần', weekly_sessions: 'Số buổi mỗi tuần',
-                      monthly_km: 'Km mỗi tháng', pr_target: 'Mục tiêu thành tích' };
+                      monthly_km: 'Km mỗi tháng', pr_target: 'Mục tiêu thành tích',
+                      bike_weekly_km: 'Km đạp xe mỗi tuần' };
+
+  /* ---------- mục tiêu đạp xe ---------- */
+  // Chỉ có một mục tiêu km đạp xe mỗi tuần; đặt lại là thay, đặt 0 là bỏ.
+  // Không dính tới chuỗi tuần đạt của chạy bộ (weekRule chỉ đọc mục tiêu chạy).
+  function bikeGoal() {
+    return all().filter(function (g) { return g.type === 'bike_weekly_km' && g.active !== false && g.target > 0; })[0] || null;
+  }
+  function setBikeGoal(target) {
+    var t = Number(target) || 0, list = all().filter(function (g) { return g.type !== 'bike_weekly_km'; });
+    if (t > 0) list.push({ id: Core.uid('g'), type: 'bike_weekly_km', target: t, distanceKm: null, active: true });
+    save(list);
+    return t > 0;
+  }
+  // { n, best, cur: {km, n}, curMet } — số tuần liên tiếp đạt mục tiêu đạp xe.
+  function bikeWeekStreak(runs, target) {
+    return RunLog.computeWeekStreak(runs, function (w) { return w.km >= target - 1e-9; }, RunLog.isBike);
+  }
 
   /* ---------- chuỗi tuần đạt ---------- */
   // Điều kiện "tuần đạt": theo mục tiêu số buổi/tuần nếu có, không thì mục
@@ -90,5 +112,6 @@ window.Goals = (function (Core, RunLog) {
   }
 
   return { all: all, create: create, remove: remove, setActive: setActive, progress: progress, TYPE_LABEL: TYPE_LABEL,
-           weekRule: weekRule, weekStreak: weekStreak, weekProgressText: weekProgressText };
+           weekRule: weekRule, weekStreak: weekStreak, weekProgressText: weekProgressText,
+           bikeGoal: bikeGoal, setBikeGoal: setBikeGoal, bikeWeekStreak: bikeWeekStreak };
 })(window.Core, window.RunLog);

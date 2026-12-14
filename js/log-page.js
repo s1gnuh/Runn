@@ -22,7 +22,40 @@
   function val(f) { var n = field(f); return n ? n.value.trim() : ''; }
   function setVal(f, v) { var n = field(f); if (n) n.value = v == null ? '' : v; }
 
-  function paceFrom(km, sec) { return km > 0 && sec > 0 ? RL.formatTime(sec / km) : ''; }
+  /* ================= ô thứ hai: pace hoặc tốc độ ================= */
+  // Chạy, đi bộ, môn khác nhập pace phút/km; đạp xe nhập tốc độ km/h. Mọi phép
+  // tính dùng giây/km, chỉ lúc đọc/ghi ô mới đổi đơn vị. Bản ghi luôn lưu pace
+  // phút/km nên dữ liệu và file sao lưu không đổi định dạng.
+  var KIND_NOTE = { walk: 'đi bộ', bike: 'đạp xe', other: 'hoạt động khác' };
+  var paceUnit = 'pace';     // đơn vị ô pace của form đơn đang thể hiện: 'pace' | 'kmh'
+  function unitOf(kind) { return kind === 'bike' ? 'kmh' : 'pace'; }
+  function secFrom(text, unit) {
+    if (unit === 'kmh') { var v = Number(String(text || '').replace(',', '.')); return v > 0 ? 3600 / v : 0; }
+    return RL.parseTime(text);
+  }
+  function textFrom(sec, unit) {
+    if (!(sec > 0)) return '';
+    return unit === 'kmh' ? RL.speedText(3600 / sec) : RL.formatTime(sec);
+  }
+  // Ô tốc độ chỉ nhận số km/h hợp lý; trả về pace phút/km để lưu.
+  function paceToStore(text, unit) {
+    if (!text || unit !== 'kmh') return { pace: text, err: '' };
+    var v = Number(String(text).replace(',', '.'));
+    if (!(v >= 2 && v <= 120)) return { pace: '', err: 'Tốc độ nhập theo km/h, từ 2 đến 120, ví dụ 24,5' };
+    return { pace: textFrom(3600 / v, 'pace'), err: '' };
+  }
+  // Đổi loại giữa đạp xe và môn khác thì đổi luôn nhãn và số trong ô thứ hai.
+  function syncPaceUnit() {
+    var unit = unitOf(el('qe-kind').value);
+    if (unit === paceUnit) return;
+    var v = val('pace');
+    if (v) setVal('pace', textFrom(secFrom(v, paceUnit), unit));
+    paceUnit = unit;
+    var kmh = unit === 'kmh';
+    el('qe-pace-l').textContent = kmh ? 'Tốc độ km/h' : 'Pace /km';
+    field('pace').placeholder = kmh ? '0,0' : '–:––';
+    field('pace').setAttribute('inputmode', kmh ? 'decimal' : 'numeric');
+  }
 
   // Có đúng hai trường do người dùng (hoặc AI) điền thì tính trường còn lại.
   // Trường đang là "tự tính" luôn được tính lại khi hai trường kia đổi.
@@ -33,15 +66,15 @@
       auto = {};
     } else if (user.length === 2) {
       var miss = NUM.filter(function (f) { return user.indexOf(f) < 0; })[0];
-      var km = Number(val('km').replace(',', '.')), p = RL.parseTime(val('pace')), t = RL.parseTime(val('time'));
+      var km = Number(val('km').replace(',', '.')), p = secFrom(val('pace'), paceUnit), t = RL.parseTime(val('time'));
       var out = '';
-      if (miss === 'pace') out = paceFrom(km, t);
+      if (miss === 'pace') out = km > 0 && t > 0 ? textFrom(t / km, paceUnit) : '';
       else if (miss === 'time') out = km > 0 && p > 0 ? RL.formatTime(km * p) : '';
       else out = t > 0 && p > 0 ? String(Math.round(t / p * 100) / 100) : '';
       setVal(miss, out);
       if (out) auto[miss] = true; else delete auto[miss];
     }
-    var names = { km: 'khoảng cách', pace: 'pace', time: 'thời gian' };
+    var names = { km: 'khoảng cách', pace: paceUnit === 'kmh' ? 'tốc độ' : 'pace', time: 'thời gian' };
     var hint = NUM.filter(function (f) { return auto[f]; }).map(function (f) { return names[f]; });
     calcHint(hint.length ? 'Đã tự tính ' + hint.join(', ') + ' từ hai số còn lại.' : '');
     NUM.forEach(function (f) { field(f).classList.toggle('is-auto', !!auto[f]); });
@@ -103,6 +136,8 @@
     NUM.forEach(function (f) {
       var v = d[f];
       if (!v) return;
+      if (f === 'pace') v = textFrom(RL.parseTime(v), paceUnit);   // AI luôn trả pace phút/km
+      if (!v) return;
       // đừng đè lên số người dùng đã gõ tay trong lúc chờ
       if (!val(f) || auto[f]) { setVal(f, v); delete auto[f]; }
     });
@@ -132,9 +167,9 @@
       var got = NUM.filter(function (f) { return d[f]; }).length;
       fillFromAi(d);
       if (d.date && !dateTouched && d.date !== val('date')) { setVal('date', d.date); refreshLink(); }
-      if (d.kind && el('qe-kind').value !== d.kind) { el('qe-kind').value = d.kind; refreshLink(); }
+      if (d.kind && el('qe-kind').value !== d.kind) { el('qe-kind').value = d.kind; kindChanged(); }
       var s = Math.round((Date.now() - t0) / 100) / 10;
-      var kindNote = d.kind === 'walk' ? ' Nhận diện: đi bộ.' : d.kind === 'other' ? ' Nhận diện: hoạt động khác.' : '';
+      var kindNote = KIND_NOTE[d.kind] ? ' Nhận diện: ' + KIND_NOTE[d.kind] + '.' : '';
       setAi(got ? 'Đã tự điền trong ' + String(s).replace('.', ',') + ' giây.' + kindNote + ' Kiểm tra lại số liệu trước khi lưu.'
                 : 'Không đọc được số liệu nào trong ảnh. Nhập tay bên dưới.', got ? 'ok' : 'err');
     }).catch(function (e) {
@@ -177,7 +212,7 @@
   function renderShoe(selected) {
     var has = S.list().length > 0, kind = el('qe-kind').value;
     el('qe-shoe-wrap').hidden = !has;
-    el('qe-shoe').disabled = kind === 'other';
+    el('qe-shoe').disabled = !RL.usesShoes(kind);
     if (selected !== undefined) el('qe-shoe').innerHTML = S.optionsHtml(selected, 'Không chọn');
     shoeHint();
   }
@@ -185,7 +220,7 @@
     var n = el('qe-shoe-hint'), id = el('qe-shoe').value;
     if (!S.list().length) { n.innerHTML = 'Muốn theo dõi độ mòn giày? Thêm đôi giày ở tab <a href="stats.html#shoes">Thống kê</a>.'; return; }
     var shoe = id && S.get(id);
-    if (!shoe || el('qe-kind').value === 'other') { n.textContent = ''; return; }
+    if (!shoe || !RL.usesShoes(el('qe-kind').value)) { n.textContent = ''; return; }
     var st = S.stat(shoe, S.usage(runs)[id]);
     n.textContent = shoe.name + ': ' + C.fmtKm(st.total) + '/' + C.fmtKm(st.retire) + ' km'
       + (st.level === 'ok' ? '' : st.level === 'warn' ? ' · sắp đến lúc thay' : ' · đã quá ngưỡng nên thay');
@@ -320,8 +355,11 @@
   function updateSave() {
     var b = el('qe-save');
     b.disabled = aiBusy;
-    b.textContent = aiBusy ? 'Đang đọc ảnh...' : (editing ? 'Cập nhật' : 'Lưu buổi chạy');
+    b.textContent = aiBusy ? 'Đang đọc ảnh...' : editing ? 'Cập nhật'
+      : el('qe-kind').value === 'bike' ? 'Lưu buổi đạp xe' : 'Lưu buổi chạy';
   }
+  // Mọi chỗ đổi loại hoạt động (bấm chọn, AI nhận diện, mở sửa) đi qua đây.
+  function kindChanged() { syncPaceUnit(); refreshLink(); renderShoe(); updateSave(); }
 
   function resetForm(keepDate) {
     var d = keepDate ? val('date') : '';
@@ -330,6 +368,7 @@
     dateTouched = false;
     ['km', 'pace', 'time', 'note'].forEach(function (f) { setVal(f, ''); });
     el('qe-kind').value = 'run';
+    syncPaceUnit();
     renderShoe(S.defaultId());
     setVal('date', d || C.iso(C.today0()));
     el('qe-file').value = '';
@@ -348,8 +387,10 @@
     dateTouched = true;
     setVal('date', r.date);
     el('qe-kind').value = r.kind || 'run';
+    syncPaceUnit();
     renderShoe(r.shoeId || '');
-    setVal('km', r.km); setVal('pace', r.pace); setVal('time', r.time); setVal('note', r.note);
+    setVal('km', r.km); setVal('time', r.time); setVal('note', r.note);
+    setVal('pace', paceUnit === 'kmh' ? RL.speedText(RL.speedOf(r)) : r.pace);
     if (r.url) {
       photo = { url: r.url, blobP: Promise.resolve(r.blob), changed: false, own: false };
       showPhoto();
@@ -379,8 +420,9 @@
 
   function save() {
     if (aiBusy) return;
-    var km = val('km').replace(',', '.'), pace = val('pace'), time = val('time');
-    var err = validate(km, pace, time);
+    var km = val('km').replace(',', '.'), time = val('time');
+    var ps = paceToStore(val('pace'), paceUnit), pace = ps.pace;
+    var err = ps.err || validate(km, pace, time);
     if (err) { C.toast('Chưa lưu được', err); return; }
     if (!val('date')) { C.toast('Chưa lưu được', 'Chọn ngày chạy'); return; }
 
@@ -396,7 +438,7 @@
       r.kind = el('qe-kind').value;
       r.km = km; r.pace = pace; r.time = time;
       r.note = val('note');
-      r.shoeId = r.kind === 'other' ? '' : el('qe-shoe').value;
+      r.shoeId = RL.usesShoes(r.kind) ? el('qe-shoe').value : '';
       r.cat = (km || pace || time) ? 'strava' : 'photo';
       if (!photo) {
         if (r.url && editing) { try { URL.revokeObjectURL(r.url); } catch (e) {} }
@@ -414,7 +456,7 @@
         if (t) { B.setDone(t.b, t.x.id, true); celebrate(t, btn); }
         var base = (r.km ? r.km + ' km' : '') + (r.km && r.time ? ' · ' : '') + (r.time || '');
         var warn = wasNew ? shoeAlert(r) : '';
-        C.toast(wasNew ? 'Đã lưu buổi chạy' : 'Đã cập nhật', warn || base);
+        C.toast(wasNew ? (r.kind === 'bike' ? 'Đã lưu buổi đạp xe' : 'Đã lưu buổi chạy') : 'Đã cập nhật', warn || base);
         resetForm(true);
         renderRecent();
         showStorage();
@@ -482,8 +524,12 @@
     var cmp = filt.sort === 'old' ? function (a, b) { return -newest(a, b); }
       : filt.sort === 'long' ? function (a, b) { return (Number(b.km) || 0) - (Number(a.km) || 0) || newest(a, b); }
       : filt.sort === 'fast' ? function (a, b) {
-          var pa = paceSec(a), pb = paceSec(b);   // buổi không có pace xếp cuối
-          return (pa > 0 ? 0 : 1) - (pb > 0 ? 0 : 1) || (pa - pb) || newest(a, b);
+          // Buổi không có pace xếp cuối. Đạp xe xếp sau các môn chân, vì xe
+          // nhanh hơn chạy nhiều lần nên trộn chung thì luôn đứng đầu.
+          var pa = paceSec(a), pb = paceSec(b);
+          return (pa > 0 ? 0 : 1) - (pb > 0 ? 0 : 1)
+            || (a.kind === 'bike' ? 1 : 0) - (b.kind === 'bike' ? 1 : 0)
+            || (pa - pb) || newest(a, b);
         }
       : newest;
     return list.sort(cmp);
@@ -531,14 +577,15 @@
   /* ================= danh sách ================= */
 
   var SHORT = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'];
-  var KIND_CHIP = { run: 't-easy', walk: 't-long', other: 't-rest' };
+  var KIND_CHIP = { run: 't-easy', walk: 't-long', bike: 't-quality', other: 't-rest' };
 
   function cardHtml(l) {
     var d = l.date ? C.fromIso(l.date) : null, kind = l.kind || 'run';
-    var stats = [];
+    var stats = [], sp = kind === 'bike' ? RL.speedOf(l) : 0;
     if (l.km) stats.push('<span><b class="num">' + C.esc(C.fmtNum(l.km, 2)) + '</b> km</span>');
     if (l.time) stats.push('<span><b class="num">' + C.esc(l.time) + '</b></span>');
-    if (l.pace) stats.push('<span><b class="num">' + C.esc(l.pace) + '</b>/km</span>');
+    if (sp > 0) stats.push('<span><b class="num">' + C.esc(RL.speedText(sp)) + '</b> km/h</span>');
+    else if (l.pace && kind !== 'bike') stats.push('<span><b class="num">' + C.esc(l.pace) + '</b>/km</span>');
     var shoe = l.shoeId && S.get(l.shoeId);
     return '<article class="rc rc-log' + (editing && editing.id === l.id ? ' editing' : '') + '" data-id="' + l.id + '">'
       + '<div class="rc-date" aria-hidden="true"><b class="num">' + (d ? d.getDate() : '?') + '</b><span>' + (d ? SHORT[(d.getDay() + 6) % 7] : '') + '</span></div>'
@@ -562,6 +609,13 @@
   // buổi và tổng km chạy của tuần trong danh sách đang hiển thị (đã lọc), kể cả
   // buổi chưa hiện vì phân trang. Sắp theo km/pace thì là một danh sách phẳng.
   function weekKey(r) { return r.date ? C.iso(RL.thisWeekRange(C.fromIso(r.date)).start) : ''; }
+  // "4 buổi · 25 km · đạp xe 40 km": km chạy và km đạp xe tách riêng.
+  function weekSum(sm) {
+    var parts = [sm.n + ' buổi'];
+    if (sm.km || !sm.bike) parts.push(C.fmtKm(sm.km) + ' km');
+    if (sm.bike) parts.push('đạp xe ' + C.fmtKm(sm.bike) + ' km');
+    return parts.join(' · ');
+  }
   function renderRecent() {
     var all = filtered(), active = filtering(), byWeek = filt.sort === 'new' || filt.sort === 'old';
     var groups = [], cur = null, sums = {}, thisWk = C.iso(RL.thisWeekRange(C.today0()).start);
@@ -571,9 +625,10 @@
     el('lf-empty').hidden = !(active && !all.length);
     if (byWeek) {
       all.forEach(function (r) {
-        var k = weekKey(r), s = sums[k] || (sums[k] = { n: 0, km: 0 });
+        var k = weekKey(r), s = sums[k] || (sums[k] = { n: 0, km: 0, bike: 0 });
         s.n++;
-        if (r.kind !== 'walk') s.km += Number(r.km) || 0;
+        if (r.kind === 'bike') s.bike += Number(r.km) || 0;
+        else if (RL.countsKm(r)) s.km += Number(r.km) || 0;
       });
     }
     all.slice(0, shown).forEach(function (r) {
@@ -586,7 +641,7 @@
       var s = g.key ? C.fromIso(g.key) : null, sm = sums[g.key];
       var title = !s ? 'Không rõ ngày' : g.key === thisWk ? 'Tuần này' : C.fmt(s) + ' – ' + C.fmt(C.addDays(s, 6));
       return '<section class="rc-week"><div class="rc-week-h"><strong>' + title + '</strong>'
-        + (s ? '<span class="num">' + sm.n + ' buổi · ' + C.fmtKm(sm.km) + ' km</span>' : '') + '</div>'
+        + (s ? '<span class="num">' + weekSum(sm) + '</span>' : '') + '</div>'
         + g.list.map(cardHtml).join('') + '</section>';
     }).join('');
     el('qe-more').hidden = all.length <= shown;
@@ -664,13 +719,25 @@
 
   // Có đúng hai trong ba số thì tính số còn lại (cùng công thức như form đơn).
   function deriveRow(id) {
+    var row = findRow(id), unit = row ? row.unit : 'pace';
     var km = rowVal(id, 'km').replace(',', '.'), pace = rowVal(id, 'pace'), time = rowVal(id, 'time');
     var have = (km ? 1 : 0) + (pace ? 1 : 0) + (time ? 1 : 0);
     if (have !== 2) return;
-    var k = Number(km), p = RL.parseTime(pace), t = RL.parseTime(time);
+    var k = Number(km), p = secFrom(pace, unit), t = RL.parseTime(time);
     if (!km) { if (t > 0 && p > 0) rowSet(id, 'km', String(Math.round(t / p * 100) / 100)); }
-    else if (!pace) { if (k > 0 && t > 0) rowSet(id, 'pace', RL.formatTime(t / k)); }
+    else if (!pace) { if (k > 0 && t > 0) rowSet(id, 'pace', textFrom(t / k, unit)); }
     else if (k > 0 && p > 0) rowSet(id, 'time', RL.formatTime(k * p));
+  }
+  // Dòng đổi sang / khỏi đạp xe thì đổi nhãn và số của ô pace, như form đơn.
+  function syncRowUnit(row) {
+    var unit = unitOf(rowVal(row.id, 'kind'));
+    if (unit === row.unit) return;
+    var v = rowVal(row.id, 'pace');
+    if (v) rowSet(row.id, 'pace', textFrom(secFrom(v, row.unit), unit));
+    row.unit = unit;
+    var n = rowEl(row.id), l = n && n.querySelector('[data-pl]'), inp = rowIn(row.id, 'pace');
+    if (l) l.textContent = unit === 'kmh' ? 'Km/h' : 'Pace';
+    if (inp) inp.setAttribute('inputmode', unit === 'kmh' ? 'decimal' : 'numeric');
   }
 
   function dupOf(id) {
@@ -686,9 +753,9 @@
       + '<div class="qb-st busy" data-st>Chờ đọc...</div>'
       + '<div class="qb-fields">'
       + '<label class="fld"><span>Ngày</span><input type="date" data-f="date" value="' + row.date + '"></label>'
-      + '<label class="fld"><span>Loại</span><select data-f="kind"><option value="run">Chạy</option><option value="walk">Đi bộ</option><option value="other">Khác</option></select></label>'
+      + '<label class="fld"><span>Loại</span><select data-f="kind"><option value="run">Chạy</option><option value="walk">Đi bộ</option><option value="bike">Đạp xe</option><option value="other">Khác</option></select></label>'
       + '<label class="fld"><span>Km</span><input type="text" inputmode="decimal" data-f="km" autocomplete="off"></label>'
-      + '<label class="fld"><span>Pace</span><input type="text" inputmode="numeric" data-f="pace" autocomplete="off"></label>'
+      + '<label class="fld"><span data-pl>Pace</span><input type="text" inputmode="numeric" data-f="pace" autocomplete="off"></label>'
       + '<label class="fld"><span>Thời gian</span><input type="text" inputmode="numeric" data-f="time" autocomplete="off"></label>'
       + '</div></div>'
       + '<div class="qb-side">'
@@ -725,14 +792,15 @@
     return a.data.then(function (d) {
       if (!findRow(row.id)) return;
       var got = NUM.filter(function (f) { return d[f]; }).length;
-      NUM.forEach(function (f) { if (d[f]) rowSet(row.id, f, d[f]); });
+      // AI trả pace phút/km: ghi vào lúc ô còn là pace, rồi đổi loại thì ô tự quy ra km/h.
+      NUM.forEach(function (f) { if (d[f]) rowSet(row.id, f, f === 'pace' ? textFrom(RL.parseTime(d[f]), row.unit) : d[f]); });
       if (d.date) rowSet(row.id, 'date', d.date);
-      if (d.kind) rowSet(row.id, 'kind', d.kind);
+      if (d.kind) { rowSet(row.id, 'kind', d.kind); syncRowUnit(row); }
       deriveRow(row.id);
       row.state = 'ok';
       var dup = dupOf(row.id);
       if (dup && rowIn(row.id, 'use')) rowIn(row.id, 'use').checked = false;
-      var kindNote = d.kind === 'walk' ? ' · đi bộ' : d.kind === 'other' ? ' · hoạt động khác' : '';
+      var kindNote = KIND_NOTE[d.kind] ? ' · ' + KIND_NOTE[d.kind] : '';
       rowStatus(row, dup ? 'Có vẻ trùng với buổi đã lưu (cùng ngày, cùng km), đã bỏ tick'
                    : got ? (d.date ? 'Đã đọc xong' : 'Đã đọc, ngày lấy theo thời điểm chụp ảnh') + kindNote : 'Không đọc được số liệu, nhập tay',
                 got ? (dup ? 'err' : 'ok') : 'err');
@@ -760,7 +828,7 @@
     }
     files.forEach(function (f) {
       var row = { id: C.uid('b'), file: f, url: URL.createObjectURL(f), date: isoOf(f.lastModified),
-                  state: 'wait', blobP: null };
+                  state: 'wait', blobP: null, unit: 'pace' };
       rows.push(row);
       el('qb-list').insertAdjacentHTML('beforeend', rowHtml(row));
       queue.push(row);
@@ -796,13 +864,13 @@
     todo.reduce(function (p, row) {
       return p.then(function () {
         var date = rowVal(row.id, 'date'), km = rowVal(row.id, 'km').replace(',', '.');
-        var pace = rowVal(row.id, 'pace'), time = rowVal(row.id, 'time');
-        var err = !date ? 'Thiếu ngày' : validate(km, pace, time, true);
+        var ps = paceToStore(rowVal(row.id, 'pace'), row.unit), pace = ps.pace, time = rowVal(row.id, 'time');
+        var err = !date ? 'Thiếu ngày' : ps.err || validate(km, pace, time, true);
         if (err) { failed++; rowStatus(row, err, 'err'); return null; }
         return row.blobP.then(function (blob) {
           var r = RL.newRun({ blob: blob });
           r.date = date; r.kind = rowVal(row.id, 'kind') || 'run'; r.km = km; r.pace = pace; r.time = time;
-          r.shoeId = r.kind === 'other' ? '' : el('qb-shoe').value;
+          r.shoeId = RL.usesShoes(r.kind) ? el('qb-shoe').value : '';
           r.cat = (km || pace || time) ? 'strava' : 'photo';
           // đi bộ / môn khác không được tính là buổi trong giáo án chạy
           var t = link && r.cat === 'strava' && r.kind === 'run' ? candidateFor(date) : null;
@@ -854,7 +922,8 @@
     on('qb-list', 'change', function (e) {
       var art = e.target.closest ? e.target.closest('[data-row]') : null;
       if (!art) return;
-      var f = e.target.getAttribute('data-f');
+      var f = e.target.getAttribute('data-f'), row = findRow(art.getAttribute('data-row'));
+      if (f === 'kind' && row) syncRowUnit(row);
       if (f === 'km' || f === 'pace' || f === 'time') deriveRow(art.getAttribute('data-row'));
       bulkRefresh();
     });
@@ -878,12 +947,12 @@
       field(f).addEventListener('input', function () { delete auto[f]; recalc(); });
     });
     on('qe-date', 'change', function () { dateTouched = true; refreshLink(); });
-    on('qe-kind', 'change', function () { refreshLink(); renderShoe(); });
+    on('qe-kind', 'change', kindChanged);
     on('qe-kind-seg', 'click', function (e) {
       var b = e.target.closest ? e.target.closest('[data-kind]') : null;
       if (!b) return;
       el('qe-kind').value = b.getAttribute('data-kind');
-      refreshLink(); renderShoe();
+      kindChanged();
     });
     on('qe-days', 'click', function (e) {
       var b = e.target.closest ? e.target.closest('[data-ago]') : null;

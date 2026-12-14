@@ -13,7 +13,9 @@
   /* ================= tiện ích ================= */
   function wdName(d) { return C.WD[(d.getDay() + 6) % 7]; }
   function fullDate(d) { return C.fmt(d) + '/' + d.getFullYear(); }
-  function isRun(r) { return r.kind !== 'walk' && !!r.date && Number(r.km) > 0; }
+  // Buổi tính vào km chạy (không gồm đi bộ, đạp xe); đạp xe có mục riêng.
+  function isRun(r) { return RL.countsKm(r) && !!r.date && Number(r.km) > 0; }
+  function isBike(r) { return r.kind === 'bike' && !!r.date && Number(r.km) > 0; }
   function between(r, a, b) { var d = C.fromIso(r.date); return d >= a && d <= b; }
   function countIn(a, b) { return runs.filter(function (r) { return isRun(r) && between(r, a, b); }).length; }
   function dayKm() {
@@ -149,19 +151,29 @@
   }
   function level(km) { return !km ? 0 : km < 5 ? 1 : km < 10 ? 2 : km < 15 ? 3 : 4; }
   function renderHeatmap() {
-    var box = el('hm-box'), t0 = C.today0(), weeks = heatWeeks(), days = dayKm();
+    var box = el('hm-box'), t0 = C.today0(), weeks = heatWeeks(), days = dayKm(), bike = {};
+    runs.forEach(function (r) { if (isBike(r)) bike[r.date] = (bike[r.date] || 0) + Number(r.km); });
     hmWeeks = weeks;
+    // Màu ô theo km chạy. Ngày chỉ đạp xe có viền riêng, vì nó vẫn giữ chuỗi ngày.
     box.innerHTML = CH.heatmap({
       days: days, weeks: weeks, today: t0, level: level,
-      tip: function (d, km) { return [wdName(d) + ', ' + fullDate(d), km ? C.fmtKm(km) + ' km|đã chạy' : '|nghỉ']; }
+      cls: function (d, km) { return !km && bike[C.iso(d)] ? 'bike' : ''; },
+      tip: function (d, km) {
+        var b = bike[C.iso(d)], rows = [];
+        if (km) rows.push(C.fmtKm(km) + ' km|đã chạy');
+        if (b) rows.push(C.fmtKm(b) + ' km|đạp xe');
+        return [wdName(d) + ', ' + fullDate(d), rows.length ? rows.join('~') : '|nghỉ'];
+      }
     });
     var start = C.addDays(t0, -((t0.getDay() + 6) % 7) - 7 * (weeks - 1));
-    var keys = Object.keys(days).filter(function (k) { var d = C.fromIso(k); return d >= start && d <= t0; });
+    function inRange(k) { var d = C.fromIso(k); return d >= start && d <= t0; }
+    var keys = Object.keys(days).filter(inRange);
+    var active = Object.keys(RL.activeDays(runs)).filter(inRange);
     var km = keys.reduce(function (a, k) { return a + days[k]; }, 0);
     el('hm-range').textContent = weeks + ' tuần gần nhất';
     el('hm-figs').innerHTML = fig(keys.length, 'ngày có chạy') + fig(C.fmtKm(km) + '<small>km</small>', 'tổng quãng đường')
       + fig(RL.computeStreak(runs) + '<small>ngày</small>', 'chuỗi ngày hiện tại')
-      + fig(longestStreak(keys) + '<small>ngày</small>', 'chuỗi ngày dài nhất');
+      + fig(longestStreak(active) + '<small>ngày</small>', 'chuỗi ngày dài nhất');
     var grid = box.querySelector('.hm-grid');
     grid.setAttribute('role', 'img');
     grid.setAttribute('aria-label', keys.length + ' ngày có chạy trong ' + weeks + ' tuần gần nhất, tổng ' + C.fmtKm(km) + ' km');
@@ -503,6 +515,188 @@
     }).then(function () { asking = false; el('ai-send').disabled = false; renderChat(); });
   }
 
+  /* ================= đạp xe ================= */
+  // Km đạp xe tính riêng, không cộng vào km chạy. Tốc độ trung bình = tổng km ÷
+  // tổng thời gian của các buổi có ghi thời gian (buổi thiếu thời gian không kéo lệch).
+  var BIKE_WEEKS = 12;
+  function bikeTotals(list) {
+    var t = { km: 0, n: list.length, sec: 0, timedKm: 0, longest: null, fastest: null };
+    list.forEach(function (r) {
+      var k = Number(r.km), s = RL.parseTime(r.time);
+      t.km += k;
+      if (s > 0) { t.sec += s; t.timedKm += k; }
+      if (!t.longest || k > Number(t.longest.km)) t.longest = r;
+      // buổi nhanh nhất chỉ xét từ 5 km để một đoạn ngắn không đứng đầu
+      if (k >= 5 && s > 0 && (!t.fastest || RL.speedOf(r) > RL.speedOf(t.fastest))) t.fastest = r;
+    });
+    t.speed = t.sec ? t.timedKm / t.sec * 3600 : 0;
+    return t;
+  }
+  /* ---------- mục tiêu đạp xe tuần này ---------- */
+  function bikeKmIn(a, b) { return RL.kmBetween(runs, a, b, RL.isBike); }
+  // Gợi ý mục tiêu: trung bình các tuần có đạp xe trong 4 tuần trước, làm tròn 5 km.
+  function bikeSuggest() {
+    var wk = RL.thisWeekRange(C.today0()), list = [];
+    for (var i = 1; i <= 4; i++) {
+      var s = C.addDays(wk.start, -7 * i), k = bikeKmIn(s, C.addDays(s, 6));
+      if (k > 0) list.push(k);
+    }
+    if (!list.length) return 0;
+    var avg = list.reduce(function (a, k) { return a + k; }, 0) / list.length;
+    return Math.max(5, Math.round(avg / 5) * 5);
+  }
+  function ringStat(cls, v, label) {
+    return '<div class="ring-stat' + (cls ? ' ' + cls : '') + '"><b>' + C.esc(String(v)) + '</b><span>' + C.esc(label) + '</span></div>';
+  }
+  function renderBikeGoal() {
+    var t0 = C.today0(), wk = RL.thisWeekRange(t0), goal = G.bikeGoal(), target = goal ? goal.target : 0;
+    var km = bikeKmIn(wk.start, wk.end), lastKm = bikeKmIn(C.addDays(wk.start, -7), C.addDays(wk.end, -7));
+    var n = runs.filter(function (r) { return isBike(r) && between(r, wk.start, wk.end); }).length;
+    var pctRaw = target > 0 ? Math.round(km / target * 100) : 0, pct = Math.min(100, pctRaw);
+    var met = target > 0 && km >= target - 1e-9;
+    el('bg-range').textContent = C.fmt(wk.start) + ' – ' + C.fmt(wk.end);
+    el('bg-chip').hidden = !met;
+
+    var R = 52, CIRC = 2 * Math.PI * R;
+    el('bg-ring').innerHTML =
+      '<svg class="ring" viewBox="0 0 120 120" role="img" aria-label="Đã đạp ' + C.fmtKm(km) + ' km tuần này'
+      + (target ? ', đạt ' + pctRaw + '% mục tiêu ' + C.fmtNum(target) + ' km' : '') + '">'
+      + '<defs><linearGradient id="bikeGrad" x1="0" y1="0" x2="1" y2="1">'
+      + '<stop class="bike-g1" offset="0%"/><stop class="bike-g2" offset="100%"/></linearGradient></defs>'
+      + '<circle class="ring-track" cx="60" cy="60" r="' + R + '"/>'
+      + '<circle class="ring-fill bike-fill" cx="60" cy="60" r="' + R + '" stroke-dasharray="' + CIRC.toFixed(1) + '"'
+      + ' stroke-dashoffset="' + (CIRC * (1 - pct / 100)).toFixed(1) + '"/>'
+      + '</svg>'
+      + '<div class="ring-center"><div class="ring-v">' + C.fmtKm(km) + '</div>'
+      + '<div class="ring-l">' + (target ? '/ ' + C.fmtNum(target) + ' km' : 'km') + '</div></div>';
+
+    // Số ngày còn lại tính cả hôm nay: Thứ 2 còn 7, Chủ nhật còn 1.
+    var daysLeft = 7 - Math.round((t0 - wk.start) / 864e5), left = Math.max(0, target - km), side = [];
+    if (target) {
+      var ws = G.bikeWeekStreak(runs, target);
+      side.push(ringStat('lead', pctRaw + '%', 'của mục tiêu ' + C.fmtNum(target) + ' km/tuần'));
+      side.push(met
+        ? ringStat('', km - target >= 0.05 ? '+' + C.fmtKm(km - target) : '✓', km - target >= 0.05 ? 'km vượt mục tiêu' : 'vừa đủ mục tiêu')
+        : ringStat('', C.fmtKm(left), 'km còn thiếu, khoảng ' + C.fmtKm(left / daysLeft) + ' km/ngày trong ' + daysLeft + ' ngày còn lại'));
+      side.push(ringStat('', ws.n, 'tuần liên tiếp đạt · dài nhất ' + ws.best));
+    } else {
+      side.push(ringStat('lead', '—', 'chưa đặt mục tiêu km mỗi tuần'));
+      side.push(ringStat('', n, 'buổi đạp xe tuần này'));
+      side.push(ringStat('', C.fmtKm(lastKm), 'km tuần trước'));
+    }
+    el('bg-side').innerHTML = side.join('');
+
+    // Km từng ngày trong tuần, cùng kiểu với vòng "Tuần này" của chạy bộ.
+    var day = {}, vals = [], max = 0, i;
+    runs.forEach(function (r) { if (isBike(r) && between(r, wk.start, wk.end)) day[r.date] = (day[r.date] || 0) + Number(r.km); });
+    for (i = 0; i < 7; i++) { vals[i] = day[C.iso(C.addDays(wk.start, i))] || 0; if (vals[i] > max) max = vals[i]; }
+    var box = el('bg-days');
+    box.innerHTML = vals.map(function (v, i) {
+      var d = C.addDays(wk.start, i), fut = d > t0, today = d.getTime() === t0.getTime();
+      return '<div class="wd' + (v ? ' on' : '') + (fut ? ' fut' : '') + (today ? ' today' : '') + '" tabindex="0"'
+        + CH.tipAttrs(wdName(d) + ', ' + C.fmt(d), v ? C.fmtKm(v) + ' km|đạp xe' : fut ? '|chưa tới' : '|nghỉ') + '>'
+        + '<div class="wd-track"><i style="height:' + (v ? Math.max(8, v / max * 100) : 0).toFixed(1) + '%"></i></div>'
+        + '<b>' + SHORT[i] + '</b><span class="num">' + (v ? C.fmtKm(v) : fut ? '' : '·') + '</span></div>';
+    }).join('');
+    CH.bindTips(box);
+
+    el('bg-edit').textContent = target ? 'Sửa mục tiêu' : 'Đặt mục tiêu';
+    el('bg-actions').hidden = !el('bg-form').hidden;
+  }
+
+  function bgChips() {
+    var cur = Number(el('bg-target').value.replace(',', '.')) || 0, sug = bikeSuggest(), list = [30, 50, 80, 100, 150];
+    if (sug && list.indexOf(sug) < 0) list.push(sug);
+    list.sort(function (a, b) { return a - b; });
+    el('bg-chips').innerHTML = list.map(function (v) {
+      return '<button type="button" class="bg-chip" data-bg="' + v + '" aria-pressed="' + (v === cur ? 'true' : 'false') + '">'
+        + C.fmtNum(v) + ' km' + (v === sug ? '<small>TB 4 tuần</small>' : '') + '</button>';
+    }).join('');
+  }
+  function openBikeGoal() {
+    var g = G.bikeGoal();
+    el('bg-target').value = g ? C.fmtNum(g.target) : (bikeSuggest() ? String(bikeSuggest()) : '');
+    el('bg-clear').hidden = !g;
+    el('bg-form').hidden = false;
+    el('bg-actions').hidden = true;
+    bgChips();
+    el('bg-target').focus();
+  }
+  function closeBikeGoal() { el('bg-form').hidden = true; el('bg-actions').hidden = false; }
+  function afterGoalChange() { renderGoals(); renderWeek(); renderTiles(); renderBikeGoal(); renderBike(); }
+  function saveBikeGoal(e) {
+    e.preventDefault();
+    var v = Number(el('bg-target').value.replace(',', '.'));
+    if (!(v > 0 && v <= 2000)) { C.toast('Chưa lưu được', 'Nhập số km mỗi tuần, ví dụ 60'); return; }
+    G.setBikeGoal(v);
+    closeBikeGoal();
+    afterGoalChange();
+    C.toast('Đã đặt mục tiêu', C.fmtNum(v) + ' km đạp xe mỗi tuần');
+  }
+
+  function renderBike() {
+    var all = runs.filter(isBike), chart = el('bike-chart');
+    var goal = G.bikeGoal(), target = goal ? goal.target : 0;
+    if (!all.length) {
+      el('bike-sum').textContent = '';
+      el('bike-figs').innerHTML = '';
+      chart.innerHTML = '<div class="ch-empty">Chưa có buổi đạp xe nào. Ghi ở tab Nhập nhanh, chọn loại <b>Đạp xe</b>.</div>';
+      el('bike-legend').innerHTML = '';
+      el('bike-table').innerHTML = '';
+      return;
+    }
+    var t = bikeTotals(all), first = all.reduce(function (a, r) { return !a || r.date < a ? r.date : a; }, '');
+    el('bike-sum').textContent = 'Tổng ' + t.n + ' buổi từ ' + fullDate(C.fromIso(first)) + '.'
+      + (t.speed ? ' Tốc độ trung bình ' + RL.speedText(t.speed) + ' km/h.' : ' Ghi thêm thời gian để có tốc độ trung bình.');
+    el('bike-figs').innerHTML = fig(C.fmtKm(t.km) + '<small>km</small>', 'tổng quãng đường')
+      + fig(t.speed ? RL.speedText(t.speed) + '<small>km/h</small>' : '—', 'tốc độ trung bình')
+      + fig(C.fmtKm(t.longest.km) + '<small>km</small>', 'xa nhất, ' + C.fmt(C.fromIso(t.longest.date)))
+      + fig(t.sec ? C.esc(C.fmtDuration(t.sec)) : '—', 'tổng thời gian');
+
+    // Km mỗi tuần trong 12 tuần, cùng kiểu biểu đồ với mục Khối lượng.
+    var wk = RL.thisWeekRange(C.today0()), items = [], rows = [];
+    for (var i = BIKE_WEEKS - 1; i >= 0; i--) {
+      var s = C.addDays(wk.start, -7 * i), e = C.addDays(s, 6), now = i === 0;
+      var inWk = all.filter(function (r) { return between(r, s, e); }), wt = bikeTotals(inWk);
+      var head = 'Tuần ' + C.fmt(s) + ' – ' + C.fmt(e) + (now ? ' (tuần này)' : '');
+      var hit = target > 0 && wt.km >= target - 1e-9;
+      items.push({ label: now ? 'Nay' : C.fmt(s), value: wt.km, now: now, head: head,
+                   cls: target ? (hit ? 'hit' : 'miss') : '', hit: hit,
+                   rows: C.fmtKm(wt.km) + ' km|quãng đường~' + wt.n + '|buổi đạp xe'
+                     + (target ? '~' + Math.round(wt.km / target * 100) + '%|' + (hit ? 'đạt mục tiêu' : 'của mục tiêu') : '')
+                     + (wt.speed ? '~' + RL.speedText(wt.speed) + ' km/h|tốc độ trung bình' : ''),
+                   aria: head + ': ' + C.fmtKm(wt.km) + ' km, ' + wt.n + ' buổi' + (target ? (hit ? ', đạt mục tiêu' : ', chưa đạt mục tiêu') : '') });
+    }
+    // Các tuần đã xong, kể từ tuần đầu tiên có đạp xe (giống mục Khối lượng).
+    var past = items.slice(0, -1), firstIdx = -1;
+    past.forEach(function (it, i) { if (firstIdx < 0 && it.value > 0) firstIdx = i; });
+    var used = firstIdx < 0 ? [] : past.slice(firstIdx);
+    var avg = used.length ? used.reduce(function (a, it) { return a + it.value; }, 0) / used.length : 0;
+    var hits = used.filter(function (it) { return it.hit; }).length;
+    // Có mục tiêu thì vạch mục tiêu thay cho đường trung bình, đỡ rối mắt.
+    chart.innerHTML = CH.columns({ items: items, avg: target ? 0 : avg, goal: target,
+                                   goalLabel: 'Mục tiêu ' + C.fmtNum(target), fmt: function (v) { return C.fmtNum(v, 1); } });
+    CH.bindTips(chart);
+    el('bike-legend').innerHTML = target
+      ? '<span><i class="lk-bar hit"></i>Đạt mục tiêu</span>'
+        + '<span><i class="lk-bar miss"></i>Chưa đạt</span>'
+        + '<span><i class="lk-bar prog"></i>Tuần này, đang đạp</span>'
+        + '<span><i class="lk-goal"></i>Mục tiêu ' + C.fmtNum(target) + ' km</span>'
+      : '<span><i class="lk-bar"></i>Km đạp xe mỗi tuần</span>'
+        + '<span><i class="lk-bar now"></i>Tuần này</span>'
+        + (avg ? '<span><i class="lk-ref"></i>Trung bình ' + used.length + ' tuần trước</span>' : '');
+    if (target && used.length) el('bike-sum').textContent += ' Đạt mục tiêu ' + hits + '/' + used.length + ' tuần đã qua.';
+
+    all.slice().sort(function (a, b) { return b.date.localeCompare(a.date) || (b.added || 0) - (a.added || 0); })
+      .slice(0, 15).forEach(function (r) {
+        var sp = RL.speedOf(r);
+        rows.push([fullDate(C.fromIso(r.date)), C.fmtNum(r.km, 2), r.time || '—', sp ? RL.speedText(sp) : '—']);
+      });
+    el('bike-table').innerHTML = CH.table(['Ngày', 'Km', 'Thời gian', 'Km/h'], rows);
+    if (t.fastest) el('bike-sum').textContent += ' Nhanh nhất ' + RL.speedText(RL.speedOf(t.fastest)) + ' km/h ngày '
+      + fullDate(C.fromIso(t.fastest.date)) + ' (' + C.fmtKm(t.fastest.km) + ' km).';
+  }
+
   /* ================= phân bố cự ly ================= */
   var BANDS = [
     { label: 'Dưới 5 km', hi: 5 }, { label: '5–10 km', hi: 10 }, { label: '10–15 km', hi: 15 },
@@ -673,10 +867,15 @@
       var p = G.progress(g, runs);
       return { loai: G.TYPE_LABEL[g.type], muc_tieu: g.target, cu_ly_km: g.distanceKm, tien_do_phan_tram: p.pct };
     });
+    // Đạp xe là bài bổ trợ, tính riêng; km không cộng vào km chạy ở trên.
+    var from28 = C.addDays(t0, -27);
+    var bk = bikeTotals(runs.filter(function (r) { return isBike(r) && between(r, from28, t0); }));
     return {
       hom_nay: C.iso(t0),
       km_8_tuan_gan_day: RL.weeklyKmSeries(runs, 8).map(function (w) { return Math.round(w.km * 10) / 10; }),
-      chuoi_ngay_chay: RL.computeStreak(runs),
+      chuoi_ngay_van_dong_tinh_ca_dap_xe: RL.computeStreak(runs),
+      dap_xe_28_ngay: bk.n ? { so_buoi: bk.n, km: Math.round(bk.km * 10) / 10,
+                               toc_do_tb_kmh: bk.speed ? Math.round(bk.speed * 10) / 10 : null } : null,
       chuoi_tuan_dat: (function () { var ws = G.weekStreak(runs); return { so_tuan: ws.n, dieu_kien: ws.rule.label, tuan_nay_da_dat: ws.curMet }; })(),
       tai_tap_luyen: loadData && loadData.now.ratio != null ? {
         tai_7_ngay_km_quy_doi: Math.round(loadData.now.acute * 10) / 10,
@@ -840,6 +1039,7 @@
     load: '<path d="M4 18a8 8 0 1 1 16 0"/><path d="m12 18 4.5-5.5"/><path d="M12 18h.01"/>',
     pace: '<path d="m3 17 5-5 4 3 8-8"/><path d="M15 7h5v5"/>',
     fit: '<path d="M3 12h4l2-5 3 10 2-5h7"/>',
+    bike: '<circle cx="6" cy="16" r="3.5"/><circle cx="18" cy="16" r="3.5"/><path d="M6 16 9.5 9h6L18 16M9.5 9 12 16h-6M14 6h2.5l-1 3"/>',
     records: '<path d="M8 4h8v5a4 4 0 0 1-8 0V4Z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8 20h8"/>',
     goals: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><path d="M12 12h.01"/>',
     shoes: '<path d="M3 17v-5l4-1 2-4 3 1-1 3 4 2 5 1.2a2 2 0 0 1 2 2V17H3Z"/><path d="M3 20h18"/>',
@@ -858,6 +1058,7 @@
     { id: 's-load', g: 1, icon: 'load', label: 'Tải tập luyện', desc: 'Tải 7 ngày so với mức quen thuộc' },
     { id: 's-pace', g: 1, icon: 'pace', label: 'Xu hướng pace', desc: 'Pace 120 ngày gần nhất' },
     { id: 's-fit', g: 1, icon: 'fit', label: 'Thể lực', desc: 'Dự đoán 10K qua 26 tuần' },
+    { id: 's-bike', g: 1, icon: 'bike', label: 'Đạp xe', desc: 'Km, tốc độ, tính riêng với chạy' },
     { id: 's-records', g: 2, icon: 'records', label: 'Thành tích', desc: 'PR, dự đoán, phân bố cự ly' },
     { id: 's-goals', g: 2, icon: 'goals', label: 'Mục tiêu', desc: 'Km, số buổi, thời gian mục tiêu' },
     { id: 'shoes', g: 3, icon: 'shoes', label: 'Giày chạy', desc: 'Độ mòn của từng đôi' },
@@ -1007,7 +1208,7 @@
   }
 
   function renderAll() {
-    renderWeek(); renderTiles(); renderHeatmap(); renderVolume(); renderInsights(); renderLoad(); renderPace(); renderFitness(); renderDist();
+    renderWeek(); renderTiles(); renderHeatmap(); renderVolume(); renderInsights(); renderLoad(); renderPace(); renderFitness(); renderBikeGoal(); renderBike(); renderDist();
     renderPR(); renderPredict(); renderGoals(); renderShoes(); renderReport(); renderChat();
   }
 
@@ -1044,15 +1245,32 @@
     });
     on('goal-form', 'submit', function (e) {
       e.preventDefault();
-      G.create({ type: el('goal-type').value, target: el('goal-target').value, distanceKm: el('goal-dist').value });
+      // Mục tiêu đạp xe chỉ có một: đặt lại là thay chứ không thêm dòng mới.
+      if (el('goal-type').value === 'bike_weekly_km') G.setBikeGoal(el('goal-target').value);
+      else G.create({ type: el('goal-type').value, target: el('goal-target').value, distanceKm: el('goal-dist').value });
       el('goal-form').reset(); el('goal-form').hidden = true;
-      renderGoals(); renderWeek(); renderTiles();   // mục tiêu tuần đổi điều kiện của chuỗi tuần
+      afterGoalChange();   // mục tiêu tuần đổi điều kiện của chuỗi tuần
     });
     on('goal-list', 'click', function (e) {
       var id = e.target && e.target.getAttribute('data-goal-del');
       if (!id) return;
-      G.remove(id); renderGoals(); renderWeek(); renderTiles();
+      G.remove(id); afterGoalChange();
     });
+    // Mục tiêu đạp xe đặt ngay trong mục Đạp xe
+    on('bg-edit', 'click', openBikeGoal);
+    on('bg-cancel', 'click', closeBikeGoal);
+    on('bg-form', 'submit', saveBikeGoal);
+    on('bg-clear', 'click', function () {
+      G.setBikeGoal(0); closeBikeGoal(); afterGoalChange();
+      C.toast('Đã bỏ mục tiêu đạp xe', '');
+    });
+    on('bg-chips', 'click', function (e) {
+      var b = e.target.closest ? e.target.closest('[data-bg]') : null;
+      if (!b) return;
+      el('bg-target').value = b.getAttribute('data-bg');
+      bgChips();
+    });
+    on('bg-target', 'input', bgChips);
     // Biểu đồ pace và lịch nhiệt vẽ theo bề rộng thật; Safari di động bắn resize
     // cả khi cuộn (thanh địa chỉ co giãn) nên chỉ vẽ lại khi bề rộng đổi.
     var rz = 0;

@@ -2,7 +2,7 @@
 // nên thay, và mỗi buổi chạy gắn (tuỳ chọn) với một đôi qua run.shoeId. Số km
 // của đôi giày = km ban đầu + tổng km các buổi gắn với nó, tính lại mỗi lần từ
 // nhật ký chứ không lưu cộng dồn nên sửa/xoá buổi chạy luôn cho số đúng.
-window.Shoes = (function (Core) {
+window.Shoes = (function (Core, RunLog) {
   'use strict';
   var KEY = 'app-shoes', DEF = 'app-shoe-def';
   var DEFAULT_RETIRE = 700;          // km, mức thường được khuyên cho giày đường nhựa
@@ -71,7 +71,7 @@ window.Shoes = (function (Core) {
   function usage(runs) {
     var out = {}, cut = Core.iso(Core.addDays(Core.today0(), -28));
     runs.forEach(function (r) {
-      if (!r.shoeId || r.kind === 'other') return;
+      if (!r.shoeId || !RunLog.usesShoes(r.kind)) return;
       var u = out[r.shoeId] = out[r.shoeId] || { km: 0, n: 0, last: '', recent: 0 };
       var km = Number(r.km) || 0;
       u.km += km; u.n++;
@@ -113,7 +113,7 @@ window.Shoes = (function (Core) {
   // Các buổi chưa gắn giày, từ ngày `since` trở đi (hoặc tất cả).
   function unassigned(runs, since) {
     return runs.filter(function (r) {
-      return !r.shoeId && r.kind !== 'other' && Number(r.km) > 0 && (!since || (r.date && r.date >= since));
+      return !r.shoeId && RunLog.usesShoes(r.kind) && Number(r.km) > 0 && (!since || (r.date && r.date >= since));
     });
   }
 
@@ -123,4 +123,4 @@ window.Shoes = (function (Core) {
     defaultId: defaultId, setDefault: setDefault,
     usage: usage, stat: stat, crossed: crossed, optionsHtml: optionsHtml, unassigned: unassigned
   };
-})(window.Core);
+})(window.Core, window.RunLog);

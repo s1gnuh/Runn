@@ -123,7 +123,7 @@
     if (!box) return;
     var t0 = C.today0(), wk = RL.thisWeekRange(t0);
     var weekKm = RL.kmBetween(runs, wk.start, wk.end);
-    var totalKm = runs.reduce(function (a, r) { return a + (r.kind !== 'walk' ? Number(r.km) || 0 : 0); }, 0);
+    var totalKm = runs.reduce(function (a, r) { return a + (RL.countsKm(r) ? Number(r.km) || 0 : 0); }, 0);
     // Chuỗi tuần thay cho streak ngày ở trang chủ: ngày nghỉ đúng giáo án không
     // làm đứt chuỗi tuần. Streak ngày vẫn còn ở trang Thống kê.
     var ws = window.Goals.weekStreak(runs);

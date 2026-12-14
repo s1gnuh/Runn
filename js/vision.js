@@ -17,10 +17,13 @@ window.Vision = (function (Core) {
     + 'date = ngày diễn ra hoạt động dạng YYYY-MM-DD nếu ảnh có ghi ngày '
     + '(thiếu năm thì lấy năm ' + new Date().getFullYear() + '). '
     + 'Số liệu nào không thấy trong ảnh thì để chuỗi rỗng (km để 0). '
-    + 'kind = loại hoạt động: "walk" nếu là đi bộ, "run" nếu là chạy bộ, "other" nếu là môn khác (đạp xe, bơi...). '
+    + 'kind = loại hoạt động: "walk" nếu là đi bộ, "run" nếu là chạy bộ, "bike" nếu là đạp xe, '
+    + '"other" nếu là môn khác (bơi, gym...). '
     + 'Cách phân biệt trên Strava: đi bộ có trường "bước chân" (steps) và biểu tượng chiếc giày nằm bẹt, không có pace; '
-    + 'chạy bộ có trường pace và biểu tượng chiếc giày nhấc gót chân lên. '
+    + 'chạy bộ có trường pace và biểu tượng chiếc giày nhấc gót chân lên; '
+    + 'đạp xe có biểu tượng xe đạp, chữ Ride hoặc Đạp xe, và tốc độ theo km/h thay cho pace. '
     + 'Đi bộ thì pace để chuỗi rỗng nếu ảnh không có. '
+    + 'Đạp xe thì luôn để pace là chuỗi rỗng, không đổi km/h ra phút/km. '
     + 'Bỏ qua mọi trường khác trong ảnh, đặc biệt là độ cao leo (Elev Gain), không dùng nó thay cho km hay pace.';
 
   var SCHEMA = {
@@ -30,7 +33,7 @@ window.Vision = (function (Core) {
       pace: { type: 'STRING' },
       time: { type: 'STRING' },
       date: { type: 'STRING' },
-      kind: { type: 'STRING', enum: ['run', 'walk', 'other'] }
+      kind: { type: 'STRING', enum: ['run', 'walk', 'bike', 'other'] }
     },
     required: ['km', 'pace', 'time', 'date', 'kind']
   };
@@ -145,8 +148,11 @@ window.Vision = (function (Core) {
   function normalize(o) {
     o = o || {};
     var kind = String(o.kind == null ? '' : o.kind).toLowerCase().trim();
-    return { km: normKm(o.km), pace: normClock(o.pace, false), time: normClock(o.time, true), date: normDate(o.date),
-             kind: kind === 'run' || kind === 'walk' || kind === 'other' ? kind : '' };
+    if (!/^(run|walk|bike|other)$/.test(kind)) kind = '';
+    // Đạp xe: app tự tính tốc độ từ km và thời gian, nên bỏ pace nếu model lỡ điền
+    // (thường là km/h bị đọc nhầm thành phút:giây).
+    return { km: normKm(o.km), pace: kind === 'bike' ? '' : normClock(o.pace, false), time: normClock(o.time, true),
+             date: normDate(o.date), kind: kind };
   }
 
   // Bắt đầu đọc NGAY khi có file. Trả về hai promise chạy song song:

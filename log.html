@@ -64,7 +64,7 @@
 
     <div class="qe-nums">
       <label class="fld"><span>Km</span><input type="text" id="qe-km" inputmode="decimal" autocomplete="off" placeholder="0,0"></label>
-      <label class="fld"><span>Pace /km</span><input type="text" id="qe-pace" inputmode="numeric" autocomplete="off" placeholder="–:––"></label>
+      <label class="fld"><span id="qe-pace-l">Pace /km</span><input type="text" id="qe-pace" inputmode="numeric" autocomplete="off" placeholder="–:––"></label>
       <label class="fld"><span>Thời gian</span><input type="text" id="qe-time" inputmode="numeric" autocomplete="off" placeholder="–:––"></label>
     </div>
     <p class="hint qe-calc" id="qe-calc">Nhập 2 trong 3 số, số còn lại tự tính.</p>
@@ -74,11 +74,13 @@
       <div class="seg seg-fill" id="qe-kind-seg" role="group" aria-labelledby="qe-kind-l">
         <button type="button" data-kind="run" aria-pressed="true">Chạy</button>
         <button type="button" data-kind="walk" aria-pressed="false">Đi bộ</button>
+        <button type="button" data-kind="bike" aria-pressed="false">Đạp xe</button>
         <button type="button" data-kind="other" aria-pressed="false">Khác</button>
       </div>
       <select id="qe-kind" hidden aria-hidden="true" tabindex="-1">
         <option value="run">Chạy</option>
         <option value="walk">Đi bộ</option>
+        <option value="bike">Đạp xe</option>
         <option value="other">Khác</option>
       </select>
     </div>
@@ -125,6 +127,7 @@
         <button type="button" data-k="" aria-pressed="true">Tất cả</button>
         <button type="button" data-k="run" aria-pressed="false">Chạy</button>
         <button type="button" data-k="walk" aria-pressed="false">Đi bộ</button>
+        <button type="button" data-k="bike" aria-pressed="false">Đạp xe</button>
         <button type="button" data-k="other" aria-pressed="false">Khác</button>
       </div>
       <div class="lf-more" id="lf-more" hidden>

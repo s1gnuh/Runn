@@ -5,7 +5,7 @@
 window.RunLog = (function (Core) {
   'use strict';
   var DB_NAME = 'bn-runs', STORE = 'runs';
-  var KIND = { run: 'Chạy', walk: 'Đi bộ', other: 'Khác' };
+  var KIND = { run: 'Chạy', walk: 'Đi bộ', bike: 'Đạp xe', other: 'Khác' };
   var PR_BUCKETS = [
     { key: '5', label: '5K', km: 5 }, { key: '10', label: '10K', km: 10 },
     { key: '21', label: 'Half', km: 21.1 }, { key: '42', label: 'Full', km: 42.2 }
@@ -116,6 +116,31 @@ window.RunLog = (function (Core) {
     return (h ? h + ':' + Core.pad(m) : m) + ':' + Core.pad(s);
   }
 
+  /* ---------- môn tập: môn nào được tính vào đâu ---------- */
+  // Km đi bộ và đạp xe không quy ngang ra km chạy, nên không cộng vào km tuần,
+  // mục tiêu, tổng km hay chuỗi tuần. "Khác" vẫn được cộng như trước giờ.
+  function countsKm(r) { return r.kind !== 'walk' && r.kind !== 'bike'; }
+  function isBike(r) { return r.kind === 'bike'; }
+  // Chuỗi ngày đếm ngày có vận động: mọi môn trừ đi bộ, đạp xe cũng tính.
+  function countsDay(r) { return r.kind !== 'walk'; }
+  // Chỉ chạy và đi bộ làm mòn giày chạy.
+  function usesShoes(kind) { return kind !== 'other' && kind !== 'bike'; }
+  // Các ngày được tính vào chuỗi ngày: { 'YYYY-MM-DD': 1 }.
+  function activeDays(runs) {
+    var days = {};
+    runs.forEach(function (r) { if (countsDay(r) && Number(r.km) > 0 && r.date) days[r.date] = 1; });
+    return days;
+  }
+  // Tốc độ km/h của một buổi: đạp xe hiển thị theo tốc độ thay cho pace.
+  // Ưu tiên km và thời gian; pace lưu kèm (phút/km) chỉ là dự phòng.
+  function speedOf(r) {
+    var km = Number(r.km), sec = parseTime(r.time);
+    if (km > 0 && sec > 0) return km / sec * 3600;
+    var p = parseTime(r.pace);
+    return p > 0 ? 3600 / p : 0;
+  }
+  function speedText(kmh) { return kmh > 0 ? Core.fmtNum(kmh, 1) : ''; }
+
   /* ---------- PR theo cự ly ---------- */
   function computePRs(runs) {
     var best = {};
@@ -133,8 +158,7 @@ window.RunLog = (function (Core) {
 
   /* ---------- streak ngày liên tục ---------- */
   function computeStreak(runs) {
-    var days = {};
-    runs.forEach(function (r) { if (r.kind !== 'walk' && Number(r.km) > 0 && r.date) days[r.date] = 1; });
+    var days = activeDays(runs);
     var cur = Core.today0();
     if (!days[Core.iso(cur)]) cur = Core.addDays(cur, -1);
     var n = 0;
@@ -143,11 +167,13 @@ window.RunLog = (function (Core) {
   }
 
   /* ---------- chuỗi tuần đạt ---------- */
-  // Tổng km và số buổi (không tính đi bộ) của từng tuần, khoá theo ngày Thứ 2.
-  function weekTotals(runs) {
+  // Tổng km và số buổi của từng tuần, khoá theo ngày Thứ 2. `keep` chọn buổi nào
+  // được tính, mặc định là km chạy (không tính đi bộ, đạp xe); đạp xe truyền isBike.
+  function weekTotals(runs, keep) {
     var m = {};
+    keep = keep || countsKm;
     runs.forEach(function (r) {
-      if (r.kind === 'walk' || !r.date || !(Number(r.km) > 0)) return;
+      if (!keep(r) || !r.date || !(Number(r.km) > 0)) return;
       var k = Core.iso(thisWeekRange(Core.fromIso(r.date)).start);
       var w = m[k] || (m[k] = { km: 0, n: 0 });
       w.km += Number(r.km); w.n++;
@@ -158,8 +184,8 @@ window.RunLog = (function (Core) {
   // này. Tuần này chưa đạt thì chưa coi là đứt mà tính từ tuần trước, giống
   // cách streak ngày đối xử với hôm nay. Ngày nghỉ không làm đứt chuỗi tuần,
   // nên nó không thưởng cho việc chạy mỗi ngày như streak ngày.
-  function computeWeekStreak(runs, met) {
-    var m = weekTotals(runs), start = thisWeekRange(Core.today0()).start, none = { km: 0, n: 0 };
+  function computeWeekStreak(runs, met, keep) {
+    var m = weekTotals(runs, keep), start = thisWeekRange(Core.today0()).start, none = { km: 0, n: 0 };
     var cur = m[Core.iso(start)] || none, curMet = !!met(cur);
     var wk = curMet ? start : Core.addDays(start, -7), n = 0;
     while (met(m[Core.iso(wk)] || none)) { n++; wk = Core.addDays(wk, -7); }
@@ -174,9 +200,10 @@ window.RunLog = (function (Core) {
   }
 
   /* ---------- tổng km theo khoảng ngày ---------- */
-  function kmBetween(runs, from, to) {
+  function kmBetween(runs, from, to, keep) {
+    keep = keep || countsKm;
     return runs.reduce(function (a, r) {
-      if (r.kind === 'walk') return a;
+      if (!keep(r)) return a;
       var d = r.date ? Core.fromIso(r.date) : null;
       if (d && d >= from && d <= to) a += Number(r.km) || 0;
       return a;
@@ -207,6 +234,8 @@ window.RunLog = (function (Core) {
     openDB: openDB, saveRun: saveRun, removeRun: removeRun, loadRuns: loadRuns,
     shrink: shrink, newRun: newRun, hydrate: hydrate, autoLink: autoLink,
     parseTime: parseTime, formatTime: formatTime,
+    countsKm: countsKm, isBike: isBike, countsDay: countsDay, usesShoes: usesShoes, activeDays: activeDays,
+    speedOf: speedOf, speedText: speedText,
     computePRs: computePRs, computeStreak: computeStreak, computeWeekStreak: computeWeekStreak,
     kmBetween: kmBetween, thisWeekRange: thisWeekRange, weeklyKmSeries: weeklyKmSeries,
     totalTimeSecs: totalTimeSecs

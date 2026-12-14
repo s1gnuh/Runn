@@ -120,9 +120,9 @@ Mọi giáo án đều chia giai đoạn: nền tảng → xây sức bền → 
 
 ### Nhập nhanh
 
-- **Form gọn trong một màn hình**: ngày (có nút Hôm nay / Hôm qua) → km, pace, thời gian → loại (chạy / đi bộ / khác) → giày → chú thích. Nhập **2 trong 3 số**, số còn lại tự tính.
+- **Form gọn trong một màn hình**: ngày (có nút Hôm nay / Hôm qua) → km, pace, thời gian → loại (chạy / đi bộ / đạp xe / khác) → giày → chú thích. Nhập **2 trong 3 số**, số còn lại tự tính. Chọn **Đạp xe** thì ô pace đổi thành **tốc độ km/h**, và ô giày bị khoá vì đạp xe không làm mòn giày chạy.
 - **Tự đánh dấu buổi trong giáo án**: nếu ngày đó có buổi chưa xong, ô "Đánh dấu xong buổi…" được tích sẵn.
-- **Đọc ảnh Strava bằng AI**: chọn, kéo thả hoặc dán (Ctrl+V) ảnh chụp màn hình, Gemini đọc km, pace, thời gian, ngày và phân biệt chạy với đi bộ. Đi bộ không tính vào chuỗi, PR, dự đoán.
+- **Đọc ảnh Strava bằng AI**: chọn, kéo thả hoặc dán (Ctrl+V) ảnh chụp màn hình, Gemini đọc km, pace, thời gian, ngày và phân biệt chạy, đi bộ, đạp xe. Với đạp xe, app tự tính tốc độ từ km và thời gian. Xem [môn nào được tính vào đâu](#môn-nào-được-tính-vào-đâu).
 - **Nhập hàng loạt**: chọn nhiều ảnh cùng lúc, mỗi ảnh một dòng để soát, đọc song song 3 ảnh một lúc. Dòng có vẻ trùng một buổi đã lưu (cùng ngày, cùng km) tự bỏ tích.
 - **Chia sẻ thẳng từ Strava** (Android, app đã cài): trong Strava bấm Chia sẻ ảnh → chọn "Nhật ký chạy", app mở sẵn ảnh và đọc luôn.
 - **Thời tiết tự gắn**: mỗi buổi chạy, đi bộ được gắn nhiệt độ, độ ẩm và hiện "≈ 6:05/km khi trời mát".
@@ -138,11 +138,12 @@ Mỗi lần trang chỉ hiện một mục. Bạn chọn mục bằng menu thả
 | --- | --- |
 | **Tuần này** | Vòng tiến độ theo mục tiêu km/tuần (hoặc trung bình 8 tuần), km từng ngày |
 | **Ô số liệu** | Km và số buổi tháng này so với cùng kỳ tháng trước, chuỗi tuần đạt, pace trung bình 30 ngày, tổng quãng đường, tổng thời gian |
-| **Lịch hoạt động** | Lịch nhiệt từng ngày; chuỗi ngày hiện tại và dài nhất |
+| **Lịch hoạt động** | Lịch nhiệt từng ngày; chuỗi ngày hiện tại và dài nhất. Ngày chỉ đạp xe có viền cam |
 | **Khối lượng** | Km theo tuần hoặc tháng trong 12 kỳ, đường trung bình, nhận xét xu hướng (tăng quá 10%, tỷ lệ hoàn thành buổi chất lượng và buổi dài) |
 | **Tải tập luyện** | Tỷ lệ tải 7 ngày / 4 tuần trước, vùng an toàn 0,8–1,3, cơ cấu cường độ 28 ngày |
 | **Xu hướng pace** | Từng buổi và trung bình 5 buổi trong 120 ngày; chuyển giữa pace thực tế và **quy đổi trời mát**; so buổi nóng ẩm với buổi trời mát |
 | **Thể lực theo thời gian** | Dự đoán 10K của từng tuần trong 26 tuần, xu hướng 8 tuần, ước **ngày đạt mục tiêu** của giải sắp tới |
+| **Đạp xe** | Tổng km, tốc độ trung bình, buổi xa nhất và nhanh nhất, km mỗi tuần trong 12 tuần, bảng các buổi gần đây. Tính riêng, không cộng vào km chạy |
 | **Phân bố cự ly** | Số buổi theo nhóm cự ly, buổi dài nhất |
 | **Thành tích tốt nhất** | PR 5K, 10K, Half, Full tự nhận ra từ nhật ký |
 | **Dự đoán thành tích** | Thời gian, pace, khoảng sai số, độ tin cậy cho 4 cự ly; vùng pace gợi ý (nhẹ, tempo, interval, pace Full) |
@@ -246,11 +247,23 @@ Chỉ đụng tới buổi **chưa chạy**; không đụng buổi thi đấu, t
 ### Chuỗi, PR và giày
 
 - **Chuỗi tuần đạt**: số tuần liên tiếp đạt mục tiêu số buổi/tuần, hoặc km/tuần, hoặc mặc định 3 buổi/tuần. Ngày nghỉ đúng giáo án không làm đứt chuỗi. Tuần này chưa đạt thì chưa tính là đứt.
-- **Chuỗi ngày**: số ngày liên tục có chạy, tính tới hôm nay (hoặc hôm qua nếu hôm nay chưa chạy). Đi bộ không tính.
+- **Chuỗi ngày**: số ngày liên tục có vận động, tính tới hôm nay (hoặc hôm qua nếu hôm nay chưa có buổi nào). Đạp xe được tính, đi bộ không.
 - **PR**: buổi chạy có thời gian và km lệch tối đa ±5% so với 5 / 10 / 21,1 / 42,2 km.
 - **Giày**: km = km đã chạy trước khi dùng app + các buổi gắn với đôi đó. Mặc định nên thay ở 700 km, nhắc từ 80%.
 
 PR, chuỗi, km giày, dự đoán và tải đều được **tính lại từ nhật ký mỗi lần**, nên sửa hay xoá một buổi là mọi con số tự đúng.
+
+### Môn nào được tính vào đâu
+
+| | Chạy | Đi bộ | Đạp xe | Khác |
+| --- | :-: | :-: | :-: | :-: |
+| Km tuần, km tháng, tổng km, mục tiêu km/buổi, chuỗi tuần | ✓ | | | ✓ |
+| Chuỗi ngày | ✓ | | ✓ | ✓ |
+| PR, dự đoán, xu hướng pace, thể lực, tải tập luyện | ✓ | | | |
+| Km của giày | ✓ | ✓ | | |
+| Mục Đạp xe trong Thống kê | | | ✓ | |
+
+Đạp xe lưu pace phút/km như mọi buổi khác, chỉ đổi sang km/h khi hiển thị và khi nhập, nên file sao lưu không đổi định dạng.
 
 ---
 
@@ -353,7 +366,7 @@ vercel.json       Header cache và lịch cron
 | **Template** | Hình dạng một chu kỳ tập (số tuần, giai đoạn, khối lượng từng tuần), không gắn ngày | Dựng sẵn trong code; giáo án sinh ra ở `app-templates` |
 | **Block** | Một lần áp template vào một giải: ngày bắt đầu, buổi đã chạy, ghi chú, buổi đã sửa / xoá / tự điều chỉnh | `app-blocks` |
 | **Race** | Giải đấu: tên, ngày, cự ly, mục tiêu A/B/C, có thể gắn một block | `app-races` |
-| **Run** | Một buổi chạy, đi bộ hay môn khác, có thể kèm ảnh, giày, thời tiết, liên kết với một buổi tập | IndexedDB `bn-runs` |
+| **Run** | Một buổi chạy, đi bộ, đạp xe hay môn khác, có thể kèm ảnh, giày, thời tiết, liên kết với một buổi tập | IndexedDB `bn-runs` |
 | **Goal** | Mục tiêu km/tuần, buổi/tuần, km/tháng hoặc thành tích | `app-goals` |
 
 - Sửa buổi không bao giờ đụng vào template: thay đổi nằm ở `block.edits`, `block.removed`, `block.adj`. Luôn đọc buổi tập qua `Blocks.sessionsOf()`.

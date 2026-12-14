@@ -9,7 +9,7 @@
   var MONTHS = ['Tháng 1', 'Tháng 2', 'Tháng 3', 'Tháng 4', 'Tháng 5', 'Tháng 6',
                 'Tháng 7', 'Tháng 8', 'Tháng 9', 'Tháng 10', 'Tháng 11', 'Tháng 12'];
   var SEP = '::';
-  var KIND_CHIP = { run: 't-easy', walk: 't-long', other: 't-rest' };
+  var KIND_CHIP = { run: 't-easy', walk: 't-long', bike: 't-quality', other: 't-rest' };
 
   var blocks = [], runs = [], sel = 'all', calMonth = null, calSel = '';
   // buổi đang sửa / đang chờ xác nhận xóa: "blockId::sessionId", hoặc "run:<id>" cho nhật ký
@@ -327,10 +327,11 @@
   /* ================= chi tiết một ngày ================= */
   function runCard(l) {
     var armed = armedKey === 'run:' + l.id, kind = l.kind || 'run';
-    var stats = [];
+    var stats = [], sp = kind === 'bike' ? RL.speedOf(l) : 0;
     if (l.km) stats.push('<span><b class="num">' + C.esc(C.fmtNum(l.km, 2)) + '</b> km</span>');
     if (l.time) stats.push('<span><b class="num">' + C.esc(l.time) + '</b></span>');
-    if (l.pace) stats.push('<span><b class="num">' + C.esc(l.pace) + '</b>/km</span>');
+    if (sp > 0) stats.push('<span><b class="num">' + C.esc(RL.speedText(sp)) + '</b> km/h</span>');
+    else if (l.pace && kind !== 'bike') stats.push('<span><b class="num">' + C.esc(l.pace) + '</b>/km</span>');
     return '<article class="rc' + (l.url ? ' has-pic' : '') + '">'
       + '<div class="rc-main">'
       + '<div class="rc-top"><span class="chip ' + (KIND_CHIP[kind] || 't-rest') + '">' + (RL.KIND[kind] || 'Chạy') + '</span>'

@@ -54,8 +54,8 @@
     <div class="sec-head"><h2>Lịch hoạt động</h2><span class="hint" id="hm-range"></span></div>
     <div class="figs" id="hm-figs"></div>
     <div id="hm-box" class="hm-wrap"></div>
-    <div class="hm-legend" aria-hidden="true"><span>Ít</span><i class="hm-c l0"></i><i class="hm-c l1"></i><i class="hm-c l2"></i><i class="hm-c l3"></i><i class="hm-c l4"></i><span>Nhiều</span></div>
-    <p class="hint">Mỗi ô là một ngày chạy (không tính đi bộ). Màu càng đậm càng nhiều km: dưới 5, 5–10, 10–15, từ 15 km. Chạm vào ô để xem số liệu.</p>
+    <div class="hm-legend" aria-hidden="true"><span>Ít</span><i class="hm-c l0"></i><i class="hm-c l1"></i><i class="hm-c l2"></i><i class="hm-c l3"></i><i class="hm-c l4"></i><span>Nhiều</span><span class="hm-legend-bike"><i class="hm-c bike"></i>Chỉ đạp xe</span></div>
+    <p class="hint">Mỗi ô là một ngày chạy (không tính đi bộ). Màu càng đậm càng nhiều km: dưới 5, 5–10, 10–15, từ 15 km. Ngày chỉ đạp xe có viền cam: không cộng vào km chạy nhưng vẫn giữ chuỗi ngày. Chạm vào ô để xem số liệu.</p>
   </section>
 
   <section class="panel" id="s-volume" data-view="s-volume">
@@ -116,6 +116,36 @@
     <p class="hint">Mỗi điểm là thời gian 10K mà app dự đoán nếu chỉ biết các buổi chạy tính đến tuần đó, nên không bị nhiễu bởi một buổi tệ hay một hôm trời nóng như biểu đồ pace. Dự báo ngày đạt mục tiêu kéo dài xu hướng 8 tuần gần nhất, chỉ là ước lượng.</p>
   </section>
 
+  <section class="panel bike-goal" id="s-bike" data-view="s-bike">
+    <div class="sec-head"><h2>Mục tiêu tuần này</h2><span class="chip t-quality" id="bg-chip" hidden>Đã đạt</span><span class="hint num" id="bg-range"></span></div>
+    <div class="ring-row">
+      <div class="ring-box" id="bg-ring"></div>
+      <div class="ring-side" id="bg-side"></div>
+    </div>
+    <div class="wd-row bike-wd" id="bg-days"></div>
+    <form class="bg-form" id="bg-form" hidden>
+      <span class="bg-form-l">Mục tiêu km đạp xe mỗi tuần</span>
+      <div class="bg-chips" id="bg-chips" role="group" aria-label="Chọn nhanh"></div>
+      <label class="bg-in"><input type="text" inputmode="decimal" id="bg-target" autocomplete="off" placeholder="60" aria-label="Km mỗi tuần"><span>km / tuần</span></label>
+      <div class="lg-actions">
+        <button type="submit" class="btn-sm primary">Lưu mục tiêu</button>
+        <button type="button" class="btn-sm" id="bg-cancel">Hủy</button>
+        <button type="button" class="btn-sm" id="bg-clear" hidden>Bỏ mục tiêu</button>
+      </div>
+    </form>
+    <div class="panel-actions" id="bg-actions"><button type="button" class="btn-sm" id="bg-edit">Đặt mục tiêu</button></div>
+  </section>
+
+  <section class="panel" id="bike" data-view="s-bike">
+    <div class="sec-head"><h2>Đạp xe</h2><span class="hint">12 tuần gần nhất</span></div>
+    <p class="hint" id="bike-sum"></p>
+    <div class="figs" id="bike-figs"></div>
+    <div id="bike-chart" class="ch-box bike-cols"></div>
+    <div class="ch-legend bike-cols" id="bike-legend"></div>
+    <div id="bike-table"></div>
+    <p class="hint">Km đạp xe tính riêng: không cộng vào km chạy, mục tiêu km/tuần, tải tập luyện hay dự đoán thành tích. Ngày có đạp xe vẫn được tính vào chuỗi ngày. Tốc độ trung bình = tổng km ÷ tổng thời gian của các buổi có ghi thời gian.</p>
+  </section>
+
   <section id="s-records" data-view="s-records">
     <div class="sec-head"><h2 class="sec-title">Thành tích tốt nhất</h2><span class="hint">PR theo cự ly, sai lệch tối đa 5%</span></div>
     <div class="pr-grid" id="pr-grid"></div>
@@ -144,6 +174,7 @@
           <option value="weekly_km">Km mỗi tuần</option>
           <option value="weekly_sessions">Số buổi mỗi tuần</option>
           <option value="monthly_km">Km mỗi tháng</option>
+          <option value="bike_weekly_km">Km đạp xe mỗi tuần</option>
           <option value="pr_target">Mục tiêu thành tích (giây)</option>
         </select>
       </label>

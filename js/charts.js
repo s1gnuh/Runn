@@ -80,10 +80,11 @@ window.Charts = (function (Core) {
   }
 
   /* ================= biểu đồ cột ================= */
-  // o.items: [{label, value, head, rows, aria, now}], o.fmt(v), o.avg (đường trung bình, tuỳ chọn)
+  // o.items: [{label, value, head, rows, aria, now, cls}], o.fmt(v), o.avg (đường trung bình, tuỳ chọn)
+  // o.goal: vạch mục tiêu nét đứt (tuỳ chọn), o.goalLabel: chữ trên vạch; it.cls: class thêm cho cột
   function columns(o) {
     var items = o.items, fmt = o.fmt;
-    var max = Math.max.apply(null, items.map(function (it) { return it.value; }).concat([o.avg || 0]));
+    var max = Math.max.apply(null, items.map(function (it) { return it.value; }).concat([o.avg || 0, o.goal || 0]));
     var step = niceStep(max > 0 ? max : 1, 3), top = Math.max(step, Math.ceil(max / step) * step);
     var grid = '';
     for (var v = 0; v <= top + 1e-9; v += step) {
@@ -94,12 +95,14 @@ window.Charts = (function (Core) {
     var bars = items.map(function (it, i) {
       var h = it.value > 0 ? Math.max(1.5, it.value / top * 100) : 0;
       var cap = it.value > 0 && (it.now || i === peak) ? '<span class="ch-cap num">' + fmt(it.value) + '</span>' : '';
-      return '<div class="ch-col' + (it.now ? ' now' : '') + '" role="listitem" tabindex="0" aria-label="' + esc(it.aria) + '"'
+      return '<div class="ch-col' + (it.now ? ' now' : '') + (it.cls ? ' ' + it.cls : '') + '" role="listitem" tabindex="0" aria-label="' + esc(it.aria) + '"'
         + tipAttrs(it.head, it.rows) + ' style="--i:' + i + '">'
         + '<div class="ch-bar" style="height:' + h.toFixed(2) + '%">' + cap + '</div></div>';
     }).join('');
     var ref = o.avg > 0
       ? '<div class="ch-ref" style="bottom:' + (o.avg / top * 100).toFixed(2) + '%"><span class="num">TB ' + fmt(o.avg) + '</span></div>' : '';
+    if (o.goal > 0) ref += '<div class="ch-ref ch-goal" style="bottom:' + (o.goal / top * 100).toFixed(2) + '%">'
+      + '<span class="num">' + esc(o.goalLabel || 'Mục tiêu ' + fmt(o.goal)) + '</span></div>';
     var xs = items.map(function (it, i) {
       return '<span class="' + (it.now ? 'now' : (items.length - 1 - i) % 2 ? 'alt' : '') + '">' + esc(it.label) + '</span>';
     }).join('');
@@ -110,6 +113,7 @@ window.Charts = (function (Core) {
 
   /* ================= lịch nhiệt ================= */
   // o.days: {iso: km}, o.weeks, o.today, o.level(km) -> 0..4, o.tip(date, km) -> [head, rows]
+  // o.cls(date, km) -> class thêm cho ô (không bắt buộc), vd. ngày chỉ đạp xe
   function heatmap(o) {
     var t0 = o.today, off = (t0.getDay() + 6) % 7;
     var start = Core.addDays(t0, -off - 7 * (o.weeks - 1));
@@ -123,8 +127,8 @@ window.Charts = (function (Core) {
       for (var d = 0; d < 7; d++) {
         var day = Core.addDays(start, w * 7 + d);
         if (day > t0) { cells += '<i class="hm-c fut"></i>'; continue; }
-        var km = o.days[Core.iso(day)] || 0, tp = o.tip(day, km);
-        cells += '<i class="hm-c l' + o.level(km) + (day.getTime() === t0.getTime() ? ' today' : '') + '"' + tipAttrs(tp[0], tp[1]) + '></i>';
+        var km = o.days[Core.iso(day)] || 0, tp = o.tip(day, km), extra = o.cls ? o.cls(day, km) : '';
+        cells += '<i class="hm-c l' + o.level(km) + (extra ? ' ' + extra : '') + (day.getTime() === t0.getTime() ? ' today' : '') + '"' + tipAttrs(tp[0], tp[1]) + '></i>';
       }
     }
     return '<div class="hm" style="--w:' + o.weeks + '">'
