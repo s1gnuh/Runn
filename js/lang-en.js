@@ -1191,6 +1191,12 @@ window.I18n.add({
   'Những buổi đã lưu vẫn còn, chọn lại file để nhập tiếp phần còn thiếu.': 'Whatever was already saved stays; choose the file again to import the rest.',
   'Không đọc được nhật ký hiện có.': 'Could not read your existing log.',
 
+  /* ================= mốc đáng ăn mừng (log.html) ================= */
+  'Kỷ lục mới {x}!': 'New {x} record!',
+  'nhanh nhất từ trước tới nay': 'your fastest yet',
+  'Chuỗi {n} ngày!': '{n}-day streak!',
+  'Ngày nào cũng ra đường được là giỏi': 'Out there every single day',
+
   /* ================= mẫu chung (để cuối: thử sau các mẫu cụ thể) ================= */
   '{n} buổi': '{n} {n|session|sessions}',
   '{n} tuần': '{n} {n|week|weeks}',

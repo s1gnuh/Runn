@@ -368,6 +368,16 @@ ul.rules { margin: 0; padding-left: 18px; display: flex; flex-direction: column;
 /* vòng tiến độ tuần này */
 .ring-row { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
 .ring-box { position: relative; width: 128px; height: 128px; flex: 0 0 auto; }
+/* Đạt mục tiêu tuần: vòng nảy một nhịp ngay sau khi quét xong (nên có độ trễ
+   bằng --dur-4, đúng thời lượng cú quét). Keyframe phải giữ lại rotate(-90deg)
+   của .ring, nếu không vòng sẽ giật về mốc 3 giờ. Chỉ transform. */
+.ring-box.hit .ring { animation: ring-hit .55s var(--ease-out) var(--dur-4) backwards; }
+@keyframes ring-hit {
+  0% { transform: rotate(-90deg) scale(1); }
+  45% { transform: rotate(-90deg) scale(1.055); }
+  100% { transform: rotate(-90deg) scale(1); }
+}
+@media (prefers-reduced-motion: reduce) { .ring-box.hit .ring { animation: none; } }
 .ring { width: 100%; height: 100%; transform: rotate(-90deg); }
 .ring-track { fill: none; stroke: var(--line); stroke-width: 11; }
 .ring-fill { fill: none; stroke: url(#ringGrad); stroke-width: 11; stroke-linecap: round; transition: stroke-dashoffset .75s var(--ease-out); }

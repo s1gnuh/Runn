@@ -418,6 +418,32 @@
     C.FX.party(tier, anchor);
   }
 
+  /* ---------- mốc đáng ăn mừng: kỷ lục mới và chuỗi ngày ---------- */
+  var STREAK_MARKS = [7, 30, 100, 365];
+  // Phải chụp TRƯỚC khi sửa bản ghi: lúc sửa một buổi cũ thì `editing` chính là
+  // phần tử đang nằm trong mảng `runs`, sửa xong là không còn gì để so.
+  function snapshot() { return { prs: RL.computePRs(runs), streak: RL.computeStreak(runs) }; }
+  // Kỷ lục được xét trước vì hiếm hơn; mỗi lần lưu chỉ báo một mốc, không dồn.
+  function milestoneOf(before) {
+    var now = RL.computePRs(runs), i, k, old;
+    for (i = 0; i < RL.PR_BUCKETS.length; i++) {
+      k = RL.PR_BUCKETS[i].key; old = before.prs[k];
+      if (now[k] && (!old || now[k].timeSeconds < old.timeSeconds)) {
+        return { tier: 'milestone', head: 'Kỷ lục mới ' + now[k].label + '!',
+                 sub: RL.formatTime(now[k].timeSeconds) + ' — nhanh nhất từ trước tới nay' };
+      }
+    }
+    var st = RL.computeStreak(runs);
+    for (i = 0; i < STREAK_MARKS.length; i++) {
+      if (before.streak < STREAK_MARKS[i] && st >= STREAK_MARKS[i]) {
+        return { tier: STREAK_MARKS[i] >= 100 ? 'race' : 'milestone',
+                 head: 'Chuỗi ' + STREAK_MARKS[i] + ' ngày!',
+                 sub: 'Ngày nào cũng ra đường được là giỏi' };
+      }
+    }
+    return null;
+  }
+
   function save() {
     if (aiBusy) return;
     var km = val('km').replace(',', '.'), time = val('time');
@@ -429,6 +455,7 @@
     var btn = el('qe-save');
     btn.disabled = true;
     var wasNew = !editing;
+    var before = snapshot();
     var blobP = photo ? photo.blobP : Promise.resolve(null);
     blobP.then(function (blob) {
       var r = editing || RL.newRun({ blob: blob });
@@ -453,10 +480,16 @@
         if (ok === null) { C.toast('Không lưu được', 'Kiểm tra dung lượng trình duyệt'); return; }
         if (wasNew) runs.unshift(r);
         if (photo && photo.netFail && !km && !time && V.hasKey()) enqueue(r.id, { ai: true });
-        if (t) { B.setDone(t.b, t.x.id, true); celebrate(t, btn); }
+        if (t) B.setDone(t.b, t.x.id, true);
         var base = (r.km ? r.km + ' km' : '') + (r.km && r.time ? ' · ' : '') + (r.time || '');
         var warn = wasNew ? shoeAlert(r) : '';
-        C.toast(wasNew ? (r.kind === 'bike' ? 'Đã lưu buổi đạp xe' : 'Đã lưu buổi chạy') : 'Đã cập nhật', warn || base);
+        // Một lần bắn pháo hoa thôi, lấy bậc cao nhất đang áp dụng: mốc kỷ lục /
+        // chuỗi ngày ăn đứt bậc của buổi tập, nên có mốc thì bỏ qua celebrate().
+        var mil = milestoneOf(before);
+        if (mil) C.FX.party(mil.tier, btn);
+        else if (t) celebrate(t, btn);
+        if (mil) C.toast(mil.head, warn || mil.sub);
+        else C.toast(wasNew ? (r.kind === 'bike' ? 'Đã lưu buổi đạp xe' : 'Đã lưu buổi chạy') : 'Đã cập nhật', warn || base);
         resetForm(true);
         renderRecent();
         showStorage();

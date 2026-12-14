@@ -105,6 +105,7 @@
       ' stroke-dashoffset="' + CIRC.toFixed(1) + '"/>' +
       '</svg>' +
       '<div class="ring-center"><div class="ring-v" translate="no">' + C.fmtKm(km) + '</div><div class="ring-l">km</div></div>';
+    el('week-ring').classList.toggle('hit', pctRaw >= 100);
     C.sweepRing(el('week-ring'), (CIRC * (1 - pct / 100)).toFixed(1));
     C.countUp(el('week-ring').querySelector('.ring-v'), km, C.fmtKm);
 
@@ -599,6 +600,7 @@
       + '</svg>'
       + '<div class="ring-center"><div class="ring-v" translate="no">' + C.fmtKm(km) + '</div>'
       + '<div class="ring-l">' + (target ? '/ ' + C.fmtNum(target) + ' km' : 'km') + '</div></div>';
+    el('bg-ring').classList.toggle('hit', met);
     C.sweepRing(el('bg-ring'), (CIRC * (1 - pct / 100)).toFixed(1));
     C.countUp(el('bg-ring').querySelector('.ring-v'), km, C.fmtKm);
 
