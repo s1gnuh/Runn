@@ -498,7 +498,7 @@ style.css         Toàn bộ giao diện, biến màu sáng/tối trên :root
 sw.js             Service worker: cache offline, nhận push, nhắc chạy nền, nhận ảnh chia sẻ
 manifest.json     Khai báo PWA (lối tắt, share_target)
 quotes.js         200 câu truyền động lực
-rest-tips.json    Gợi ý bài tập cho ngày nghỉ
+rest-tips.json    Gợi ý bài tập cho ngày nghỉ (bản tiếng Anh: rest-tips.en.json)
 icons/            Logo và icon app
 docs/screenshots/ Ảnh minh hoạ cho README
 
@@ -533,6 +533,7 @@ api/              Serverless function trên Vercel
 lib/
   store.js        Kho đăng ký trên Upstash Redis (REST)
   heat.js         Thời tiết và hiệu chỉnh nhiệt cho cron — bảng phải giống js/weather.js
+  text.js         Câu chữ thông báo đẩy theo ngôn ngữ người dùng chọn
 vercel.json       Header cache và lịch cron
 ```
 

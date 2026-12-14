@@ -15,13 +15,17 @@ window.Notify = (function (Core, Blocks) {
   } catch (e) {}
   var timer = 0, hasPush = false, pushSub = null, pushTimer = 0, REST_TIPS = ['Tập chống đẩy hoặc squat vài hiệp cho chân khỏe.'];
 
+  // Ngôn ngữ giao diện: thông báo (kể cả từ máy chủ và service worker) theo cùng ngôn ngữ.
+  function T(x) { return window.I18n ? window.I18n.t(x) : x; }
+  function isEn() { return !!(window.I18n && window.I18n.isEn()); }
+
   function save() { Core.store.set(KEY, JSON.stringify(cfg)); }
   function canNotify() { return 'Notification' in window && 'serviceWorker' in navigator; }
   function granted() { return canNotify() && Notification.permission === 'granted'; }
   function el(id) { return document.getElementById(id); }
 
   function loadTips() {
-    return fetch('rest-tips.json').then(function (r) { return r.ok ? r.json() : null; })
+    return fetch(isEn() ? 'rest-tips.en.json' : 'rest-tips.json').then(function (r) { return r.ok ? r.json() : null; })
       .then(function (d) { if (Array.isArray(d) && d.length) REST_TIPS = d; }).catch(function () {});
   }
 
@@ -44,7 +48,7 @@ window.Notify = (function (Core, Blocks) {
         var key = b.id + ':' + x.id;
         if (seen[key]) return;
         seen[key] = 1;
-        var d = { date: Core.iso(x.date), title: x.s.title, done: !!b.done[x.id], type: x.s.type }, p = paceOf(x.s);
+        var d = { date: Core.iso(x.date), title: T(x.s.title), done: !!b.done[x.id], type: x.s.type }, p = paceOf(x.s);
         if (p) d.pace = p;
         out.push(d);
       });
@@ -105,7 +109,8 @@ window.Notify = (function (Core, Blocks) {
   function syncState() {
     pushState();
     if (!('caches' in window)) return Promise.resolve();
-    var body = JSON.stringify({ on: cfg.on, time: cfg.time, days: buildDays(), tips: REST_TIPS });
+    var body = JSON.stringify({ on: cfg.on, time: cfg.time, days: buildDays(), tips: REST_TIPS.map(T),
+      msg: { run: T('Hôm nay có buổi chạy'), rest: T('Hôm nay không có buổi chạy') } });
     return caches.open('bn27-state').then(function (c) { return c.put(stateUrl(), new Response(body, { headers: { 'Content-Type': 'application/json' } })); }).catch(function () {});
   }
 
@@ -137,7 +142,7 @@ window.Notify = (function (Core, Blocks) {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ subscription: sub, on: cfg.on, time: cfg.time,
         tz: (Intl.DateTimeFormat().resolvedOptions() || {}).timeZone || 'Asia/Ho_Chi_Minh', days: buildDays(),
-        wx: window.Weather ? window.Weather.forPush() : null })
+        wx: window.Weather ? window.Weather.forPush() : null, lang: isEn() ? 'en' : 'vi' })
     }).catch(function () {});
   }
   function pushState() {

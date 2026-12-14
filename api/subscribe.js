@@ -1,5 +1,6 @@
 'use strict';
 const { getRedis, subId, putSub, dropSub } = require('../lib/store');
+const { lang } = require('../lib/text');
 
 const TIME_RE = /^(\d{2}):(\d{2})$/;
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
@@ -90,6 +91,7 @@ module.exports = async (req, res) => {
     tz: cleanTz(body.tz),
     days: cleanDays(body.days),
     wx: cleanWx(body.wx),
+    lang: lang(body.lang),
     at: Date.now()
   };
 

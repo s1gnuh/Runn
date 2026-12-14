@@ -8,6 +8,7 @@
 //      gửi tới mọi máy đã đăng ký.
 const webpush = require('web-push');
 const { getRedis, allSubs, dropSub, subId } = require('../lib/store');
+const { text } = require('../lib/text');
 
 function readBody(req) {
   if (!req.body) return null;
@@ -43,9 +44,10 @@ module.exports = async (req, res) => {
 
   if (!targets.length) return res.status(404).json({ error: 'no_subscriptions' });
 
-  const payload = JSON.stringify({
-    title: body.title || 'Thử thông báo đẩy',
-    body: body.body || 'Thông báo này đến từ máy chủ. Nhắc chạy đã chạy được.',
+  // Câu mặc định theo ngôn ngữ của từng máy đã đăng ký.
+  const payloadFor = (rec) => JSON.stringify({
+    title: body.title || text(rec.lang).testTitle,
+    body: body.body || text(rec.lang).testBody,
     url: '/index.html',
     tag: 'bn27-test'
   });
@@ -54,7 +56,7 @@ module.exports = async (req, res) => {
   const errors = [];
   for (const { id, rec } of targets) {
     try {
-      await webpush.sendNotification(rec.sub, payload, { TTL: 600 });
+      await webpush.sendNotification(rec.sub, payloadFor(rec), { TTL: 600 });
       sent++;
     } catch (e) {
       if (e && (e.statusCode === 404 || e.statusCode === 410)) {

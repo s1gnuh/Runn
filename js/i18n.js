@@ -134,25 +134,30 @@ window.I18n = (function () {
     var out = c.split(sep).map(function (p) { var t = piece(p); if (t != null) hit = true; return t != null ? t : p; });
     return hit ? out.join(sep) : null;
   }
-  // Câu ghép: tách theo " · ", "; " rồi theo câu, dịch từng phần.
-  function split(c) {
-    var seps = [' · ', '; ', ' — ', ', '];
-    for (var i = 0; i < seps.length; i++) {
-      var sp = splitOn(c, seps[i]);
-      if (sp != null) return sp;
-    }
-    // Chỉ tách ở dấu câu có khoảng trắng phía sau, để không cắt số thập phân "348.7".
+  // Chuỗi nhiều câu: dịch từng câu. Chỉ tách ở dấu câu có khoảng trắng phía
+  // sau, để không cắt số thập phân "348.7".
+  function bySentence(c) {
     var sentences = c.match(/(?:[^.!?]|[.!?](?=\S))+(?:[.!?]+|$)/g);
-    if (sentences && sentences.length > 1) {
-      var any = false;
-      var res = sentences.map(function (s) {
-        var lead = /^\s*/.exec(s)[0], body = s.trim(), t = piece(body);
-        if (t != null) any = true;
-        return lead + (t != null ? t : body);
-      });
-      if (any) return res.join('');
+    if (!sentences || sentences.length < 2) return null;
+    var any = false;
+    var res = sentences.map(function (s) {
+      var lead = /^\s*/.exec(s)[0], body = s.trim(), t = piece(body);
+      if (t != null) any = true;
+      return lead + (t != null ? t : body);
+    });
+    return any ? res.join('') : null;
+  }
+  // Câu ghép: tách theo " · ", theo câu, rồi "; ", " — ", ", ". Cách nào dịch
+  // trọn vẹn thì dùng, không thì lấy kết quả dở đầu tiên.
+  function split(c) {
+    var ways = [' · ', '.', '; ', ' — ', ', '], first = null;
+    for (var i = 0; i < ways.length; i++) {
+      var r = ways[i] === '.' ? bySentence(c) : splitOn(c, ways[i]);
+      if (r == null) continue;
+      if (!VI.test(r)) return r;
+      if (first == null) first = r;
     }
-    return null;
+    return first;
   }
 
   // Dịch một chuỗi bất kỳ, giữ khoảng trắng hai đầu. Tiếng Việt thì trả nguyên.

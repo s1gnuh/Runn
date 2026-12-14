@@ -1,6 +1,6 @@
 // Service worker: app-shell cache cho cả trang chủ (index.html) lẫn trang
 // giải (race.html). Bump CACHE khi các file dưới đổi đáng kể.
-var CACHE = 'bn27-cache-v36';
+var CACHE = 'bn27-cache-v37';
 var STATE = 'bn27-state';
 var FONTS = 'bn27-fonts';
 var SHARE = 'bn27-share';   // ảnh vừa được chia sẻ từ app khác, chờ log.html nhận
@@ -15,6 +15,7 @@ var CORE = [
   './style.css',
   './quotes.js',
   './rest-tips.json',
+  './rest-tips.en.json',
   './manifest.json',
   './js/i18n.js',
   './js/lang-en.js',
@@ -183,7 +184,7 @@ function maybeRemind() {
     var title, body;
 
     if (undone) {
-      title = 'Hôm nay có buổi chạy';
+      title = (s.msg && s.msg.run) || 'Hôm nay có buổi chạy';
       body = undone.title;
     } else if (todays.length) {
       return;                                   // buổi hôm nay đã xong
@@ -191,7 +192,7 @@ function maybeRemind() {
       var dates = s.days.map(function (d) { return d.date; }).sort();
       if (!dates.length || key < dates[0] || key > dates[dates.length - 1]) return;
       var tips = (s.tips && s.tips.length) ? s.tips : ['Tập chống đẩy hoặc squat vài hiệp cho chân khỏe.'];
-      title = 'Hôm nay không có buổi chạy';
+      title = (s.msg && s.msg.rest) || 'Hôm nay không có buổi chạy';
       body = tips[Math.floor(Math.random() * tips.length)];
     }
 

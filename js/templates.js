@@ -25,7 +25,7 @@ window.Templates = (function (Core) {
   }
   function qTempo(dist, pace, km) {
     return { t: 'Tempo ' + dist + ' km @ ' + pace,
-             d: WARM + dist + ' km liền @ ' + pace + ', giữ nhịp đều, thở nặng nhưng vẫn kiểm soát được.' + COOL, km: km };
+             d: WARM + dist + ' km liền @ ' + pace + ', giữ nhịp đều, thở nặng nhưng vẫn kiểm soát được,' + COOL, km: km };
   }
   function qFartlek(n, min, km) {
     return { t: 'Fartlek ' + n + ' × ' + min + ' phút',
@@ -45,7 +45,7 @@ window.Templates = (function (Core) {
   }
   function qProgress(dist, km) {
     return { t: 'Chạy tăng tốc dần ' + dist + ' km',
-             d: WARM + dist + ' km chia ba phần đều nhau: phần đầu pace nhẹ, phần giữa nhanh hơn 20 giây/km, phần cuối nhanh hơn 20 giây/km nữa.' + COOL, km: km };
+             d: WARM + dist + ' km chia ba phần đều nhau: phần đầu pace nhẹ, phần giữa nhanh hơn 20 giây/km, phần cuối nhanh hơn 20 giây/km nữa. Hạ nhiệt 10 phút.', km: km };
   }
 
   /* ================= khuôn cũ (giữ nguyên để không vỡ dữ liệu) ================= */

@@ -3,7 +3,7 @@
 // của máy đã đăng ký rồi đẩy thông báo nếu hôm nay còn buổi chạy chưa xong.
 const webpush = require('web-push');
 const { getRedis, allSubs, dropSub } = require('../lib/store');
-const REST_TIPS = require('../rest-tips.json');
+const { text, randomTip } = require('../lib/text');
 const { todayAt, advice } = require('../lib/heat');
 
 function localNow(tz) {
@@ -44,12 +44,12 @@ module.exports = async (req, res) => {
 
     let title, body;
     if (undone) {
-      title = 'Hôm nay có buổi chạy';
+      title = text(rec.lang).run;
       body = undone.title;
       if (rec.wx) {
         const k = rec.wx.lat + ',' + rec.wx.lon + ',' + rec.wx.hour + ',' + now.date;
         if (!wxCache.has(k)) wxCache.set(k, await todayAt(rec.wx.lat, rec.wx.lon, rec.wx.hour, now.date));
-        const line = advice(wxCache.get(k), undone);
+        const line = advice(wxCache.get(k), undone, rec.lang);
         if (line) { body += '\n' + rec.wx.hour + 'h: ' + line; withWx++; }
       }
     } else if (todays.length) {
@@ -58,8 +58,8 @@ module.exports = async (req, res) => {
       const dates = days.map((d) => d.date).sort();
       const inPlan = dates.length && now.date >= dates[0] && now.date <= dates[dates.length - 1];
       if (!inPlan) { skipped++; continue; }
-      title = 'Hôm nay không có buổi chạy';
-      body = REST_TIPS[Math.floor(Math.random() * REST_TIPS.length)];
+      title = text(rec.lang).rest;
+      body = randomTip(rec.lang);
     }
 
     const payload = JSON.stringify({ title, body, url: '/index.html', tag: 'bn27-remind' });

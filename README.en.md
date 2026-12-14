@@ -34,7 +34,7 @@ Running, walking and cycling all go in one log. No account needed: your data sta
 <br>
 
 > [!NOTE]
-> The app's interface is available in **Vietnamese and English**: you pick one the first time you open it, and can switch in **Settings → Appearance**. This README quotes the on-screen labels in Vietnamese with the English label in brackets, for example **Nhập nhanh** (Quick log). Training-plan session descriptions, motivational quotes and push notifications are still Vietnamese-only for now.
+> The app's interface is available in **Vietnamese and English**: you pick one the first time you open it, and can switch in **Settings → Appearance**. This README quotes the on-screen labels in Vietnamese with the English label in brackets, for example **Nhập nhanh** (Quick log). Everything is translated, including training plans and push notifications; only what you type yourself (notes, shoe and race names) stays as written.
 
 <table>
   <tr>
@@ -502,7 +502,7 @@ style.css         All styles, light/dark colour variables on :root
 sw.js             Service worker: offline cache, push, background reminders, share target
 manifest.json     PWA manifest (shortcuts, share_target)
 quotes.js         200 motivational quotes
-rest-tips.json    Rest-day exercise ideas
+rest-tips.json    Rest-day exercise ideas (English version: rest-tips.en.json)
 icons/            Logo and app icons
 docs/screenshots/ README screenshots
 
@@ -537,6 +537,7 @@ api/              Vercel serverless functions
 lib/
   store.js        Subscription store on Upstash Redis (REST)
   heat.js         Weather and heat adjustment for cron — table must match js/weather.js
+  text.js         Push-notification text in the user's chosen language
 vercel.json       Cache headers and cron schedule
 ```
 

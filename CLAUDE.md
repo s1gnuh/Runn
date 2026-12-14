@@ -61,7 +61,8 @@ The code and every UI string stay **Vietnamese**; English is a DOM-level layer. 
 - **Any new or changed UI string needs an entry in `lang-en.js`**, otherwise it shows in Vietnamese in English mode. Logic must not depend on translated text (e.g. `log-page.js` matches Vietnamese error messages — that keeps working because translation is display-only).
 - Wrap user content (notes, AI answers) in `translate="no"` so it isn't "translated".
 - Things the dictionary can't disambiguate are handled in code via `Core.EN`: `Core.WDS` (T2/Mon), `Core.monthShort`, `Core.MONTHS`, `Core.dec` (decimal `.` in English), `Core.LOCALE`, `fmtDuration`. Gemini gets `langNote()` in `vision.js` to answer in English. Strings outside the DOM go through `I18n.t()` (`alert`/`confirm`/`prompt` are wrapped; `notify.js` uses it).
-- Not yet translated (phase 2): template session titles/descriptions beyond common patterns, `quotes.js`, `rest-tips.json`, server push text in `api/`.
+- Plan content (session titles, descriptions, week notes in `templates.js`, generated plans included) is translated **clause by clause**: descriptions are built from fixed clauses joined by `, ` / `. `, and each clause has an entry. Adding or rewording a clause in `templates.js` needs a matching entry; check all plans by running every template + `generate()` variant through `I18n.t` in Node.
+- Push notifications: the app sends `lang` with the subscription and session titles already translated (`notify.js`); `lib/text.js` holds the server's fixed strings and picks `rest-tips.json` / `rest-tips.en.json`; `lib/heat.js` `advice(wx, day, lang)`. The service worker's background reminder reads translated titles from the `msg` field of `state.json`. `quotes.js` is English in both languages.
 
 ## Data model
 
