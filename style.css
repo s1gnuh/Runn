@@ -847,7 +847,7 @@ a.btn-sm:hover { border-color: var(--fg); }
 }
 .ch-col.hit .ch-bar::after { content: "✓"; position: absolute; top: 4px; left: 50%; transform: translateX(-50%); font-size: 11px; font-weight: 800; line-height: 1; color: var(--surface); }
 .ch-goal { border-top: 2px dashed var(--quality); z-index: 3; }
-.ch-goal span { left: 0; right: auto; color: var(--quality); }
+.ch-goal span { right: calc(100% + 3px); bottom: auto; top: 0; transform: translateY(-50%); padding: 1px 5px; border-radius: 999px; background: var(--quality); color: var(--surface); font-weight: 800; }
 .lk-goal { width: 18px; border-top: 2px dashed var(--quality); }
 .lk-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--easy); opacity: .45; }
 .lk-line { width: 18px; border-top: 2px solid var(--easy); border-radius: 1px; }

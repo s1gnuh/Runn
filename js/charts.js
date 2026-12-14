@@ -101,8 +101,9 @@ window.Charts = (function (Core) {
     }).join('');
     var ref = o.avg > 0
       ? '<div class="ch-ref" style="bottom:' + (o.avg / top * 100).toFixed(2) + '%"><span class="num">TB ' + fmt(o.avg) + '</span></div>' : '';
+    // Số mục tiêu nằm ở cột trục bên trái (đè lên số trục cùng độ cao) để không che đỉnh cột nào.
     if (o.goal > 0) ref += '<div class="ch-ref ch-goal" style="bottom:' + (o.goal / top * 100).toFixed(2) + '%">'
-      + '<span class="num">' + esc(o.goalLabel || 'Mục tiêu ' + fmt(o.goal)) + '</span></div>';
+      + '<span class="num" title="' + esc(o.goalLabel || 'Mục tiêu ' + fmt(o.goal)) + '">' + esc(fmt(o.goal)) + '</span></div>';
     var xs = items.map(function (it, i) {
       return '<span class="' + (it.now ? 'now' : (items.length - 1 - i) % 2 ? 'alt' : '') + '">' + esc(it.label) + '</span>';
     }).join('');

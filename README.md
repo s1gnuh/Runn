@@ -8,97 +8,170 @@
 ### Nhật ký chạy cho mọi người chạy bộ
 
 Ghi buổi chạy trong vài giây, theo một giáo án hợp sức mình, và biết rõ mình đang tiến bộ tới đâu.<br>
-Không cần tài khoản: dữ liệu nằm trong máy của bạn.
+Chạy, đi bộ hay đạp xe đều ghi được. Không cần tài khoản: dữ liệu nằm trong máy của bạn.
 
-[**Mở app → www.runn.io.vn**](https://www.runn.io.vn)
+<h3>
+  <a href="https://www.runn.io.vn">🏃 Mở app → www.runn.io.vn</a>
+</h3>
 
-![PWA](https://img.shields.io/badge/PWA-c%C3%A0i_%C4%91%C6%B0%E1%BB%A3c-0E2551?style=flat-square)
-![Offline](https://img.shields.io/badge/offline-c%C3%B3-1366D6?style=flat-square)
-![Không build](https://img.shields.io/badge/build-kh%C3%B4ng_c%E1%BA%A7n-FF7C1D?style=flat-square)
-![JavaScript](https://img.shields.io/badge/JavaScript-thu%E1%BA%A7n-5B5BD6?style=flat-square)
-![Vercel](https://img.shields.io/badge/deploy-Vercel-111111?style=flat-square)
+![PWA](https://img.shields.io/badge/PWA-c%C3%A0i_%C4%91%C6%B0%E1%BB%A3c-0E2551?style=for-the-badge)
+![Offline](https://img.shields.io/badge/offline-c%C3%B3-1366D6?style=for-the-badge)
+![Không build](https://img.shields.io/badge/build-kh%C3%B4ng_c%E1%BA%A7n-FF7C1D?style=for-the-badge)
+![JavaScript](https://img.shields.io/badge/JavaScript-thu%E1%BA%A7n-5B5BD6?style=for-the-badge)
+![Vercel](https://img.shields.io/badge/deploy-Vercel-111111?style=for-the-badge)
+
+<b><a href="#-điểm-nổi-bật">Điểm nổi bật</a></b> ·
+<b><a href="#-bắt-đầu-sử-dụng">Bắt đầu</a></b> ·
+<b><a href="#-tính-năng">Tính năng</a></b> ·
+<b><a href="#-cách-app-tính-toán">Cách tính</a></b> ·
+<b><a href="#-quyền-riêng-tư-và-dữ-liệu">Riêng tư</a></b> ·
+<b><a href="#-dành-cho-nhà-phát-triển">Nhà phát triển</a></b>
 
 </div>
 
+<br>
+
 <table>
   <tr>
-    <td align="center"><img src="docs/screenshots/home.png" width="190" alt="Trang chủ"><br><sub><b>Trang chủ</b> · việc hôm nay</sub></td>
-    <td align="center"><img src="docs/screenshots/plan.png" width="190" alt="Lịch tập"><br><sub><b>Lịch tập</b> · giáo án 12 tuần</sub></td>
-    <td align="center"><img src="docs/screenshots/log.png" width="190" alt="Nhập nhanh"><br><sub><b>Nhập nhanh</b> · gõ 2 số là xong</sub></td>
-    <td align="center"><img src="docs/screenshots/stats.png" width="190" alt="Thống kê"><br><sub><b>Thống kê</b> · tuần này</sub></td>
+    <td align="center" width="25%"><img src="docs/screenshots/home.png" width="190" alt="Trang chủ"><br><sub><b>Trang chủ</b> · việc hôm nay</sub></td>
+    <td align="center" width="25%"><img src="docs/screenshots/plan.png" width="190" alt="Lịch tập"><br><sub><b>Lịch tập</b> · giáo án 12 tuần</sub></td>
+    <td align="center" width="25%"><img src="docs/screenshots/log.png" width="190" alt="Nhập nhanh một buổi đạp xe"><br><sub><b>Nhập nhanh</b> · gõ 2 số là xong</sub></td>
+    <td align="center" width="25%"><img src="docs/screenshots/stats.png" width="190" alt="Thống kê, mục Tổng quan"><br><sub><b>Thống kê</b> · tuần này</sub></td>
   </tr>
   <tr>
+    <td align="center"><img src="docs/screenshots/stats-menu.png" width="190" alt="Menu chọn mục thống kê"><br><sub><b>11 mục thống kê</b> · chọn bằng menu</sub></td>
+    <td align="center"><img src="docs/screenshots/bike.png" width="190" alt="Mục tiêu km đạp xe tuần này"><br><sub><b>Đạp xe</b> · mục tiêu tuần</sub></td>
+    <td align="center"><img src="docs/screenshots/bike-dark.png" width="190" alt="Biểu đồ km đạp xe 12 tuần, giao diện tối"><br><sub><b>Đạp xe</b> · 12 tuần, đạt hay chưa</sub></td>
     <td align="center"><img src="docs/screenshots/load.png" width="190" alt="Tải tập luyện"><br><sub><b>Tải tập luyện</b> · tránh tăng quá nhanh</sub></td>
+  </tr>
+  <tr>
     <td align="center"><img src="docs/screenshots/fitness.png" width="190" alt="Thể lực theo thời gian"><br><sub><b>Thể lực</b> · khi nào đạt mục tiêu</sub></td>
     <td align="center"><img src="docs/screenshots/pace-dark.png" width="190" alt="Xu hướng pace, giao diện tối"><br><sub><b>Pace</b> · quy đổi trời mát</sub></td>
     <td align="center"><img src="docs/screenshots/home-dark.png" width="190" alt="Trang chủ, giao diện tối"><br><sub><b>Giao diện tối</b></sub></td>
+    <td align="center" valign="middle">
+      <h3>🏃 🚶 🚴</h3>
+      <sub>Chạy, đi bộ, đạp xe<br>trong cùng một nhật ký,<br>mỗi môn tính đúng chỗ của nó</sub>
+    </td>
+  </tr>
+</table>
+
+> [!TIP]
+> **Có gì mới**
+> - 🚴 **Đạp xe** thành một môn riêng: nhập theo **tốc độ km/h**, có **mục tiêu km/tuần riêng** với vòng tiến độ và biểu đồ 12 tuần tô màu đạt / chưa đạt. Km đạp xe không cộng vào km chạy, nhưng vẫn giữ chuỗi ngày.
+> - 📊 **Thống kê gọn hơn**: mỗi lần hiện một mục, chọn bằng menu thả xuống chia 4 nhóm, có nút sang mục trước / sau.
+
+---
+
+## ✨ Điểm nổi bật
+
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <h4>📍 Biết hôm nay chạy gì</h4>
+      Trang chủ cho thấy buổi tập hôm nay, pace nên chạy và tiến độ tuần. Chạy xong bấm <b>Đánh dấu đã chạy</b> là xong.
+    </td>
+    <td width="50%" valign="top">
+      <h4>🗓️ Giáo án hợp sức mình</h4>
+      Chọn 1 trong 5 cấp độ, từ người mới tới chạy cạnh tranh, hoặc nhập mục tiêu thời gian để app <b>sinh giáo án riêng</b> theo nhật ký 4 tuần gần nhất.
+    </td>
+  </tr>
+  <tr>
+    <td valign="top">
+      <h4>🔄 Giáo án tự điều chỉnh</h4>
+      Nghỉ ốm, tuần bận, hay tiến bộ nhanh hơn dự kiến: app đề xuất giảm khối lượng hoặc chỉnh pace, kèm lý do rõ ràng.
+    </td>
+    <td valign="top">
+      <h4>⚡ Ghi buổi chạy trong vài giây</h4>
+      Chỉ cần 2 trong 3 số km / pace / thời gian. Hoặc chụp màn hình Strava, AI đọc giúp, nhập được cả loạt ảnh một lúc.
+    </td>
+  </tr>
+  <tr>
+    <td valign="top">
+      <h4>📈 Biết mình có tiến bộ không</h4>
+      Đường thể lực theo tuần, dự đoán 5K / 10K / Half / Full, và ước ngày đạt mục tiêu của giải sắp tới.
+    </td>
+    <td valign="top">
+      <h4>🛡️ Tập an toàn hơn</h4>
+      Tải tập luyện so tuần này với 4 tuần trước để cảnh báo khi tăng quá nhanh, kèm tỷ lệ chạy nhẹ theo nguyên tắc 80/20.
+    </td>
+  </tr>
+  <tr>
+    <td valign="top">
+      <h4>🌡️ Công bằng với thời tiết</h4>
+      Tự gắn nhiệt độ, độ ẩm vào từng buổi và quy đổi pace về điều kiện trời mát, để mùa hè không che mất tiến bộ thật.
+    </td>
+    <td valign="top">
+      <h4>🚴 Đạp xe có chỗ riêng</h4>
+      Ghi buổi đạp xe theo km/h, đặt mục tiêu km/tuần riêng, xem 12 tuần đạt hay chưa. Không lẫn vào km chạy hay dự đoán thành tích.
+    </td>
+  </tr>
+  <tr>
+    <td valign="top">
+      <h4>📊 11 mục thống kê, một menu</h4>
+      Tổng quan, khối lượng, tải, pace, thể lực, đạp xe, thành tích, mục tiêu, giày, báo cáo AI và hỏi AI, mỗi lần hiện một mục cho dễ đọc.
+    </td>
+    <td valign="top">
+      <h4>🔒 Riêng tư</h4>
+      Không tài khoản, không máy chủ lưu nhật ký. Ảnh không bao giờ rời khỏi máy, trừ lúc bạn chủ động nhờ AI đọc.
+    </td>
   </tr>
 </table>
 
 ---
 
-## Mục lục
-
-- [Điểm nổi bật](#điểm-nổi-bật)
-- [Bắt đầu sử dụng](#bắt-đầu-sử-dụng)
-- [Tính năng](#tính-năng)
-  - [Trang chủ](#trang-chủ) · [Lịch tập](#lịch-tập) · [Nhập nhanh](#nhập-nhanh) · [Thống kê](#thống-kê) · [Trang của một giải](#trang-của-một-giải) · [Cài đặt](#cài-đặt) · [Nhắc chạy](#nhắc-chạy)
-- [Cách app tính toán](#cách-app-tính-toán)
-- [Quyền riêng tư và dữ liệu](#quyền-riêng-tư-và-dữ-liệu)
-- [Ứng dụng cài được và dùng offline](#ứng-dụng-cài-được-và-dùng-offline)
-- [Dành cho nhà phát triển](#dành-cho-nhà-phát-triển)
-- [Gặp trục trặc](#gặp-trục-trặc)
-
----
-
-## Điểm nổi bật
-
-- **Biết hôm nay chạy gì, ghi lại trong một chạm.** Trang chủ cho thấy buổi tập hôm nay, pace nên chạy và tiến độ tuần. Chạy xong bấm **Đánh dấu đã chạy** là xong.
-- **Giáo án hợp sức mình.** Chọn 1 trong 5 cấp độ (từ người mới tới chạy cạnh tranh), hoặc nhập mục tiêu thời gian để app **sinh giáo án riêng** theo nhật ký 4 tuần gần nhất.
-- **Giáo án tự điều chỉnh.** Nghỉ ốm, tuần bận, hay tiến bộ nhanh hơn dự kiến, app đề xuất giảm khối lượng hoặc chỉnh pace, kèm lý do rõ ràng.
-- **Ghi buổi chạy nhanh.** Chỉ cần 2 trong 3 số km / pace / thời gian. Hoặc chụp màn hình Strava, AI đọc giúp, nhập được cả loạt ảnh một lúc.
-- **Biết mình có đang tiến bộ không.** Đường thể lực theo tuần, dự đoán 5K / 10K / Half / Full, và ước ngày đạt mục tiêu của giải sắp tới.
-- **Tập an toàn hơn.** Tải tập luyện so tuần này với 4 tuần trước để cảnh báo khi tăng quá nhanh, kèm tỷ lệ chạy nhẹ theo nguyên tắc 80/20.
-- **Công bằng với thời tiết.** Tự gắn nhiệt độ, độ ẩm vào từng buổi và quy đổi pace về điều kiện trời mát, để mùa hè không che mất tiến bộ thật.
-- **Riêng tư.** Không tài khoản, không máy chủ lưu nhật ký. Ảnh không bao giờ rời khỏi máy, trừ lúc bạn chủ động nhờ AI đọc.
-
----
-
-## Bắt đầu sử dụng
+## 🚀 Bắt đầu sử dụng
 
 **1. Mở và cài app.** Vào [www.runn.io.vn](https://www.runn.io.vn), rồi thêm ra màn hình chính để dùng như app thật:
 
 | Thiết bị | Cách cài |
 | --- | --- |
-| Android (Chrome) | Menu ⋮ → **Cài đặt ứng dụng** (hoặc **Thêm vào màn hình chính**) |
-| iPhone / iPad (Safari) | Nút **Chia sẻ** → **Thêm vào MH chính** |
-| Máy tính (Chrome, Edge) | Biểu tượng cài đặt ở cuối thanh địa chỉ |
+| 🤖 Android (Chrome) | Menu ⋮ → **Cài đặt ứng dụng** (hoặc **Thêm vào màn hình chính**) |
+| 🍎 iPhone / iPad (Safari) | Nút **Chia sẻ** → **Thêm vào MH chính** |
+| 💻 Máy tính (Chrome, Edge) | Biểu tượng cài đặt ở cuối thanh địa chỉ |
 
 **2. Tạo giải bạn muốn chạy.** Trang chủ → **+ Tạo giải mới** → nhập tên, ngày thi, cự ly, rồi chọn giáo án (xem bảng dưới). Không theo giáo án cũng được: chọn "Không dùng giáo án" và cứ ghi nhật ký tự do.
 
-**3. Ghi buổi chạy.** Bấm **Đánh dấu đã chạy** ở trang chủ, hoặc mở **Nhập nhanh** để ghi số liệu, ảnh, giày, chú thích.
+**3. Ghi buổi tập.** Bấm **Đánh dấu đã chạy** ở trang chủ, hoặc mở **Nhập nhanh** để ghi số liệu, ảnh, giày, chú thích. Đi bộ và đạp xe cũng ghi ở đây.
 
-**4. Tuỳ chọn thêm** ở **Cài đặt**: dán Gemini API key miễn phí để đọc ảnh Strava và hỏi AI, chọn thành phố để tự gắn thời tiết, bật nhắc chạy buổi sáng, và thỉnh thoảng **xuất file sao lưu**.
+**4. Tuỳ chọn thêm** ở **Cài đặt**: dán Gemini API key miễn phí để đọc ảnh Strava và hỏi AI, chọn thành phố để tự gắn thời tiết, bật nhắc chạy buổi sáng.
+
+> [!IMPORTANT]
+> Dữ liệu chỉ nằm trong trình duyệt của bạn. Thỉnh thoảng vào **Cài đặt → Sao lưu** để xuất một file, phòng khi đổi máy hoặc trình duyệt dọn dữ liệu.
 
 ### Chọn giáo án
 
 | Giáo án | Thời gian | Buổi/tuần | Km/tuần lúc cao nhất | Dành cho |
-| --- | --- | --- | --- | --- |
-| **Cấp 1 · Khởi đầu** | 8 tuần | 3 | 16 | Mới chạy hoặc chạy lại sau thời gian dài nghỉ, chưa chạy liền được 30 phút |
-| **Cấp 2 · Cơ bản** | 10 tuần | 4 | 31 | Đã chạy đều vài tháng, chạy liền 5 km thoải mái |
-| **Cấp 3 · Trung cấp** | 12 tuần | 4 | 43 | Chạy 30–45 km/tuần, đã hoàn thành ít nhất một giải |
-| **Cấp 4 · Nâng cao** | 14 tuần | 5 | 73 | Chạy 50–70 km/tuần, chịu được hai buổi chất lượng mỗi tuần |
-| **Cấp 5 · Cạnh tranh** | 16 tuần | 6 | 101 | Trên 70 km/tuần, nhắm thứ hạng nhóm tuổi |
-| **Chu kỳ 12 tuần 10K (cổ điển)** | 12 tuần | 4 (hoặc 3) | 29 | Giáo án 10K kinh điển, đổi được giữa 4 và 3 buổi/tuần |
-| **Giáo án riêng theo mục tiêu** | 6–20 tuần | 3–6 | theo bạn | Nhập mục tiêu, ví dụ 10K trong 52:30, app tự sinh |
+| --- | :-: | :-: | :-: | --- |
+| 🌱 **Cấp 1 · Khởi đầu** | 8 tuần | 3 | 16 | Mới chạy hoặc chạy lại sau thời gian dài nghỉ, chưa chạy liền được 30 phút |
+| 🌿 **Cấp 2 · Cơ bản** | 10 tuần | 4 | 31 | Đã chạy đều vài tháng, chạy liền 5 km thoải mái |
+| 🌳 **Cấp 3 · Trung cấp** | 12 tuần | 4 | 43 | Chạy 30–45 km/tuần, đã hoàn thành ít nhất một giải |
+| 🔥 **Cấp 4 · Nâng cao** | 14 tuần | 5 | 73 | Chạy 50–70 km/tuần, chịu được hai buổi chất lượng mỗi tuần |
+| 🏆 **Cấp 5 · Cạnh tranh** | 16 tuần | 6 | 101 | Trên 70 km/tuần, nhắm thứ hạng nhóm tuổi |
+| 📘 **Chu kỳ 12 tuần 10K (cổ điển)** | 12 tuần | 4 (hoặc 3) | 29 | Giáo án 10K kinh điển, đổi được giữa 4 và 3 buổi/tuần |
+| 🎯 **Giáo án riêng theo mục tiêu** | 6–20 tuần | 3–6 | theo bạn | Nhập mục tiêu, ví dụ 10K trong 52:30, app tự sinh |
 
-Mọi giáo án đều chia giai đoạn: nền tảng → xây sức bền → đặc thù cự ly → giảm tải → tuần thi đấu.
+Mọi giáo án đều chia giai đoạn: **nền tảng → xây sức bền → đặc thù cự ly → giảm tải → tuần thi đấu**.
+
+<div align="right"><a href="#top">↑ Lên đầu trang</a></div>
 
 ---
 
-## Tính năng
+## 🧭 Tính năng
 
-### Trang chủ
+<table>
+  <tr>
+    <td align="center"><a href="#-trang-chủ">🏠<br><b>Trang chủ</b></a></td>
+    <td align="center"><a href="#-lịch-tập">📅<br><b>Lịch tập</b></a></td>
+    <td align="center"><a href="#-nhập-nhanh">⚡<br><b>Nhập nhanh</b></a></td>
+    <td align="center"><a href="#-thống-kê">📊<br><b>Thống kê</b></a></td>
+    <td align="center"><a href="#-đạp-xe">🚴<br><b>Đạp xe</b></a></td>
+    <td align="center"><a href="#-trang-của-một-giải">🏁<br><b>Trang giải</b></a></td>
+    <td align="center"><a href="#-cài-đặt">🔧<br><b>Cài đặt</b></a></td>
+    <td align="center"><a href="#-nhắc-chạy">🔔<br><b>Nhắc chạy</b></a></td>
+  </tr>
+</table>
+
+### 🏠 Trang chủ
 
 | | |
 | --- | --- |
@@ -109,7 +182,7 @@ Mọi giáo án đều chia giai đoạn: nền tảng → xây sức bền → 
 | **Câu truyền động lực** | 200 câu, chạm để đổi câu. |
 | **Các giải đấu** | Thẻ có đếm ngược, giáo án và thanh tiến độ; bấm vào để mở trang giải. Tạo giải mới ngay tại đây. |
 
-### Lịch tập
+### 📅 Lịch tập
 
 - **Thẻ tổng quan**: số ngày tới giải, số buổi và km đã chạy, biểu đồ km từng tuần (kế hoạch và đã chạy). Chạm vào một cột để mở tuần đó.
 - **Gợi ý chỉnh giáo án**: đề xuất giảm khối lượng hay chỉnh pace, kèm lý do và danh sách buổi sẽ đổi. Bấm **Áp dụng**, hoặc bật **Tự động áp dụng gợi ý mỗi khi mở app**. Xem [cách tính](#tự-điều-chỉnh-giáo-án).
@@ -118,54 +191,128 @@ Mọi giáo án đều chia giai đoạn: nền tảng → xây sức bền → 
 - **Sửa buổi**: đổi loại, tên, km, mô tả; có nút **Về bản gốc**. **Xoá buổi**: chuyển vào mục "Buổi đã xoá", khôi phục được bất cứ lúc nào. Khuôn giáo án gốc không bao giờ bị đụng tới.
 - **Đổi ngày chạy** cho cả giáo án hoặc riêng từng tuần bận.
 
-### Nhập nhanh
+### ⚡ Nhập nhanh
 
-- **Form gọn trong một màn hình**: ngày (có nút Hôm nay / Hôm qua) → km, pace, thời gian → loại (chạy / đi bộ / đạp xe / khác) → giày → chú thích. Nhập **2 trong 3 số**, số còn lại tự tính. Chọn **Đạp xe** thì ô pace đổi thành **tốc độ km/h**, và ô giày bị khoá vì đạp xe không làm mòn giày chạy.
+- **Form gọn trong một màn hình**: ngày (có nút Hôm nay / Hôm qua) → km, pace, thời gian → loại (chạy / đi bộ / đạp xe / khác) → giày → chú thích. Nhập **2 trong 3 số**, số còn lại tự tính.
+- **Đạp xe**: chọn loại **Đạp xe** thì ô pace đổi thành **tốc độ km/h** (2–120 km/h), ô giày bị khoá vì đạp xe không làm mòn giày chạy, và nút lưu đổi thành "Lưu buổi đạp xe".
 - **Tự đánh dấu buổi trong giáo án**: nếu ngày đó có buổi chưa xong, ô "Đánh dấu xong buổi…" được tích sẵn.
-- **Đọc ảnh Strava bằng AI**: chọn, kéo thả hoặc dán (Ctrl+V) ảnh chụp màn hình, Gemini đọc km, pace, thời gian, ngày và phân biệt chạy, đi bộ, đạp xe. Với đạp xe, app tự tính tốc độ từ km và thời gian. Xem [môn nào được tính vào đâu](#môn-nào-được-tính-vào-đâu).
-- **Nhập hàng loạt**: chọn nhiều ảnh cùng lúc, mỗi ảnh một dòng để soát, đọc song song 3 ảnh một lúc. Dòng có vẻ trùng một buổi đã lưu (cùng ngày, cùng km) tự bỏ tích.
+- **Đọc ảnh Strava bằng AI**: chọn, kéo thả hoặc dán (Ctrl+V) ảnh chụp màn hình, Gemini đọc km, pace, thời gian, ngày và phân biệt chạy, đi bộ, đạp xe. Với đạp xe, app tự tính tốc độ từ km và thời gian.
+- **Nhập hàng loạt**: chọn nhiều ảnh cùng lúc, mỗi ảnh một dòng để soát, đọc song song 3 ảnh một lúc. Dòng có vẻ trùng một buổi đã lưu (cùng ngày, cùng km) tự bỏ tích. Dòng đạp xe tự đổi cột pace sang km/h.
 - **Chia sẻ thẳng từ Strava** (Android, app đã cài): trong Strava bấm Chia sẻ ảnh → chọn "Nhật ký chạy", app mở sẵn ảnh và đọc luôn.
 - **Thời tiết tự gắn**: mỗi buổi chạy, đi bộ được gắn nhiệt độ, độ ẩm và hiện "≈ 6:05/km khi trời mát".
 - **Mất mạng vẫn lưu được**: việc đọc ảnh và lấy thời tiết được xếp hàng, có mạng lại thì app tự làm nốt.
 - **Giày**: chọn giày cho từng buổi; app báo khi đôi giày chạm 80% và 100% ngưỡng nên thay.
-- **Nhật ký có tìm kiếm và bộ lọc**: tìm theo chú thích, giày, ngày, không cần gõ dấu ("dau goi" tìm ra "đau gối"); lọc theo loại, khoảng ngày, km, giày, có ảnh; sắp xếp mới nhất, cũ nhất, dài nhất, pace nhanh nhất. Mỗi buổi có **Sửa** và **Xoá**.
+- **Nhật ký có tìm kiếm và bộ lọc**: tìm theo chú thích, giày, ngày, không cần gõ dấu ("dau goi" tìm ra "đau gối"); lọc theo loại, khoảng ngày, km, giày, có ảnh; sắp xếp mới nhất, cũ nhất, dài nhất, nhanh nhất. Tổng mỗi tuần tách riêng km chạy và km đạp xe. Mỗi buổi có **Sửa** và **Xoá**.
 
-### Thống kê
+### 📊 Thống kê
 
-Mỗi lần trang chỉ hiện một mục. Bạn chọn mục bằng menu thả xuống dính ở đầu trang. Menu chia 4 nhóm (Tổng quan, Tập luyện, Thành tích, Công cụ), mỗi mục có biểu tượng và một dòng mô tả. Cuối trang có nút sang mục trước hoặc mục sau. App nhớ mục bạn xem lần cuối. Link dạng `stats.html#shoes` mở thẳng mục tương ứng.
+Mỗi lần trang chỉ hiện một mục. Bạn chọn mục bằng **menu thả xuống** dính ở đầu trang; mỗi mục có biểu tượng và một dòng mô tả. Cuối trang có nút sang mục trước hoặc mục sau. App nhớ mục bạn xem lần cuối, và link dạng `stats.html#shoes` mở thẳng mục tương ứng.
 
-| Mục | Nội dung |
-| --- | --- |
-| **Tuần này** | Vòng tiến độ theo mục tiêu km/tuần (hoặc trung bình 8 tuần), km từng ngày |
-| **Ô số liệu** | Km và số buổi tháng này so với cùng kỳ tháng trước, chuỗi tuần đạt, pace trung bình 30 ngày, tổng quãng đường, tổng thời gian |
-| **Lịch hoạt động** | Lịch nhiệt từng ngày; chuỗi ngày hiện tại và dài nhất. Ngày chỉ đạp xe có viền cam |
-| **Khối lượng** | Km theo tuần hoặc tháng trong 12 kỳ, đường trung bình, nhận xét xu hướng (tăng quá 10%, tỷ lệ hoàn thành buổi chất lượng và buổi dài) |
-| **Tải tập luyện** | Tỷ lệ tải 7 ngày / 4 tuần trước, vùng an toàn 0,8–1,3, cơ cấu cường độ 28 ngày |
-| **Xu hướng pace** | Từng buổi và trung bình 5 buổi trong 120 ngày; chuyển giữa pace thực tế và **quy đổi trời mát**; so buổi nóng ẩm với buổi trời mát |
-| **Thể lực theo thời gian** | Dự đoán 10K của từng tuần trong 26 tuần, xu hướng 8 tuần, ước **ngày đạt mục tiêu** của giải sắp tới |
-| **Đạp xe** | **Mục tiêu km đạp xe mỗi tuần**: vòng tiến độ, % đã đạt, số km còn thiếu chia theo ngày còn lại, chuỗi tuần liên tiếp đạt, 7 cột km từng ngày trong tuần; đặt nhanh bằng chip (30–150 km hoặc gợi ý = trung bình 4 tuần gần nhất có đạp). Bên dưới: tổng km, tốc độ trung bình, buổi xa nhất và nhanh nhất, km mỗi tuần trong 12 tuần (có mục tiêu thì cột đạt tô đậm kèm dấu ✓, cột chưa đạt tô nhạt, thêm vạch mục tiêu), bảng các buổi gần đây. Tính riêng, không cộng vào km chạy |
-| **Phân bố cự ly** | Số buổi theo nhóm cự ly, buổi dài nhất |
-| **Thành tích tốt nhất** | PR 5K, 10K, Half, Full tự nhận ra từ nhật ký |
-| **Dự đoán thành tích** | Thời gian, pace, khoảng sai số, độ tin cậy cho 4 cự ly; vùng pace gợi ý (nhẹ, tempo, interval, pace Full) |
-| **Mục tiêu** | Km/tuần, số buổi/tuần, km/tháng, km đạp xe/tuần, mục tiêu thành tích, có thanh tiến độ |
-| **Giày chạy** | Km từng đôi, mức mòn, ước số tuần còn dùng, gán hàng loạt buổi chưa có giày, cho đôi cũ nghỉ |
-| **Báo cáo AI** | Báo cáo 5 mục: tổng quan, điểm mạnh, cần lưu ý, dự đoán và chiến lược, gợi ý tuần tới |
-| **Hỏi AI** | Hỏi tự do, ví dụ "Tuần này chạy dài bao nhiêu?" hay "Nghỉ ốm thì quay lại thế nào?". AI chỉ dùng số liệu app đã tính. |
+<table>
+  <tr>
+    <th width="22%">Nhóm</th>
+    <th width="22%">Mục</th>
+    <th>Nội dung</th>
+  </tr>
+  <tr>
+    <td rowspan="2">🔵 <b>Tổng quan</b></td>
+    <td><b>Tổng quan</b></td>
+    <td>Vòng tiến độ tuần này theo mục tiêu km/tuần (hoặc trung bình 8 tuần), km từng ngày; km và số buổi tháng này so với cùng kỳ tháng trước, chuỗi tuần đạt, pace trung bình 30 ngày, tổng quãng đường, tổng thời gian</td>
+  </tr>
+  <tr>
+    <td><b>Lịch hoạt động</b></td>
+    <td>Lịch nhiệt từng ngày; chuỗi ngày hiện tại và dài nhất. Ngày chỉ đạp xe có viền cam</td>
+  </tr>
+  <tr>
+    <td rowspan="5">🟠 <b>Tập luyện</b></td>
+    <td><b>Khối lượng</b></td>
+    <td>Km theo tuần hoặc tháng trong 12 kỳ, đường trung bình, nhận xét xu hướng (tăng quá 10%, tỷ lệ hoàn thành buổi chất lượng và buổi dài)</td>
+  </tr>
+  <tr>
+    <td><b>Tải tập luyện</b></td>
+    <td>Tỷ lệ tải 7 ngày / 4 tuần trước, vùng an toàn 0,8–1,3, cơ cấu cường độ 28 ngày</td>
+  </tr>
+  <tr>
+    <td><b>Xu hướng pace</b></td>
+    <td>Từng buổi và trung bình 5 buổi trong 120 ngày; chuyển giữa pace thực tế và <b>quy đổi trời mát</b>; so buổi nóng ẩm với buổi trời mát</td>
+  </tr>
+  <tr>
+    <td><b>Thể lực</b></td>
+    <td>Dự đoán 10K của từng tuần trong 26 tuần, xu hướng 8 tuần, ước <b>ngày đạt mục tiêu</b> của giải sắp tới</td>
+  </tr>
+  <tr>
+    <td><b>Đạp xe</b></td>
+    <td>Mục tiêu km đạp xe tuần này, tổng km, tốc độ, biểu đồ 12 tuần. Xem <a href="#-đạp-xe">chi tiết bên dưới</a></td>
+  </tr>
+  <tr>
+    <td rowspan="2">🟣 <b>Thành tích</b></td>
+    <td><b>Thành tích</b></td>
+    <td>PR 5K, 10K, Half, Full tự nhận ra từ nhật ký; phân bố cự ly, buổi dài nhất; dự đoán thời gian, pace, khoảng sai số, độ tin cậy cho 4 cự ly và vùng pace gợi ý (nhẹ, tempo, interval, pace Full)</td>
+  </tr>
+  <tr>
+    <td><b>Mục tiêu</b></td>
+    <td>Km/tuần, số buổi/tuần, km/tháng, km đạp xe/tuần, mục tiêu thành tích, có thanh tiến độ</td>
+  </tr>
+  <tr>
+    <td rowspan="2">⚫ <b>Công cụ</b></td>
+    <td><b>Giày chạy</b></td>
+    <td>Km từng đôi, mức mòn, ước số tuần còn dùng, gán hàng loạt buổi chưa có giày, cho đôi cũ nghỉ</td>
+  </tr>
+  <tr>
+    <td><b>Báo cáo AI</b></td>
+    <td>Báo cáo 5 mục (tổng quan, điểm mạnh, cần lưu ý, dự đoán và chiến lược, gợi ý tuần tới) và <b>Hỏi AI</b> tự do, ví dụ "Tuần này chạy dài bao nhiêu?". AI chỉ dùng số liệu app đã tính</td>
+  </tr>
+</table>
 
-### Trang của một giải
+### 🚴 Đạp xe
+
+<table>
+  <tr>
+    <td width="34%" align="center" valign="top"><img src="docs/screenshots/bike.png" width="230" alt="Mục tiêu km đạp xe tuần này"></td>
+    <td valign="top">
+
+**Mục tiêu tuần này**, ngay đầu mục Đạp xe:
+
+- 🟠 **Vòng tiến độ** "22,4 / 50 km". Đạt mục tiêu thì vòng khép kín và hiện nhãn **Đã đạt**.
+- **% của mục tiêu**, số **km còn thiếu** chia ra mỗi ngày cần đạp bao nhiêu trong số ngày còn lại (hoặc "+X km vượt mục tiêu").
+- **Chuỗi tuần liên tiếp đạt** và chuỗi dài nhất.
+- **7 cột T2 → CN** cho km từng ngày trong tuần.
+- Đặt mục tiêu bằng **chip** 30 / 50 / 80 / 100 / 150 km, hoặc chip **gợi ý = trung bình 4 tuần gần nhất có đạp**, hoặc gõ số bất kỳ. Đặt ở đây hay ở mục Mục tiêu đều được.
+
+</td>
+  </tr>
+  <tr>
+    <td align="center" valign="top"><img src="docs/screenshots/bike-dark.png" width="230" alt="Biểu đồ km đạp xe 12 tuần"></td>
+    <td valign="top">
+
+**12 tuần gần nhất**:
+
+- Tổng km, **tốc độ trung bình** (tổng km ÷ tổng thời gian các buổi có ghi giờ), buổi xa nhất, buổi nhanh nhất (từ 5 km), tổng thời gian.
+- Biểu đồ km mỗi tuần. Khi có mục tiêu: tuần **đạt** tô cam đậm kèm dấu ✓, tuần **chưa đạt** tô nhạt, tuần này tô sọc vì chưa hết tuần, thêm **vạch mục tiêu** nét đứt; câu tóm tắt ghi "Đạt mục tiêu 6/11 tuần đã qua".
+- Bảng các buổi gần đây với km/h.
+
+Km đạp xe **tính riêng**: không cộng vào km chạy, mục tiêu km/tuần chạy bộ, chuỗi tuần, tải tập luyện hay dự đoán thành tích. Ngày có đạp xe vẫn giữ **chuỗi ngày**.
+
+</td>
+  </tr>
+</table>
+
+### 🏁 Trang của một giải
 
 Đếm ngược tới ngày thi, thanh tiến độ, buổi tiếp theo, biểu đồ km theo tuần, chọn thứ chạy mặc định cho từng loại buổi, và tab **Tham khảo** (các mức pace, mục tiêu A/B/C, nguyên tắc tập). Cuối trang là mục **Quản lý giải**: sửa tên, ngày, cự ly, đổi giáo án (kể cả sinh lại giáo án riêng), hoặc xoá giải. Xoá giải không xoá nhật ký chạy.
 
-### Cài đặt
+### 🔧 Cài đặt
 
-- **Giao diện**: sáng, tối, hoặc theo máy.
-- **Đọc ảnh Strava tự động**: Gemini API key (lấy miễn phí ở [Google AI Studio](https://aistudio.google.com/apikey)), tên model, nút thử kết nối.
-- **Thời tiết lúc chạy**: tìm thành phố hoặc dùng vị trí hiện tại, chọn giờ bạn hay chạy, lấy thời tiết cho các buổi cũ, và tuỳ chọn kèm thời tiết vào thông báo sáng.
-- **Nhắc chạy trên điện thoại**: bật/tắt, giờ nhắc khi app mở, gửi thử, kiểm tra máy chủ.
-- **Dung lượng**: ảnh chiếm bao nhiêu, còn chỗ cho khoảng bao nhiêu ảnh, dữ liệu đã được lưu bền chưa.
-- **Sao lưu và khôi phục**: một file JSON chứa toàn bộ giải, giáo án, nhật ký kèm ảnh, giày, mục tiêu. Khôi phục là **gộp** vào dữ liệu hiện có, không xoá gì.
+| | |
+| --- | --- |
+| 🎨 **Giao diện** | Sáng, tối, hoặc theo máy |
+| 🤖 **Đọc ảnh Strava tự động** | Gemini API key (lấy miễn phí ở [Google AI Studio](https://aistudio.google.com/apikey)), tên model, nút thử kết nối |
+| 🌤️ **Thời tiết lúc chạy** | Tìm thành phố hoặc dùng vị trí hiện tại, chọn giờ bạn hay chạy, lấy thời tiết cho các buổi cũ, tuỳ chọn kèm thời tiết vào thông báo sáng |
+| 🔔 **Nhắc chạy trên điện thoại** | Bật/tắt, giờ nhắc khi app mở, gửi thử, kiểm tra máy chủ |
+| 💾 **Dung lượng** | Ảnh chiếm bao nhiêu, còn chỗ cho khoảng bao nhiêu ảnh, dữ liệu đã được lưu bền chưa |
+| 📦 **Sao lưu và khôi phục** | Một file JSON chứa toàn bộ giải, giáo án, nhật ký kèm ảnh, giày, mục tiêu. Khôi phục là **gộp** vào dữ liệu hiện có, không xoá gì |
 
-### Nhắc chạy
+### 🔔 Nhắc chạy
 
 Thông báo đẩy lúc **6:30 sáng** (giờ Việt Nam) kể cả khi đã đóng app, áp dụng cho mọi giải đang có giáo án:
 
@@ -176,13 +323,16 @@ Thông báo đẩy lúc **6:30 sáng** (giờ Việt Nam) kể cả khi đã đ�
 | Ngày nghỉ trong giáo án | "Hôm nay không có buổi chạy" kèm một bài tập bổ trợ (15 gợi ý: chống đẩy, squat, plank…) |
 | Không có giáo án nào đang chạy | Không làm phiền |
 
-Trên iPhone, thông báo chỉ hoạt động khi app đã được thêm ra màn hình chính và mở từ icon đó (iOS 16.4 trở lên).
+> [!NOTE]
+> Trên iPhone, thông báo chỉ hoạt động khi app đã được thêm ra màn hình chính và mở từ icon đó (iOS 16.4 trở lên).
+
+<div align="right"><a href="#top">↑ Lên đầu trang</a></div>
 
 ---
 
-## Cách app tính toán
+## 🧮 Cách app tính toán
 
-Mọi con số đều do app tính bằng quy tắc minh bạch, chạy ngay trên máy. AI chỉ diễn giải những con số đó, không tự tính số nào.
+Mọi con số đều do app tính bằng quy tắc minh bạch, chạy ngay trên máy. **AI chỉ diễn giải những con số đó, không tự tính số nào.**
 
 ### Dự đoán thành tích
 
@@ -208,12 +358,13 @@ Mỗi buổi chạy quy ra **km quy đổi** = km × hệ số cường độ: n
 
 | Tỷ lệ | Vùng |
 | --- | --- |
-| dưới 0,8 | Đang giảm tải |
-| 0,8 – 1,3 | Vùng an toàn |
-| 1,3 – 1,5 | Tăng nhanh |
-| trên 1,5 | Tăng quá nhanh |
+| dưới 0,8 | 🔵 Đang giảm tải |
+| 0,8 – 1,3 | 🟢 Vùng an toàn |
+| 1,3 – 1,5 | 🟠 Tăng nhanh |
+| trên 1,5 | 🔴 Tăng quá nhanh |
 
-Đây là chỉ báo xu hướng để tránh tăng tải đột ngột, không phải chẩn đoán chấn thương.
+> [!CAUTION]
+> Đây là chỉ báo xu hướng để tránh tăng tải đột ngột, không phải chẩn đoán chấn thương.
 
 ### Hiệu chỉnh nhiệt
 
@@ -221,11 +372,11 @@ Theo quy tắc **nhiệt độ + điểm sương** (°F) quen thuộc với dân
 
 | Nhiệt độ + điểm sương | Chậm đi | Nhãn |
 | --- | --- | --- |
-| ≤ 100°F | 0% | Mát |
-| 110 / 120°F | 0,5% / 1% | Mát |
-| 130 / 140 / 150°F | 2% / 3% / 4,5% | Ấm |
-| 160 / 170°F | 6% / 8% | Nóng ẩm |
-| 180°F trở lên | 10%, cộng 0,2% mỗi °F, tối đa 15% | Rất nóng ẩm |
+| ≤ 100°F | 0% | 🟢 Mát |
+| 110 / 120°F | 0,5% / 1% | 🟢 Mát |
+| 130 / 140 / 150°F | 2% / 3% / 4,5% | 🟡 Ấm |
+| 160 / 170°F | 6% / 8% | 🟠 Nóng ẩm |
+| 180°F trở lên | 10%, cộng 0,2% mỗi °F, tối đa 15% | 🔴 Rất nóng ẩm |
 
 Nội suy tuyến tính giữa các mốc. Ví dụ sáng hè 29°C, điểm sương 25°C cho khoảng 6%: pace 6:30 tương đương khoảng 6:07 khi trời mát.
 
@@ -244,39 +395,42 @@ Chỉ đụng tới buổi **chưa chạy**; không đụng buổi thi đấu, t
 - **Buổi chất lượng** thay đổi theo giai đoạn: fartlek và đạp dốc ở nền tảng, interval và tempo khi xây sức bền, buổi ở đúng pace thi ở giai đoạn đặc thù, và một buổi **chạy thử hết sức** để đối chiếu mục tiêu.
 - Cần còn ít nhất 6 tuần tới ngày thi. Giáo án sinh ra có cùng cấu trúc với giáo án dựng sẵn, nên sửa, xoá buổi và tự điều chỉnh đều chạy như thường.
 
-### Chuỗi, PR và giày
+### Chuỗi, PR, giày và mục tiêu đạp xe
 
 - **Chuỗi tuần đạt**: số tuần liên tiếp đạt mục tiêu số buổi/tuần, hoặc km/tuần, hoặc mặc định 3 buổi/tuần. Ngày nghỉ đúng giáo án không làm đứt chuỗi. Tuần này chưa đạt thì chưa tính là đứt.
 - **Chuỗi ngày**: số ngày liên tục có vận động, tính tới hôm nay (hoặc hôm qua nếu hôm nay chưa có buổi nào). Đạp xe được tính, đi bộ không.
 - **PR**: buổi chạy có thời gian và km lệch tối đa ±5% so với 5 / 10 / 21,1 / 42,2 km.
 - **Giày**: km = km đã chạy trước khi dùng app + các buổi gắn với đôi đó. Mặc định nên thay ở 700 km, nhắc từ 80%.
+- **Mục tiêu đạp xe**: chỉ có một mục tiêu km đạp xe/tuần tại một lúc; chuỗi tuần đạp xe đếm riêng, không ảnh hưởng chuỗi tuần chạy bộ. Gợi ý = trung bình km của 4 tuần gần nhất có đạp, làm tròn tới 5 km.
 
 PR, chuỗi, km giày, dự đoán và tải đều được **tính lại từ nhật ký mỗi lần**, nên sửa hay xoá một buổi là mọi con số tự đúng.
 
 ### Môn nào được tính vào đâu
 
-| | Chạy | Đi bộ | Đạp xe | Khác |
+| | 🏃 Chạy | 🚶 Đi bộ | 🚴 Đạp xe | ➕ Khác |
 | --- | :-: | :-: | :-: | :-: |
-| Km tuần, km tháng, tổng km, mục tiêu km/buổi, chuỗi tuần | ✓ | | | ✓ |
-| Chuỗi ngày | ✓ | | ✓ | ✓ |
-| PR, dự đoán, xu hướng pace, thể lực, tải tập luyện | ✓ | | | |
-| Km của giày | ✓ | ✓ | | |
-| Mục Đạp xe trong Thống kê, mục tiêu km đạp xe/tuần | | | ✓ | |
+| Km tuần, km tháng, tổng km, mục tiêu km/buổi, chuỗi tuần | ✅ | | | ✅ |
+| Chuỗi ngày | ✅ | | ✅ | ✅ |
+| PR, dự đoán, xu hướng pace, thể lực, tải tập luyện | ✅ | | | |
+| Km của giày | ✅ | ✅ | | |
+| Mục Đạp xe trong Thống kê, mục tiêu km đạp xe/tuần | | | ✅ | |
 
 Đạp xe lưu pace phút/km như mọi buổi khác, chỉ đổi sang km/h khi hiển thị và khi nhập, nên file sao lưu không đổi định dạng.
 
+<div align="right"><a href="#top">↑ Lên đầu trang</a></div>
+
 ---
 
-## Quyền riêng tư và dữ liệu
+## 🔐 Quyền riêng tư và dữ liệu
 
 | Dữ liệu | Nằm ở đâu | Có rời khỏi máy không |
 | --- | --- | --- |
-| Giải, giáo án, mục tiêu, giày, cài đặt | `localStorage` của trình duyệt | Không |
-| Nhật ký chạy và ảnh | IndexedDB `bn-runs` | Không. **Ảnh không bao giờ rời máy**, trừ lúc bạn chủ động đọc ảnh bằng Gemini |
-| Ảnh gửi đi để AI đọc | Google Gemini | Có, khi bạn chọn ảnh và đã có API key. Gửi thẳng từ trình duyệt tới Google, không qua máy chủ của app |
-| Số liệu cho báo cáo và hỏi AI | Google Gemini | Có, khi bạn bấm phân tích hoặc hỏi. Chỉ số liệu đã tổng hợp, không có ảnh |
-| Thời tiết | Open-Meteo | Toạ độ đã làm tròn khoảng 10 km và ngày chạy |
-| Nhắc chạy bằng thông báo đẩy | Upstash Redis của app | Danh sách ngày tập kèm tên buổi, loại buổi, pace, cờ đã chạy, múi giờ, địa chỉ nhận thông báo. Thêm toạ độ đã làm tròn nếu bật thời tiết trong thông báo. Tắt nhắc nhở là bản ghi bị xoá |
+| Giải, giáo án, mục tiêu, giày, cài đặt | `localStorage` của trình duyệt | 🟢 Không |
+| Nhật ký chạy và ảnh | IndexedDB `bn-runs` | 🟢 Không. **Ảnh không bao giờ rời máy**, trừ lúc bạn chủ động đọc ảnh bằng Gemini |
+| Ảnh gửi đi để AI đọc | Google Gemini | 🟡 Có, khi bạn chọn ảnh và đã có API key. Gửi thẳng từ trình duyệt tới Google, không qua máy chủ của app |
+| Số liệu cho báo cáo và hỏi AI | Google Gemini | 🟡 Có, khi bạn bấm phân tích hoặc hỏi. Chỉ số liệu đã tổng hợp, không có ảnh |
+| Thời tiết | Open-Meteo | 🟡 Toạ độ đã làm tròn khoảng 10 km và ngày chạy |
+| Nhắc chạy bằng thông báo đẩy | Upstash Redis của app | 🟡 Danh sách ngày tập kèm tên buổi, loại buổi, pace, cờ đã chạy, múi giờ, địa chỉ nhận thông báo. Thêm toạ độ đã làm tròn nếu bật thời tiết trong thông báo. Tắt nhắc nhở là bản ghi bị xoá |
 
 - Gemini API key chỉ nằm trong trình duyệt và **không** có trong file sao lưu. Nên giới hạn key theo tên miền của app trong Google AI Studio.
 - App xin quyền **lưu bền** để trình duyệt không tự dọn dữ liệu khi máy đầy, nhưng không phải trình duyệt nào cũng cho. Hãy thỉnh thoảng xuất file sao lưu.
@@ -284,7 +438,7 @@ PR, chuỗi, km giày, dự đoán và tải đều được **tính lại từ 
 
 ---
 
-## Ứng dụng cài được và dùng offline
+## 📲 Ứng dụng cài được và dùng offline
 
 - **Chạy offline**: service worker giữ sẵn toàn bộ vỏ app. Mở app là hiện ngay từ bộ nhớ đệm, bản mới được tải ngầm cho lần sau; khi có bản mới, app báo "Đã có bản mới" rồi tự tải lại.
 - **Màn hình chờ** chỉ hiện khi mở app từ đầu, tắt ngay khi dữ liệu đã sẵn sàng (tối thiểu 1 giây, tối đa 2,5 giây).
@@ -293,9 +447,11 @@ PR, chuỗi, km giày, dự đoán và tải đều được **tính lại từ 
 - **Thông báo hai tầng**: đẩy từ máy chủ lúc 6:30; nếu chưa cấu hình máy chủ thì nhắc cục bộ (Android dùng Periodic Background Sync, iOS chỉ nhắc khi app đang mở).
 - Giao diện **sáng / tối**, chỉ dùng chiều dọc, chặn bôi đen sao chép chữ ngoài ô nhập liệu, tôn trọng chế độ **giảm chuyển động** của hệ điều hành (tắt pháo hoa).
 
+<div align="right"><a href="#top">↑ Lên đầu trang</a></div>
+
 ---
 
-## Dành cho nhà phát triển
+## 💻 Dành cho nhà phát triển
 
 ### Kiến trúc
 
@@ -309,6 +465,20 @@ PR, chuỗi, km giày, dự đoán và tải đều được **tính lại từ 
 - Mỗi trang HTML tự nạp các module nó cần bằng `<script src>` **theo thứ tự phụ thuộc**: `core.js`, `nav.js` trước, module dữ liệu ở giữa, bộ điều khiển trang ở cuối.
 - **Module thư viện** chỉ export một object. **Bộ điều khiển trang** (`dashboard.js` và các `*-page.js`) không export gì, tự chạy `boot()` và lo toàn bộ DOM của trang đó.
 - Thư mục `api/` là serverless function trên Vercel (Node), `package.json` chỉ phục vụ phần này.
+
+```mermaid
+flowchart TB
+  html["6 trang HTML<br/>index · plan · log · stats · settings · race"] --> ctl["Bộ điều khiển trang<br/>dashboard.js · *-page.js"]
+  ctl --> lib["Module thư viện<br/>runlog · blocks · goals · predict · load · charts · …"]
+  lib --> core["core.js · nav.js"]
+  lib --> ls[("localStorage<br/>giải, giáo án, mục tiêu, giày")]
+  lib --> idb[("IndexedDB bn-runs<br/>nhật ký và ảnh")]
+  lib -. "ảnh, số liệu đã tính" .-> gem(["Google Gemini"])
+  lib -. "toạ độ làm tròn" .-> om(["Open-Meteo"])
+  ctl -. "đăng ký nhắc" .-> api["api/ trên Vercel"]
+  api --> redis[("Upstash Redis")]
+  api -- "6:30 mỗi sáng" --> push(["Web Push"])
+```
 
 ### Cấu trúc thư mục
 
@@ -334,14 +504,14 @@ js/
   blocks.js       Áp giáo án vào một giải: sinh buổi tập, đánh dấu, ghi chú, sửa / xoá buổi
   races.js        Dữ liệu giải đấu
   race-form.js    Tạo / sửa / xoá giải, gắn / đổi / bỏ giáo án (dùng chung trang chủ và trang giải)
-  runlog.js       Nhật ký chạy trong IndexedDB, PR, chuỗi ngày, chuỗi tuần
-  goals.js        Mục tiêu và điều kiện chuỗi tuần
+  runlog.js       Nhật ký trong IndexedDB, PR, chuỗi ngày, chuỗi tuần, môn nào tính vào đâu
+  goals.js        Mục tiêu (kể cả km đạp xe/tuần) và điều kiện chuỗi tuần
   predict.js      Dự đoán thành tích và vùng pace
   load.js         Tải tập luyện
   adapt.js        Tự điều chỉnh giáo án
   weather.js      Thời tiết Open-Meteo và hiệu chỉnh nhiệt
   shoes.js        Giày chạy
-  charts.js       Biểu đồ HTML/SVG tự viết (cột, đường, lịch nhiệt, thanh ngang, tooltip)
+  charts.js       Biểu đồ HTML/SVG tự viết (cột, vạch mục tiêu, đường, lịch nhiệt, thanh ngang, tooltip)
   vision.js       Gemini: đọc ảnh Strava, báo cáo AI, hỏi đáp
   notify.js       Nhắc cục bộ và đăng ký Web Push
   backup.js       Sao lưu / khôi phục file JSON
@@ -366,12 +536,13 @@ vercel.json       Header cache và lịch cron
 | **Template** | Hình dạng một chu kỳ tập (số tuần, giai đoạn, khối lượng từng tuần), không gắn ngày | Dựng sẵn trong code; giáo án sinh ra ở `app-templates` |
 | **Block** | Một lần áp template vào một giải: ngày bắt đầu, buổi đã chạy, ghi chú, buổi đã sửa / xoá / tự điều chỉnh | `app-blocks` |
 | **Race** | Giải đấu: tên, ngày, cự ly, mục tiêu A/B/C, có thể gắn một block | `app-races` |
-| **Run** | Một buổi chạy, đi bộ, đạp xe hay môn khác, có thể kèm ảnh, giày, thời tiết, liên kết với một buổi tập | IndexedDB `bn-runs` |
-| **Goal** | Mục tiêu km/tuần, buổi/tuần, km/tháng, km đạp xe/tuần hoặc thành tích | `app-goals` |
+| **Run** | Một buổi chạy, đi bộ, đạp xe hay môn khác (`kind`: `run` / `walk` / `bike` / `other`), có thể kèm ảnh, giày, thời tiết, liên kết với một buổi tập | IndexedDB `bn-runs` |
+| **Goal** | Mục tiêu km/tuần, buổi/tuần, km/tháng, km đạp xe/tuần (`bike_weekly_km`) hoặc thành tích | `app-goals` |
 
 - Sửa buổi không bao giờ đụng vào template: thay đổi nằm ở `block.edits`, `block.removed`, `block.adj`. Luôn đọc buổi tập qua `Blocks.sessionsOf()`.
 - Mã buổi tập là `'w' + chỉ số tuần + khoá ngày`, dùng làm khoá cho đánh dấu, ghi chú, sửa và liên kết nhật ký.
 - PR, chuỗi, km giày, dự đoán, tải **không lưu**, luôn tính lại từ nhật ký.
+- Môn nào tính vào đâu đi qua các hàm của `RunLog` (`countsKm`, `countsDay`, `usesShoes`, `isBike`), không so `kind` rải rác.
 
 <details>
 <summary><b>Toàn bộ khoá lưu trữ</b></summary>
@@ -408,7 +579,10 @@ Mở `http://localhost:<port>/index.html`. Phần `api/` chỉ chạy trên Verc
 
 1. Thêm `<script src>` vào mọi trang cần nó, đúng vị trí theo thứ tự phụ thuộc.
 2. Thêm vào mảng `CORE` trong `sw.js`.
-3. **Tăng số `CACHE` trong `sw.js`** (`bn27-cache-vNN`). Bước này cần cho mọi thay đổi đáng kể, không chỉ khi thêm file: service worker phục vụ bản trong bộ nhớ đệm trước, không tăng số thì người dùng cũ vẫn thấy bản cũ.
+3. **Tăng số `CACHE` trong `sw.js`** (`bn27-cache-vNN`).
+
+> [!WARNING]
+> Bước 3 cần cho **mọi thay đổi đáng kể**, không chỉ khi thêm file: service worker phục vụ bản trong bộ nhớ đệm trước, không tăng số thì người dùng cũ vẫn thấy bản cũ.
 
 Thêm trường mới cho một buổi chạy thì phải sửa cả `hydrate` và `record` trong `runlog.js`, lẫn phần xuất và khôi phục trong `backup.js`.
 
@@ -444,9 +618,19 @@ curl https://<tên-miền>/api/cron -H "Authorization: Bearer <CRON_SECRET>"
 
 Kết quả dạng `{"ok":true,"total":1,"sent":1,"skipped":0,"dropped":0,"withWx":1}`. `withWx` là số thông báo có kèm thời tiết.
 
+### Ghi chú kỹ thuật
+
+- **Service worker**: vỏ app (HTML/CSS/JS/JSON) trả ngay từ bộ nhớ đệm rồi tải bản mới ngầm (stale-while-revalidate); icon và font cache dài hạn. Mọi đường dẫn `/api/` và mọi request tới tên miền khác (Gemini, Open-Meteo) đi thẳng ra mạng, không qua cache.
+- **Đọc ảnh nhanh**: gọi thẳng từ trình duyệt tới Gemini (model mặc định `gemini-3.5-flash-lite`), ảnh thu còn 960px để gửi song song với bản 1400px để lưu, ép trả JSON theo schema với `temperature: 0`, và `preconnect` tới Google khi mở trang.
+- **`api/cron.js` không chặn theo giờ người dùng chọn**: với cron một lần mỗi ngày, chặn như vậy sẽ làm thông báo không bao giờ được gửi nếu giờ chọn muộn hơn giờ cron. Cùng toạ độ và giờ chỉ hỏi Open-Meteo một lần; Open-Meteo lỗi thì thông báo vẫn gửi, chỉ thiếu dòng thời tiết.
+- **Nhận ảnh chia sẻ**: `POST ./share` được service worker cất vào cache `bn27-share` rồi chuyển hướng tới `log.html?share=1`; trang Nhập nhanh lấy ảnh ra và dọn cache.
+- **Thời tiết**: ngày gần đây (10 ngày) lấy từ API dự báo của Open-Meteo, ngày cũ hơn từ kho lưu trữ ERA5 (trễ khoảng 5 ngày); các buổi cũ được gom theo khoảng tối đa 120 ngày cho mỗi lần hỏi.
+
+<div align="right"><a href="#top">↑ Lên đầu trang</a></div>
+
 ---
 
-## Gặp trục trặc
+## 🩺 Gặp trục trặc
 
 <details>
 <summary><b>App vẫn hiện bản cũ sau khi deploy</b></summary>
@@ -485,6 +669,12 @@ Kiểm tra API key ở Cài đặt → Thử kết nối. Lỗi "không tìm th�
 </details>
 
 <details>
+<summary><b>Buổi đạp xe không cộng vào km tuần</b></summary>
+
+Đúng như thiết kế: km đạp xe tính riêng ở mục **Thống kê → Đạp xe** và mục tiêu km đạp xe/tuần, không cộng vào km chạy. Xem [môn nào được tính vào đâu](#môn-nào-được-tính-vào-đâu). Nếu một buổi bị lưu nhầm loại, bấm **Sửa** trong nhật ký và đổi loại.
+</details>
+
+<details>
 <summary><b>Ảnh hoặc dữ liệu biến mất</b></summary>
 
 Trình duyệt có thể dọn IndexedDB khi máy thiếu chỗ. Xem mục Dung lượng ở Cài đặt để biết dữ liệu đã được lưu bền chưa, và khôi phục từ file sao lưu gần nhất.
@@ -498,10 +688,13 @@ Mở trang chủ ít nhất một lần để `migrate.js` chạy. Nó đọc d�
 
 ---
 
-## Ghi chú kỹ thuật
+<div align="center">
 
-- **Service worker**: vỏ app (HTML/CSS/JS/JSON) trả ngay từ bộ nhớ đệm rồi tải bản mới ngầm (stale-while-revalidate); icon và font cache dài hạn. Mọi đường dẫn `/api/` và mọi request tới tên miền khác (Gemini, Open-Meteo) đi thẳng ra mạng, không qua cache.
-- **Đọc ảnh nhanh**: gọi thẳng từ trình duyệt tới Gemini (model mặc định `gemini-3.5-flash-lite`), ảnh thu còn 960px để gửi song song với bản 1400px để lưu, ép trả JSON theo schema với `temperature: 0`, và `preconnect` tới Google khi mở trang.
-- **`api/cron.js` không chặn theo giờ người dùng chọn**: với cron một lần mỗi ngày, chặn như vậy sẽ làm thông báo không bao giờ được gửi nếu giờ chọn muộn hơn giờ cron. Cùng toạ độ và giờ chỉ hỏi Open-Meteo một lần; Open-Meteo lỗi thì thông báo vẫn gửi, chỉ thiếu dòng thời tiết.
-- **Nhận ảnh chia sẻ**: `POST ./share` được service worker cất vào cache `bn27-share` rồi chuyển hướng tới `log.html?share=1`; trang Nhập nhanh lấy ảnh ra và dọn cache.
-- **Thời tiết**: ngày gần đây (10 ngày) lấy từ API dự báo của Open-Meteo, ngày cũ hơn từ kho lưu trữ ERA5 (trễ khoảng 5 ngày); các buổi cũ được gom theo khoảng tối đa 120 ngày cho mỗi lần hỏi.
+<img src="icons/icon-192.png" width="48" alt="">
+
+**RUNN · Nhật ký chạy**<br>
+<sub>Làm cho người chạy bộ Việt Nam · dữ liệu của bạn ở lại trong máy của bạn</sub>
+
+[www.runn.io.vn](https://www.runn.io.vn) · [↑ Lên đầu trang](#top)
+
+</div>
