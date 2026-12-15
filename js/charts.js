@@ -205,11 +205,11 @@ window.Charts = (function (Core) {
 
   // Đường tự vẽ từ trái sang: đặt dash bằng đúng độ dài đường rồi cho offset về 0.
   // Phải đo sau khi đã chèn vào DOM, trước đó getTotalLength() chưa có gì để đo.
-  // Lớp ch-draw do JS gắn, nên khi người dùng chọn giảm chuyển động thì CSS trong
-  // .ch-draw không bao giờ áp dụng.
+  // Lớp ch-draw do JS gắn, nên khi người dùng chọn giảm chuyển động, hoặc mở lại trang
+  // trong cùng phiên (Core.calm), thì CSS trong .ch-draw không bao giờ áp dụng.
   function drawLine(box) {
     var svg = box.firstChild, path = box.querySelector('.ch-line'), len;
-    if (!svg || !path || !path.getTotalLength || Core.reduced()) return;
+    if (!svg || !path || !path.getTotalLength || Core.calm()) return;
     try { len = path.getTotalLength(); } catch (e) { return; }
     if (!len) return;
     path.style.strokeDasharray = len;

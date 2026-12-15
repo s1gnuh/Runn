@@ -101,45 +101,11 @@ img{max-width:100%}
   --shadow-1: var(--d-shadow-1); --shadow-2: var(--d-shadow-2); --shadow-3: var(--d-shadow-3);
 }
 
-/* chuyển trang mượt bằng View Transitions — trình duyệt chưa hỗ trợ thì bỏ qua, điều hướng vẫn bình thường */
-@view-transition {
-  navigation: auto;
-}
-/* Đổi module: nội dung cũ mờ đi và trượt nhẹ theo chiều di chuyển trong
-   menu đáy, nội dung mới trượt vào từ phía đối diện. nav.js đặt data-nav trên
-   <html> nên chỉ cần một bộ keyframe: chiều nằm trong biến --nav-dx. Mặc định
-   0px là mờ dần thuần tuý — vào thẳng bằng URL, hoặc đi index ↔ race cùng nhánh.
-   Biến kế thừa xuống được vì pseudo view transition là con của :root. Chỉ
-   opacity + transform, và ở đây transform chạy trên ẢNH CHỤP của trang — một
-   texture trên GPU — nên không bắt máy vẽ lại nội dung. */
-::view-transition-group(root) { animation-duration: 190ms; }
-::view-transition-old(root) { animation: vt-out 110ms var(--ease-out) both; }
-::view-transition-new(root) { animation: vt-in 190ms var(--ease-out) both; }
-@keyframes vt-out { to { opacity: 0; transform: translateX(calc(var(--nav-dx, 0px) * -1)); } }
-@keyframes vt-in { from { opacity: 0; transform: translateX(calc(var(--nav-dx, 0px) * 1.4)); } }
-html[data-nav="f"] { --nav-dx: 16px; }
-html[data-nav="b"] { --nav-dx: -16px; }
-@media (prefers-reduced-motion: reduce) {
-  ::view-transition-old(root), ::view-transition-new(root) { animation: none; }
-  ::view-transition-group(nav-ind) { animation: none; }
-}
-/* menu bar giữ nguyên vị trí, không crossfade cùng nội dung trang khi chuyển tab */
-.navbar { view-transition-name: app-navbar; contain: layout; }
-/* Thanh menu đứng yên: nhóm phải 0s, không phải 250ms mặc định. Nó căn giữa bằng
-   margin:0 auto trong max-width 760px, nên chỉ cần trang dài/ngắn khác nhau làm thanh
-   cuộn hiện ra là tâm lệch vài px — để nhóm tự nội suy thì nó trôi thấy rõ. */
-::view-transition-group(app-navbar) { animation-duration: 0s; }
-::view-transition-old(app-navbar), ::view-transition-new(app-navbar) { animation: none; mix-blend-mode: normal; }
-/* Thanh chỉ báo tab trượt bằng chính view transition. PHẢI khai báo rõ thời
-   lượng: mặc định của trình duyệt là 250ms trong khi nội dung trang chỉ chạy
-   190ms, lệch nhau nên trang đã đổi xong mà thanh còn đang đi — đó là cú giật
-   thấy được lúc chuyển tab. Và animation:none trên old/new để hai ảnh thanh
-   không chồng mờ lên nhau: view transition mặc định trộn bằng
-   mix-blend-mode: plus-lighter, hai thanh xanh đè nhau sẽ loé sáng giữa đường.
-   Đặt sau khối prefers-reduced-motion là có chủ ý: hai rule này chỉ đặt
-   duration/timing, còn animation-name ở đó đã reset về none nên vẫn tắt hẳn. */
-::view-transition-group(nav-ind) { animation-duration: 190ms; animation-timing-function: var(--ease-out); }
-::view-transition-old(nav-ind), ::view-transition-new(nav-ind) { animation: none; mix-blend-mode: normal; }
+/* Không dùng View Transitions giữa các trang — đã thử và bỏ. Trình duyệt chụp ảnh
+   cả trang rồi mới chạy hiệu ứng, trong lúc đó trang không bấm được; lớp kính mờ
+   của menu phải tính lại ở khung cuối nên giật một cái; trên điện thoại yếu thì
+   cộng lại thành lag. Đổi tab phải tức thì: chuyển động duy nhất lúc đổi trang là
+   thanh chỉ báo ở menu đáy (.nav-ind), chạy trên trang thật nên không chặn gì. */
 * { box-sizing: border-box; }
 /* Không cho bôi đen / sao chép chữ của app; ô nhập vẫn chọn được để sửa và dán. */
 html { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
@@ -178,15 +144,6 @@ p { margin: 0; }
   background: var(--surface); border-top: 1px solid var(--line);
   transform: translateZ(0); -webkit-transform: translateZ(0);
 }
-@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
-  /* bán kính blur vừa phải: hiệu ứng kính vẫn rõ nhưng máy phải tính lại ít
-     hơn hẳn ở mỗi khung hình khi cuộn */
-  .navbar {
-    background: color-mix(in srgb, var(--surface) 94%, transparent);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-  }
-}
 .navbar-item { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; padding: 6px 2px; border-radius: var(--r-md); color: var(--muted); text-decoration: none; transition: color var(--dur-2), background var(--dur-2); }
 .navbar-item:hover { color: var(--fg); }
 /* Cố ý KHÔNG thu nhỏ ô khi bấm. Bấm xong là điều hướng chạy ngay, nên view
@@ -195,15 +152,17 @@ p { margin: 0; }
    Phản hồi chạm ở đây là chính cú chuyển trang, không cần thêm. */
 .navbar-item:active { color: var(--fg); }
 .navbar-item.on { color: var(--easy); background: var(--easy-bg); }
-/* Thanh chỉ báo tab đang mở. Menu dùng tải lại trang nên không trượt bằng JS
-   được; nhưng view-transition-name khiến trình duyệt nội suy vị trí giữa trang cũ
-   và trang mới, nên nó TRƯỢT sang tab mới thay vì nhảy cóc. Trình duyệt không hỗ
-   trợ View Transitions thì thanh vẫn hiện đúng chỗ, chỉ là không trượt.
-   100% ở đây là hộp padding của .navbar, nên phải trừ đi 12px padding ngang. */
-.nav-ind { position: absolute; top: 0; height: 3px; pointer-events: none;
-  left: calc(6px + var(--n) * (100% - 12px) / var(--c)); width: calc((100% - 12px) / var(--c));
-  border-radius: 0 0 var(--r-pill) var(--r-pill); background: var(--easy);
-  view-transition-name: nav-ind; }
+/* Thanh chỉ báo tab đang mở. Mỗi tab là một trang riêng, nên nav.js nhớ tab vừa
+   rời trong sessionStorage, vẽ thanh ở đó rồi mới đổi --n sang tab hiện tại để
+   transition trượt nó sang. Chỉ transform, trên một phần tử 3px: không tốn gì.
+   100% trong width là hộp padding của .navbar (trừ 12px padding ngang); 100%
+   trong translateX là bề rộng của chính thanh, tức đúng một ô. */
+.nav-ind { position: absolute; top: 0; left: 6px; height: 3px; pointer-events: none;
+  width: calc((100% - 12px) / var(--c));
+  transform: translateX(calc(var(--n) * 100%));
+  transition: transform var(--dur-2) var(--ease-out);
+  border-radius: 0 0 var(--r-pill) var(--r-pill); background: var(--easy); }
+@media (prefers-reduced-motion: reduce) { .nav-ind { transition: none; } }
 .navbar-item .nav-icon { width: 23px; height: 23px; flex: 0 0 auto; }
 .navbar-item .nav-label { font-size: var(--fs-xs); font-weight: 600; letter-spacing: .01em; line-height: 1; white-space: nowrap; }
 
@@ -412,6 +371,8 @@ ul.rules { margin: 0; padding-left: 18px; display: flex; flex-direction: column;
   100% { transform: rotate(-90deg) scale(1); }
 }
 @media (prefers-reduced-motion: reduce) { .ring-box.hit .ring { animation: none; } }
+/* Mở lại trang trong cùng phiên thì vòng không quét (Core.calm) nên cũng không nảy. */
+.fx-calm .ring-box.hit .ring { animation: none; }
 .ring { width: 100%; height: 100%; transform: rotate(-90deg); }
 .ring-track { fill: none; stroke: var(--line); stroke-width: 11; }
 .ring-fill { fill: none; stroke: url(#ringGrad); stroke-width: 11; stroke-linecap: round; transition: stroke-dashoffset .75s var(--ease-out); }
@@ -440,9 +401,6 @@ ul.rules { margin: 0; padding-left: 18px; display: flex; flex-direction: column;
 
 /* tabs */
 .tabs { position: sticky; top: max(0px, env(safe-area-inset-top, 0px)); z-index: 30; display: flex; gap: 4px; padding: 5px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-sm); overflow-x: auto; scrollbar-width: none; }
-@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
-  .tabs { background: color-mix(in srgb, var(--surface) 94%, transparent); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
-}
 .tabs::-webkit-scrollbar { display: none; }
 .tabs button { flex: 1 0 auto; white-space: nowrap; font: inherit; font-size: var(--fs-md); font-weight: 600; padding: 9px 14px; border: 0; border-radius: var(--r-xs); background: transparent; color: var(--muted); cursor: pointer; transition: background .18s, color .18s, transform .12s; }
 .tabs button:hover { color: var(--fg); }
@@ -742,9 +700,6 @@ a.btn-sm:hover { border-color: var(--fg); }
   font: inherit; color: var(--fg); text-align: left; cursor: pointer;
   background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg);
   box-shadow: var(--shadow-1); transition: border-color .18s, box-shadow .18s;
-}
-@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
-  .sv-btn { background: color-mix(in srgb, var(--surface) 94%, transparent); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
 }
 .sv-btn:hover { border-color: color-mix(in srgb, var(--c, var(--fg)) 40%, var(--line)); }
 .sv-btn:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }

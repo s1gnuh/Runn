@@ -254,6 +254,21 @@ window.Core = (function (I18n) {
   function reduced() {
     try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; }
   }
+  // Hiệu ứng VÀO TRANG (thẻ so le, số đếm từ 0, vòng quét, đường tự vẽ) chỉ chạy ở
+  // lần đầu mở mỗi trang trong phiên. Đổi qua lại giữa các tab mà lần nào nội dung
+  // cũng phải chờ hiện dần thì người dùng thấy là lag, không phải là vui. Cờ nằm
+  // ở sessionStorage nên mở app lại từ đầu thì được xem lại một lần. Số đổi NGAY
+  // TRÊN TRANG (lưu buổi mới, đổi kỳ) vẫn đếm như thường — xem countUp.
+  var SEEN = (function () {
+    var k = 'fx-seen:' + ((location.pathname.split('/').pop() || 'index.html').toLowerCase());
+    try {
+      if (sessionStorage.getItem(k)) return true;
+      sessionStorage.setItem(k, '1');
+    } catch (e) {}
+    return false;
+  })();
+  if (SEEN) document.documentElement.classList.add('fx-calm');
+  function calm() { return SEEN || reduced(); }
   // Hai khung hình: khung đầu để trình duyệt ghi nhận trạng thái bắt đầu, khung sau
   // mới đổi sang trạng thái cuối. Thiếu bước này thì transition không chạy, vì cả hai
   // giá trị cùng được đặt trong một lần tính kiểu.
@@ -267,13 +282,13 @@ window.Core = (function (I18n) {
   function sweepRing(host, offset) {
     var c = host && host.querySelector ? host.querySelector('.ring-fill') : null;
     if (!c) return;
-    if (reduced()) { c.setAttribute('stroke-dashoffset', offset); return; }
+    if (calm()) { c.setAttribute('stroke-dashoffset', offset); return; }
     nextFrame(function () { c.setAttribute('stroke-dashoffset', offset); });
   }
   // Thẻ vào trang so le: đặt --i cho từng con để CSS tính animation-delay. Chặn ở
   // tham số cap để danh sách vài trăm buổi không phải chờ hàng chục giây mới hiện hết.
   function stagger(host, cap) {
-    if (!host || !host.children || reduced()) return;
+    if (!host || !host.children || calm()) return;
     // Chỉ chạy ở lần vẽ đầu. Các trang vẽ lại cả danh sách sau mỗi thay đổi dữ liệu
     // (đánh dấu xong một buổi chẳng hạn), mà cho cả trang nhấp nháy vào lại ở đúng
     // lúc pháo hoa đang nổ thì rối mắt chứ không vui.
@@ -303,7 +318,7 @@ window.Core = (function (I18n) {
     var had = node.getAttribute('data-count');
     var from = had == null ? 0 : (Number(had) || 0);
     node.setAttribute('data-count', to);
-    if (from === to || reduced() || !window.requestAnimationFrame) { setNum(node, f(to)); return; }
+    if (from === to || reduced() || (had == null && SEEN) || !window.requestAnimationFrame) { setNum(node, f(to)); return; }
     var ms = dur == null ? 750 : dur, t0 = 0;
     setNum(node, f(from));
     requestAnimationFrame(function step(t) {
@@ -322,6 +337,6 @@ window.Core = (function (I18n) {
     pad: pad, iso: iso, fromIso: fromIso, fmt: fmt, today0: today0, addDays: addDays,
     fmtKm: fmtKm, fmtNum: fmtNum, fmtDuration: fmtDuration, esc: esc, uid: uid, qs: qs,
     store: store, toast: toast, FX: FX, registerSW: registerSW, lockOrientation: lockOrientation,
-    reduced: reduced, nextFrame: nextFrame, sweepRing: sweepRing, stagger: stagger, countUp: countUp
+    reduced: reduced, calm: calm, nextFrame: nextFrame, sweepRing: sweepRing, stagger: stagger, countUp: countUp
   };
 })(window.I18n);

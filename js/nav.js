@@ -28,20 +28,21 @@ window.Nav = (function () {
     return 'home'; // index.html, race.html và đường dẫn gốc đều thuộc nhánh trang chủ
   }
 
-  /* Chiều chuyển module. Mỗi lần đổi trang là một document mới nên phải nhớ thứ
-     tự tab vừa rời ở sessionStorage. CSS đọc data-nav trên <html> để biết trượt
-     sang trái hay phải; đi tới tab bên phải là 'f', lùi lại là 'b'.
-     Không đọc/ghi được (chế độ riêng tư, dung lượng đầy) thì coi như không có
-     chiều — CSS quay về mờ dần thuần tuý, không vỡ gì cả.
-     Phải đặt ngay lúc render, trước khi trang vẽ lần đầu: view transition lấy style
-     ở thời điểm đó, thuộc tính tới muộn là vô nghĩa. */
+  /* Mỗi tab là một trang riêng nên thanh chỉ báo không tự biết mình vừa ở đâu: nhớ
+     thứ tự tab vừa rời ở sessionStorage, vẽ thanh ở đó, rồi đổi --n để transition
+     trong style.css trượt nó sang. Không đọc/ghi được (chế độ riêng tư, đầy bộ nhớ)
+     thì thanh hiện thẳng đúng chỗ, không trượt — không vỡ gì.
+     Chỉ được gọi một lần mỗi trang: lần hai sẽ đọc lại chính giá trị vừa ghi. */
   var AT_KEY = 'nav-at';
-  function dir(at) {
-    var prev = null;
+  function prevAt(at) {
+    var prev = null, n;
     try { prev = sessionStorage.getItem(AT_KEY); } catch (e) {}
     try { sessionStorage.setItem(AT_KEY, String(at)); } catch (e2) {}
-    if (prev === null || prev === '' || Number(prev) === at) return '';
-    return Number(prev) < at ? 'f' : 'b';
+    n = prev === null || prev === '' ? -1 : Number(prev);
+    return n >= 0 && n < ITEMS.length && n === Math.floor(n) ? n : at;
+  }
+  function still() {
+    try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; }
   }
 
   function render() {
@@ -49,8 +50,8 @@ window.Nav = (function () {
     if (!host) return;
     var cur = current(), at = 0;
     ITEMS.forEach(function (it, i) { if (it.page === cur) at = i; });
-    var d = dir(at), root = document.documentElement;
-    if (d) root.setAttribute('data-nav', d); else root.removeAttribute('data-nav');
+    var from = prevAt(at);
+    if (from !== at && (still() || !window.requestAnimationFrame)) from = at;
     host.innerHTML = ITEMS.map(function (it) {
       var on = it.page === cur;
       return '<a class="navbar-item' + (on ? ' on' : '') + '" href="' + it.href + '"'
@@ -58,11 +59,15 @@ window.Nav = (function () {
         + '<svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + it.icon + '</svg>'
         + '<span class="nav-label">' + it.label + '</span></a>';
     }).join('')
-      // Thanh chỉ báo: chỉ cần biết thứ tự, vị trí do CSS tính. Nhờ
-      // view-transition-name mà trình duyệt tự trượt nó sang tab mới — xem
-      // ::view-transition-group(nav-ind) trong style.css, thời lượng ở đó phải
-      // khớp với nhóm root, lệch nhau là thấy thanh giật.
-      + '<i class="nav-ind" style="--n:' + at + ';--c:' + ITEMS.length + '" aria-hidden="true"></i>';
+      // Thanh chỉ báo: chỉ cần biết thứ tự, vị trí do CSS tính. Vẽ ở tab vừa rời đã.
+      + '<i class="nav-ind" style="--n:' + from + ';--c:' + ITEMS.length + '" aria-hidden="true"></i>';
+    if (from === at) return;
+    // Hai khung hình: khung đầu để trình duyệt vẽ thanh ở vị trí cũ, khung sau mới
+    // đổi --n; đặt cùng một lúc thì transition không có gì để chạy.
+    var ind = host.querySelector('.nav-ind');
+    requestAnimationFrame(function () {
+      requestAnimationFrame(function () { ind.style.setProperty('--n', String(at)); });
+    });
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', render);

@@ -109,14 +109,7 @@ Rules that matter when touching this:
 - Charts are hand-rolled HTML/SVG in `js/charts.js` (columns, heatmap, hbars, spark, table, paceLine) — no chart library. They share one tooltip driven by `data-tip-h` / `data-tip` attributes.
 - Portrait-only: `manifest.json` orientation, `Core.lockOrientation()` (fails silently outside installed PWAs — expected), plus a `.orient-lock` CSS overlay as the real backstop.
 - Text selection/copy is deliberately blocked app-wide in `core.js`, with inputs/textareas exempted.
-- Bottom nav is rendered by `js/nav.js` from one `ITEMS` array; pages only need an empty `<nav id="navbar">`. `race.html` counts as the "home" branch. It also emits `.nav-ind`, the active-tab bar: `nav.js` only passes the tab index and the item count as `--n` / `--c`, CSS computes the position, and `view-transition-name: nav-ind` makes the browser interpolate it across the page load so it slides instead of jumping. Chuyển trang dùng View Transitions (`@view-transition { navigation: auto }`): nhóm `root`,
-`app-navbar` và `nav-ind` **phải cùng một thời lượng** — mặc định của trình duyệt là 250ms,
-để lệch với `root` là thanh chỉ báo giật một cái lúc đổi tab; và `old/new(nav-ind)` phải
-`animation: none; mix-blend-mode: normal`, nếu không hai ảnh thanh chồng nhau sẽ loé sáng vì
-kiểu trộn mặc định `plus-lighter`. Chiều trượt của nội dung trang đến từ `data-nav` trên
-`<html>` (`nav.js` so thứ tự tab với `sessionStorage['nav-at']`) đổi thành biến `--nav-dx`;
-không có thuộc tính thì `--nav-dx` là 0px và trang chỉ mờ dần. `Nav.render()` chỉ được chạy
-một lần mỗi trang: gọi lần hai sẽ đọc lại chính giá trị nó vừa ghi và xoá mất `data-nav`.
+- Bottom nav is rendered by `js/nav.js` from one `ITEMS` array; pages only need an empty `<nav id="navbar">`. `race.html` counts as the "home" branch. It also emits `.nav-ind`, the active-tab bar: `nav.js` only passes the tab index and the item count as `--n` / `--c`, CSS computes the position. `nav.js` remembers the tab you left in `sessionStorage['nav-at']`, draws the bar there, then sets `--n` to the current tab two frames later so a `transform` transition slides it; `Nav.render()` must run once per page or the second call reads back its own write. **No cross-document View Transitions** — tried and removed: the browser snapshots the whole page first (input is blocked meanwhile), the navbar's `backdrop-filter` is re-resolved on the last frame (a visible jolt), and on weak phones it adds up to lag. For the same reason there is no `backdrop-filter` on `.navbar`, `.tabs` or `.sv-btn`. Entrance effects (`Core.stagger`, count-up from 0, `sweepRing`, `Charts.drawLine`) run only on the **first** visit of each page per session (`sessionStorage['fx-seen:<page>']`, `Core.calm()`, `html.fx-calm`): replaying them on every tab switch reads as lag. Values that change on the page itself still count.
  Charts do the same trick for lines — `Charts.drawLine()` measures `getTotalLength()` after insertion and adds `.ch-draw`, so the pace line draws itself.
 
 ## Serverless side (`api/`, `lib/`)
