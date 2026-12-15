@@ -105,14 +105,20 @@ img{max-width:100%}
 @view-transition {
   navigation: auto;
 }
-/* Chỉ mờ dần, không phóng/trượt: đổi opacity chạy thẳng trên GPU nên gần như
-   không tốn gì, trong khi transform cả trang buộc máy vẽ lại toàn bộ ảnh —
-   đó là chỗ máy yếu hay khựng. */
-::view-transition-group(root) { animation-duration: 150ms; }
-::view-transition-old(root) { animation: vt-out 90ms linear both; }
-::view-transition-new(root) { animation: vt-in 150ms linear both; }
-@keyframes vt-out { to { opacity: 0; } }
-@keyframes vt-in { from { opacity: 0; } }
+/* Đổi module: nội dung cũ mờ đi và trượt nhẹ theo chiều di chuyển trong
+   menu đáy, nội dung mới trượt vào từ phía đối diện. nav.js đặt data-nav trên
+   <html> nên chỉ cần một bộ keyframe: chiều nằm trong biến --nav-dx. Mặc định
+   0px là mờ dần thuần tuý — vào thẳng bằng URL, hoặc đi index ↔ race cùng nhánh.
+   Biến kế thừa xuống được vì pseudo view transition là con của :root. Chỉ
+   opacity + transform, và ở đây transform chạy trên ẢNH CHỤP của trang — một
+   texture trên GPU — nên không bắt máy vẽ lại nội dung. */
+::view-transition-group(root) { animation-duration: 190ms; }
+::view-transition-old(root) { animation: vt-out 110ms var(--ease-out) both; }
+::view-transition-new(root) { animation: vt-in 190ms var(--ease-out) both; }
+@keyframes vt-out { to { opacity: 0; transform: translateX(calc(var(--nav-dx, 0px) * -1)); } }
+@keyframes vt-in { from { opacity: 0; transform: translateX(calc(var(--nav-dx, 0px) * 1.4)); } }
+html[data-nav="f"] { --nav-dx: 16px; }
+html[data-nav="b"] { --nav-dx: -16px; }
 @media (prefers-reduced-motion: reduce) {
   ::view-transition-old(root), ::view-transition-new(root) { animation: none; }
   ::view-transition-group(nav-ind) { animation: none; }
@@ -120,6 +126,16 @@ img{max-width:100%}
 /* menu bar giữ nguyên vị trí, không crossfade cùng nội dung trang khi chuyển tab */
 .navbar { view-transition-name: app-navbar; contain: layout; }
 ::view-transition-old(app-navbar), ::view-transition-new(app-navbar) { animation: none; mix-blend-mode: normal; }
+/* Thanh chỉ báo tab trượt bằng chính view transition. PHẢI khai báo rõ thời
+   lượng: mặc định của trình duyệt là 250ms trong khi nội dung trang chỉ chạy
+   190ms, lệch nhau nên trang đã đổi xong mà thanh còn đang đi — đó là cú giật
+   thấy được lúc chuyển tab. Và animation:none trên old/new để hai ảnh thanh
+   không chồng mờ lên nhau: view transition mặc định trộn bằng
+   mix-blend-mode: plus-lighter, hai thanh xanh đè nhau sẽ loé sáng giữa đường.
+   Đặt sau khối prefers-reduced-motion là có chủ ý: hai rule này chỉ đặt
+   duration/timing, còn animation-name ở đó đã reset về none nên vẫn tắt hẳn. */
+::view-transition-group(nav-ind) { animation-duration: 190ms; animation-timing-function: var(--ease-out); }
+::view-transition-old(nav-ind), ::view-transition-new(nav-ind) { animation: none; mix-blend-mode: normal; }
 * { box-sizing: border-box; }
 /* Không cho bôi đen / sao chép chữ của app; ô nhập vẫn chọn được để sửa và dán. */
 html { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }

@@ -28,11 +28,29 @@ window.Nav = (function () {
     return 'home'; // index.html, race.html và đường dẫn gốc đều thuộc nhánh trang chủ
   }
 
+  /* Chiều chuyển module. Mỗi lần đổi trang là một document mới nên phải nhớ thứ
+     tự tab vừa rời ở sessionStorage. CSS đọc data-nav trên <html> để biết trượt
+     sang trái hay phải; đi tới tab bên phải là 'f', lùi lại là 'b'.
+     Không đọc/ghi được (chế độ riêng tư, dung lượng đầy) thì coi như không có
+     chiều — CSS quay về mờ dần thuần tuý, không vỡ gì cả.
+     Phải đặt ngay lúc render, trước khi trang vẽ lần đầu: view transition lấy style
+     ở thời điểm đó, thuộc tính tới muộn là vô nghĩa. */
+  var AT_KEY = 'nav-at';
+  function dir(at) {
+    var prev = null;
+    try { prev = sessionStorage.getItem(AT_KEY); } catch (e) {}
+    try { sessionStorage.setItem(AT_KEY, String(at)); } catch (e2) {}
+    if (prev === null || prev === '' || Number(prev) === at) return '';
+    return Number(prev) < at ? 'f' : 'b';
+  }
+
   function render() {
     var host = document.getElementById('navbar');
     if (!host) return;
     var cur = current(), at = 0;
     ITEMS.forEach(function (it, i) { if (it.page === cur) at = i; });
+    var d = dir(at), root = document.documentElement;
+    if (d) root.setAttribute('data-nav', d); else root.removeAttribute('data-nav');
     host.innerHTML = ITEMS.map(function (it) {
       var on = it.page === cur;
       return '<a class="navbar-item' + (on ? ' on' : '') + '" href="' + it.href + '"'
@@ -41,7 +59,9 @@ window.Nav = (function () {
         + '<span class="nav-label">' + it.label + '</span></a>';
     }).join('')
       // Thanh chỉ báo: chỉ cần biết thứ tự, vị trí do CSS tính. Nhờ
-      // view-transition-name mà trình duyệt tự trượt nó sang tab mới.
+      // view-transition-name mà trình duyệt tự trượt nó sang tab mới — xem
+      // ::view-transition-group(nav-ind) trong style.css, thời lượng ở đó phải
+      // khớp với nhóm root, lệch nhau là thấy thanh giật.
       + '<i class="nav-ind" style="--n:' + at + ';--c:' + ITEMS.length + '" aria-hidden="true"></i>';
   }
 
