@@ -125,6 +125,10 @@ html[data-nav="b"] { --nav-dx: -16px; }
 }
 /* menu bar giữ nguyên vị trí, không crossfade cùng nội dung trang khi chuyển tab */
 .navbar { view-transition-name: app-navbar; contain: layout; }
+/* Thanh menu đứng yên: nhóm phải 0s, không phải 250ms mặc định. Nó căn giữa bằng
+   margin:0 auto trong max-width 760px, nên chỉ cần trang dài/ngắn khác nhau làm thanh
+   cuộn hiện ra là tâm lệch vài px — để nhóm tự nội suy thì nó trôi thấy rõ. */
+::view-transition-group(app-navbar) { animation-duration: 0s; }
 ::view-transition-old(app-navbar), ::view-transition-new(app-navbar) { animation: none; mix-blend-mode: normal; }
 /* Thanh chỉ báo tab trượt bằng chính view transition. PHẢI khai báo rõ thời
    lượng: mặc định của trình duyệt là 250ms trong khi nội dung trang chỉ chạy
@@ -172,7 +176,7 @@ p { margin: 0; }
   display: flex; gap: 2px; padding: 7px 6px calc(7px + env(safe-area-inset-bottom, 0px));
   min-height: calc(64px + env(safe-area-inset-bottom, 0px));
   background: var(--surface); border-top: 1px solid var(--line);
-  transform: translateZ(0); -webkit-transform: translateZ(0); will-change: transform;
+  transform: translateZ(0); -webkit-transform: translateZ(0);
 }
 @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
   /* bán kính blur vừa phải: hiệu ứng kính vẫn rõ nhưng máy phải tính lại ít
@@ -183,9 +187,13 @@ p { margin: 0; }
     -webkit-backdrop-filter: blur(12px);
   }
 }
-.navbar-item { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; padding: 6px 2px; border-radius: var(--r-md); color: var(--muted); text-decoration: none; transition: color .18s, background .18s, transform .14s; }
+.navbar-item { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; padding: 6px 2px; border-radius: var(--r-md); color: var(--muted); text-decoration: none; transition: color var(--dur-2), background var(--dur-2); }
 .navbar-item:hover { color: var(--fg); }
-.navbar-item:active { transform: scale(.97); }
+/* Cố ý KHÔNG thu nhỏ ô khi bấm. Bấm xong là điều hướng chạy ngay, nên view
+   transition chụp đúng lúc ô đang co về: ảnh cũ đóng băng ở scale dở dưới 1 còn
+   trang mới vẽ ở scale 1 — thành cú nảy thấy được ở ô vừa bấm, lần nào cũng có.
+   Phản hồi chạm ở đây là chính cú chuyển trang, không cần thêm. */
+.navbar-item:active { color: var(--fg); }
 .navbar-item.on { color: var(--easy); background: var(--easy-bg); }
 /* Thanh chỉ báo tab đang mở. Menu dùng tải lại trang nên không trượt bằng JS
    được; nhưng view-transition-name khiến trình duyệt nội suy vị trí giữa trang cũ
